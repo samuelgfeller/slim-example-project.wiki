@@ -1,3 +1,5 @@
+[Home](https://github.com/samuelgfeller/slim-example-project/wiki)
+
 **Getting started**
   * [Installation](https://github.com/samuelgfeller/slim-example-project/wiki/Installation)
   * [Installation](https://github.com/samuelgfeller/slim-example-project/wiki/Installation)
