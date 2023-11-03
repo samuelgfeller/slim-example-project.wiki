@@ -92,4 +92,4 @@ too complex, where the code makes too much "behind the scenes" combined with a h
 and time-consuming refactoring on version changes.
 
 I prefer to carefully choose single libraries where they make most sense and maintain the rest
-of the codebase myself to stay in control, keep it lightweight and performant and tailored to my needs.
+of the codebase myself to stay in control, keep it lightweight, performant and tailored to my needs.
