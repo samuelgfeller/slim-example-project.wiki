@@ -37,16 +37,10 @@ return function (App $app) {
 # Middleware
 Middleware is code that is executed before or after a route is invoked. 
 
-![middleware-flowchart](https://github.com/samuelgfeller/slim-example-project/assets/31797204/6647f938-3824-4422-ae67-b3d4d94d47f8)
+![middleware-flowchart](https://github.com/samuelgfeller/slim-example-project/assets/31797204/24ef4a57-696e-4aaf-834c-b443f2048445)
 
 
-
-
-
-
-
-
-
+Some text
 
 
 
