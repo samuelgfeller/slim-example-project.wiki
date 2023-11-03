@@ -1,4 +1,4 @@
-# Understanding the basics of a SlimPHP project
+# Understanding a SlimPHP project
 
 ## Bootstrapping
 
