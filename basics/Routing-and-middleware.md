@@ -72,7 +72,7 @@ More on routes in the [Slim 4 documentation](https://www.slimframework.com/docs/
 
 # Middleware
 
-Before the HTTP request reaches the Action (router callback), it passes through the middleware stack.  
+Before the HTTP request reaches the Slim Action, it passes through the middleware stack.  
 Middlewares are classes that can modify the request and response objects.
 They are very handy for tasks that need to be done on every request, such as checking if the user
 is authenticated, figuring out the language of the user, or catching errors

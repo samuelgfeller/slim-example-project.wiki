@@ -4,7 +4,7 @@ This repository showcases the implementation of a simple yet robust architecture
 frontend features built using the
 [Slim](https://www.slimframework.com/) micro-framework.
 
-The primary goal of this project is to provide a modern codebase with a scalable project structure and
+The primary goal of this project is to provide a modern codebase with a scalable structure and
 a range of practical features. These can serve as learning examples or be adapted for developing new
 applications.
 
@@ -52,8 +52,8 @@ to manage and maintain a record of communication through notes of people they as
 
 ## View demo
 
-Link: [demo.slim-example-project.samuel-gfeller.ch](https://demo.slim-example-project.samuel-gfeller.ch)  
-Usernames: `admin@user.com`, `managing-advisor@user.com`, `advisor@user.com`, `newcomer@user.com`  
+Link: [Login](https://demo.slim-example-project.samuel-gfeller.ch)  
+Usernames: `admin@user.com` | `managing-advisor@user.com` | `advisor@user.com` | `newcomer@user.com`  
 Password: `12345678`  
 The database is reset every hour.
 
@@ -84,8 +84,8 @@ Probably not perfect but there is a relatively simple
 concepts in this project.
 
 Authorization, localization, validation, error handling, database migrations and lightweight
-php template rendering are other examples of features I did not find many open-source lightweight real world
-implementations.
+PHP template rendering are other examples of features where it was hard to find 
+open-source lightweight real-world-like implementations.
 
 Of course there are big frameworks that have answers to all these problems, but I find them often
 too complex, where the code makes too much "behind the scenes" combined with a high dependency

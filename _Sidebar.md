@@ -1,21 +1,32 @@
-[Home](https://github.com/samuelgfeller/slim-example-project/wiki)
+[Home](https://github.com/samuelgfeller/slim-example-project/wiki)  
+[Installation](https://github.com/samuelgfeller/slim-example-project/wiki/Installation)
 
-**Getting started**
-  * [Installation](https://github.com/samuelgfeller/slim-example-project/wiki/Installation)
-  * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
-  * [Directory structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
+**Basics of this Slim app**
+ * [Web server config and bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-server-config-and-bootstrapping)
+ * [Dependency injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-injection)
+ * [Routing and middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
+ * [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Action)
+ * [Domain]()
+ * [Repository]()
 
-**Basics of a Slim app**
-  * [Understanding the basics of a SlimPHP project](https://github.com/samuelgfeller/slim-example-project/wiki/Getting-started)
-  * [Routing and middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
-  * [Architecture]()
-  * [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Action)
-  * [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Action)
-  * [Repository]()
+**Features**
+ * [Validation]()
+ * [Authentication and session]()
+ * [Authorization]()
+ * [Localization]()
+ * [Database migrations]()
+ * [Custom Error Handling]()
+ * [Security]()
+ * [Template rendering]()
+ * [GitHub Actions]()
 
 **Testing**
-  * [Integration testing]()
-  * [Testing cheatsheet]()
+ * [Integration testing]()
+ * [Testing cheatsheet]()
 
 **Other**
-  * [Security]()
+ * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
+ * [Directory structure and architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
+ * [Project cheatsheet]()
+ * [Dev journal]()
+

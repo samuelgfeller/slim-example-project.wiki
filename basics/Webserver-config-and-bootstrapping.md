@@ -1,0 +1,65 @@
+The default entry point for any PHP application is the `public/index.php` file.
+This is our front-controller where the framework is initialized.   
+
+In order for the requests to be directed to the index file in the public directory, 
+the web server needs to be configured. 
+
+## Web server configuration
+With Apache, this is done in the `.htaccess` file at the root of the project.  
+The following will redirect all requests to the `public/` directory.
+`.htaccess`
+```apacheconfig
+# Turn on the rewrite engine
+RewriteEngine on
+# If the URL path is empty, rewrite to the 'public/' directory
+RewriteRule ^$ public/ [L]
+# For any requested URL path, rewrite to the 'public/' directory followed by the requested path
+RewriteRule (.*) public/$1 [L]
+```
+Inside the public directory 
+we have to create another `.htaccess` file to direct requests to the `index.php` file.   
+`public/.htaccess`
+```apacheconfig
+# Turn on the rewrite engine
+RewriteEngine on
+# If the requested filename is not a directory
+RewriteCond %{REQUEST_FILENAME} !-d
+# And if the requested filename is not a file
+RewriteCond %{REQUEST_FILENAME} !-f
+# Rewrite all requests to index.php with the [QSA] flag to append the query string 
+# and [L] flag to stop further processing
+RewriteRule ^ index.php [QSA,L]
+```
+More infos and Nginx configuration in the Slim 4 documentation [here](https://www.slimframework.com/docs/v4/start/web-servers.html).
+
+## Bootstrapping
+In the front-controller `index.php` the bootstrapping file is loaded.
+
+`public/index.php`
+```php
+$app = require __DIR__ . '/../config/bootstrap.php';
+
+$app->run();
+```
+
+Bootstrapping is the process of setting up the minimal and necessary configuration for the
+application to run.
+
+This involves setting up the dependency container and requiring the key `App::class` from
+the container which essentially initializes the app by creating a `Slim\App` instance, 
+registering routes and middlewares.
+
+`config/bootstrap.php`
+
+```php
+require __DIR__ . '/../vendor/autoload.php';
+
+// Instantiate DI ContainerBuilder
+$containerBuilder = new ContainerBuilder();
+// Add container definitions and build DI container
+$container = $containerBuilder->addDefinitions(__DIR__ . '/container.php')->build();
+// Create app instance
+return $container->get(App::class);
+```
+
+What the container is and how it works is explained in the next section.
