@@ -1,10 +1,11 @@
 [Home](https://github.com/samuelgfeller/slim-example-project/wiki)  
-[Installation](https://github.com/samuelgfeller/slim-example-project/wiki/Installation)
+[Installation guide](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-guide)
 
 **Basics of this Slim app**
- * [Web server config and bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-server-config-and-bootstrapping)
+ * [Webserver config and bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping)
  * [Dependency injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-injection)
  * [Routing and middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
+ * [Architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture)
  * [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Action)
  * [Domain]()
  * [Repository]()
@@ -26,7 +27,7 @@
 
 **Other**
  * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
- * [Directory structure and architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
+ * [Directory structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
  * [Project cheatsheet]()
  * [Dev journal]()
 

@@ -93,3 +93,19 @@ and time-consuming refactoring on version changes.
 
 I prefer to carefully choose single libraries where they make most sense and maintain the rest
 of the codebase myself to stay in control, keep it lightweight, performant and tailored to my needs.
+
+## Disclaimer
+This project and its documentation are the result of my personal learning process of the last 6 years
+trying to create the best possible template, example app that I wish I had when I started.  
+
+The codebase is big and thus lots of subjective decisions had to be made that may not be the best
+long-term solution even though that always was my primary goal throughout the development.   
+
+I worked closely with the software architect Daniel Opitz and was heavily inspired by his books, 
+articles, tutorials and his slim skeleton-project.  
+
+Basically this is my take on what a near "perfect" web app could look like and I intend to use
+this code as base for my future applications.
+
+
+
