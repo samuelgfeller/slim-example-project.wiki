@@ -8,7 +8,7 @@ describe layers with similar names in totally different ways.
 
 This project uses three main layers: Application, Domain and Infrastructure.
 
-## Application
+### Application
 
 The Application layer is the top-most layer and contains the code that is responsible 
 to deal with everything going out to the client or coming into the application after 
@@ -17,14 +17,14 @@ It contains middlewares, handles HTTP requests, handles errors and returns the H
 It is also interacts with the Domain layer to initiate specific
 processes or request resources from service classes.
 
-## Domain
+### Domain
 The Domain layer is the heart of the application encapsulating the core business logic 
 and rules.  
 Essential concepts and behaviours for the application to run as desired are defined here.
 It contains the service classes, value objects, exceptions and is responsible for the
 interaction with the infrastructure layer.
 
-## Infrastructure
+### Infrastructure
 The Infrastructure layer is the bottom-most layer and is responsible for the communication
 with external dependencies such as the database via repositories, the file system 
 and the mail server.  
@@ -54,13 +54,14 @@ For example:
 │   │   ├── Repository 
 │   └── etc.
 ```
-In bigger projects with lots of folders and modules this approach makes it unnecessarily hard 
-to maintain. If a new feature or module is added or changed, the developer has to jump between 
-the Domain and Infrastructure folders to make the necessary changes, and it's hard to keep
-an overview.   
+In bigger projects with lots of folders and modules this approach makes it unnecessarily  
+more difficult to maintain and keep an overview. 
 
+If a new feature or module is added or changed, the developer has to jump between 
+the Domain and Infrastructure folders to make the necessary changes.  
 Scrolling between those different "Layer-folders" with identical module sub-folders is not 
-efficient in the practical world.  
+efficient in the practical world.
+
 This is where the vertical slice architecture comes to the rescue.
 
 ### Vertical Slice Architecture
@@ -75,12 +76,12 @@ to a different layer than the Domain, business logic components (e.g. "Service")
 The directory structure of before could look like this now:  
 ```
 ├── Domain
-│   ├── Module 1        # (e.g. Authentication) 
+│   ├── Module 1        
 │   │   ├── Service     # Domain layer
 │   │   ├── Repository  # Infrastructure layer
-│   ├── Module 2        # (e.g. Client)  
-│   │   ├── Service 
-│   │   ├── Repository 
+│   ├── Module 2        
+│   │   ├── Service     # Domain 
+│   │   ├── Repository  # Infrastructure
 │   └── etc.
 ```
 
@@ -89,11 +90,11 @@ but I have made the design choice to keep this whole layer separate in its own
 `src/Application` folder for now. This is to distinguish very clearly the components of that layer.    
 This way of separating the layers of the architecture is still relatively new to me and I don't
 have a solution yet that makes it clear that every Application component belongs to an own 
-separate layer.
+separate layer. See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure) for the entire directory structure.
 
 ### Flowchart
 ![image](https://github.com/samuelgfeller/slim-example-project/assets/31797204/39488dff-73d8-4a6d-bf38-b340b2a4a604)
 
 More on vertical slices architecture: 
-* [YouTube - Vertical Slice Architecture, not Layers! - Code Opinion](https://youtu.be/L2Wnq0ChAIA?si=ka4lFy7GBRA4yjWo)
-* [Jimmy Bogard](https://jimmybogard.com/vertical-slice-architecture/)
+* [Vertical Slice Architecture, not Layers! - Code Opinion - YouTube](https://youtu.be/L2Wnq0ChAIA?si=ka4lFy7GBRA4yjWo)
+* [Vertical Slice Architecture in ASP.NET Core - CodeMaze](https://code-maze.com/vertical-slice-architecture-aspnet-core)
