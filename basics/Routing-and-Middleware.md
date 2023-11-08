@@ -87,7 +87,7 @@ This is called LIFO (Last In First Out).
 
 ![middleware-flowchart](https://github.com/samuelgfeller/slim-example-project/assets/31797204/52dc2b3d-86a9-4c55-aaab-9cc98d0c97e7)
 
-### Global middleware call stack
+### Global Middleware call stack
 
 The middlewares are defined in `middleware.php` and are loaded with the `routes.php` file
 during the initialization of the app when `bootstrap.php` requires the `App::class` from the container.

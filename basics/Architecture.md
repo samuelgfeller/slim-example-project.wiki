@@ -1,9 +1,9 @@
-In order for big projects to stay maintainable and scalable it is crucial to isolate specific
+In order for big projects to stay maintainable and scalable, it is crucial to isolate specific
 responsibilities into separate layers. That way, each part can be managed and updated 
 independently without causing cascading effects throughout the entire application.  
 The task of each layer is clearly defined, what it needs as parameters and what it returns.
 
-There are multiple ways to structure a system and every article on the internet seems to 
+There are multiple ways to structure a system, and every article on the internet seems to 
 describe layers with similar names in totally different ways.
 
 This project uses three main layers: Application, Domain and Infrastructure.
@@ -14,7 +14,7 @@ The Application layer is the top-most layer and contains the code that is respon
 to deal with everything going out to the client or coming into the application after 
 the front-controller.  
 It contains middlewares, handles HTTP requests, handles errors and returns the HTTP response.
-It is also interacts with the Domain layer to initiate specific
+It also interacts with the Domain layer to initiate specific
 processes or request resources from service classes.
 
 ### Domain
@@ -26,18 +26,20 @@ interaction with the infrastructure layer.
 
 ### Infrastructure
 The Infrastructure layer is the bottom-most layer and is responsible for the communication
-with external dependencies such as the database via repositories, the file system 
+with external dependencies such as the database via repositories, the file system,  
 and the mail server.  
-It needs be separated from the domain layer to increase testability and facilitate 
+It needs to be separated from the domain layer to increase testability and facilitate 
 the replacement of adapters to external dependencies with other implementations.   
-This layer should not contain logic and not be aware of the domain layer.
+This layer should not contain logic and not be aware of the domain layer (but it may create
+and return Domain value objects see [here](https://www.brandonsavage.net/stop-returning-arrays-use-objects-instead/)
+and [here](https://github.com/odan/slim4-tutorial/issues/29#issuecomment-825703801)).
 
 ## Architecture
 ### Clean architecture
 The classic approach would be to have three main folders inside the project directory `src`
 to clearly separate the layers Application, Domain and Infrastructure.  
 Everything Domain-related
-would be in the Domain folder and the repositories for each module / feature would be in the 
+would be in the Domain folder, and the repositories for each module / feature would be in the 
 Infrastructure folder.  
 For example:
 ```
@@ -54,7 +56,7 @@ For example:
 │   │   ├── Repository 
 │   └── etc.
 ```
-In bigger projects with lots of folders and modules this approach makes it unnecessarily  
+In bigger projects with lots of folders and modules, this approach makes it unnecessarily 
 more difficult to maintain and keep an overview. 
 
 If a new feature or module is added or changed, the developer has to jump between 
@@ -65,18 +67,18 @@ efficient in the practical world.
 This is where the vertical slice architecture comes to the rescue.
 
 ### Vertical Slice Architecture
-Instead of separating the layers first and then have module sub-folders in each layer, 
+Instead of separating the layers first and then have module folders in each layer, 
 the vertical slice architecture suggests having the module folders in the same parent folder
 (in our case "Domain") and separate the layers inside each module folder.  
 Every module is now a "Slice" containing all the layers by itself.  
 
-To have an even more concise and less cluttered codebase, the "Infrastructure" keyword can be  
+To have an even more concise and less cluttered codebase, the "Infrastructure" keyword can be 
 eliminated as long as the devs are aware that its components (e.g. "Repository") inherently belong 
 to a different layer than the Domain, business logic components (e.g. "Service").  
 The directory structure of before could look like this now:  
 ```
 ├── Domain
-│   ├── Module 1        
+│   ├── Module 1        # Slice
 │   │   ├── Service     # Domain layer
 │   │   ├── Repository  # Infrastructure layer
 │   ├── Module 2        
@@ -87,14 +89,15 @@ The directory structure of before could look like this now:
 
 Components of the Application layer such as Actions could also be present in each of the slices, 
 but I have made the design choice to keep this whole layer separate in its own 
-`src/Application` folder for now. This is to distinguish very clearly the components of that layer.    
-This way of separating the layers of the architecture is still relatively new to me and I don't
+`src/Application` folder for now.  
+This is to distinguish the components of that layer very clearly.    
+This way of separating the layers of the architecture is still relatively new to me, and I don't
 have a solution yet that makes it clear that every Application component belongs to an own 
 separate layer. See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure) for the entire directory structure.
 
 ### Flowchart
 ![image](https://github.com/samuelgfeller/slim-example-project/assets/31797204/39488dff-73d8-4a6d-bf38-b340b2a4a604)
 
-More on vertical slices architecture: 
+More on this topic: 
 * [Vertical Slice Architecture, not Layers! - Code Opinion - YouTube](https://youtu.be/L2Wnq0ChAIA?si=ka4lFy7GBRA4yjWo)
 * [Vertical Slice Architecture in ASP.NET Core - CodeMaze](https://code-maze.com/vertical-slice-architecture-aspnet-core)

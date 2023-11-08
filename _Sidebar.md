@@ -3,31 +3,32 @@
 
 **Basics of this Slim app**
  * [Webserver config and bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping)
- * [Dependency injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-injection)
- * [Routing and middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
+ * [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-injection)
+ * [Routing and Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
  * [Architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture)
- * [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Action)
- * [Domain]()
- * [Repository]()
+ * [Single Action Controller](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
+ * [Domain Service - (coming soon)]()
+ * [Infrastructure Repository - (coming soon)]()
 
 **Features**
- * [Validation]()
- * [Authentication and session]()
- * [Authorization]()
- * [Localization]()
- * [Database migrations]()
- * [Custom Error Handling]()
- * [Security]()
- * [Template rendering]()
- * [GitHub Actions]()
+ * [Validation - (coming soon)]()
+ * [Authentication and session - (coming soon)]()
+ * [Authorization - (coming soon)]()
+ * [Localization - (coming soon)]()
+ * [Database migrations - (coming soon)]()
+ * [Custom Error Handling - (coming soon)]()
+ * [Security - (coming soon)]()
+ * [Template rendering - (coming soon)]()
+ * [GitHub Actions - (coming soon)]()
 
 **Testing**
- * [Integration testing]()
- * [Testing cheatsheet]()
+ * [Integration testing - (coming soon)]()
+ * [Testing cheatsheet - (coming soon)]()
 
 **Other**
  * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
  * [Directory structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
- * [Project cheatsheet]()
- * [Dev journal]()
+ * [Project cheatsheet - (coming soon)]()
+ * [Dev journal - (coming soon)]()
+ * [Sources of knowledge](https://github.com/samuelgfeller/slim-example-project/wiki/Sources-of-knowledge)
 
