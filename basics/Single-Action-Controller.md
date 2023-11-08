@@ -24,7 +24,7 @@ by modifications in other parts of the system and encourages a better separation
 
 This will inevitably lead to more classes, but they will be smaller, tailored to exactly one
 use-case.  
-I find such specific classes way easier to find in a project (hint `CTRL + N` in PHPStorm) than 
+I find such specific classes easier to find in a project (hint `CTRL + N` in PHPStorm) than 
 individual functions in big cluttered classes.
 
 ## Action
@@ -54,7 +54,7 @@ and used to build the response.
 All action classes have the same `__invoke` method with `$request` and `$response` parameters.  
 
 This is an example of the `ClientCreateAction.php` that should be invoked when a new client should
-be created after submitting the form values via AJAX request:
+be created after submitting the form values via an AJAX request:
 
 ```php
 <?php
@@ -99,8 +99,9 @@ catch this error and return a tailored response. Example can be found in
 the `LoginSubmitAction.php`.
 
 For generic errors that may be thrown in different actions and always require a similar 
-response (e.g. validation or authorization errors), middlewares can be used to catch 
-the errors and format the response accordingly to take this complexification out of these actions.  
+response (e.g. validation or authorization errors), 
+[middlewares](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware#middleware) 
+can be used to catch the errors and format the response accordingly to take this out of the actions.  
 Example: `ClientCreateAction.php`.
 
 ## Naming Action Classes

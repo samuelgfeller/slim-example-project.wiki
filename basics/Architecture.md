@@ -21,7 +21,7 @@ processes or request resources from service classes.
 The Domain layer is the heart of the application encapsulating the core business logic 
 and rules.  
 Essential concepts and behaviours for the application to run as desired are defined here.
-It contains the service classes, value objects, exceptions and is responsible for the
+It contains the service classes, DTOs, value objects, exceptions and is responsible for the
 interaction with the infrastructure layer.
 
 ### Infrastructure
@@ -30,9 +30,8 @@ with external dependencies such as the database via repositories, the file syste
 and the mail server.  
 It needs to be separated from the domain layer to increase testability and facilitate 
 the replacement of adapters to external dependencies with other implementations.   
-This layer should not contain logic and not be aware of the domain layer (but it may create
-and return Domain value objects see [here](https://www.brandonsavage.net/stop-returning-arrays-use-objects-instead/)
-and [here](https://github.com/odan/slim4-tutorial/issues/29#issuecomment-825703801)).
+This layer should not contain logic and not be aware of the domain layer (but may create
+and return DTOs from the Domain see [here](https://github.com/odan/slim4-tutorial/issues/29#issuecomment-825703801)).
 
 ## Architecture
 ### Clean architecture

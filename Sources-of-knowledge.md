@@ -10,7 +10,7 @@ These were the main sources of knowledge that helped me to build this project.
 
 **2022**
 * [How to manage permissions and user roles - Odan](https://github.com/odan/slim4-tutorial/issues/56)
-* [Handling of value objects - Odan](https://github.com/odan/slim4-skeleton/commit/7566566771bd6303ea6c435618770eeb1e05d78b#diff-8f4ff5029d6cf1de028909c40c02a5e3acdd0ad3d7974f327081670e87be4933)
+* [Handling of DTOs - Odan](https://github.com/odan/slim4-skeleton/commit/7566566771bd6303ea6c435618770eeb1e05d78b#diff-8f4ff5029d6cf1de028909c40c02a5e3acdd0ad3d7974f327081670e87be4933)
 * [Transmit dropdown values to view - Odan](https://github.com/odan/slim4-tutorial/issues/48)
 * [Are Unit tests really worth writing and maintaining on integration tested code? - Odan](https://github.com/odan/slim4-tutorial/issues/45)
 * [Redirect to GET request after non-GET request - Odan](https://github.com/odan/slim4-tutorial/issues/44)
