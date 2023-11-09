@@ -7,7 +7,7 @@
  * [Routing and Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
  * [Architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture)
  * [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
- * [Domain - (coming soon)]()
+ * [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain)
  * [Repository - (coming soon)]()
 
 **Features**
@@ -30,6 +30,6 @@
  * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
  * [Directory structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
  * [Project cheatsheet - (coming soon)]()
- * [Dev journal - (coming soon)]()
+ * [Dev journal](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal)
  * [Sources of knowledge](https://github.com/samuelgfeller/slim-example-project/wiki/Sources-of-knowledge)
 
