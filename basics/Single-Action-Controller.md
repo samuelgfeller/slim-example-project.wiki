@@ -7,6 +7,10 @@ unlike classic controllers that comprise multiple actions.
 
 The reason actions are used over controllers is to be in line with the Single Responsibility Principle.  
 
+It states that a class should have only one reason to change and only a single responsibility.  
+This cannot be said of a controller, which is responsible for
+multiple actions.
+
 ## Single Responsibility Principle (SRP)
 
 This project strives to follow the five 

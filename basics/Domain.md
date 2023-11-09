@@ -13,8 +13,9 @@ have one specific job to do.
 
 Each service should be created in adherence to the [Single Responsibility 
 Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller#single-responsibility-principle-srp).  
-This means that each service is responsible for only one purpose which means
-having only one public method.
+This means that each service is responsible for only one purpose which often means
+having only one public method.  
+More than three public methods are a warning sign that SRP is not being followed properly.
 
 For example, the sole task of the `ClientCreator` service is calling 
 the relevant other necessary services and infrastructure adapters (e.g. repository) 
@@ -63,13 +64,13 @@ If the Repository wants to insert the Data into the database, it needs to be ser
 In this project, this is done in a `toArrayForDatabase` method ("ForDatabase" suffix to make it clear 
 that the array keys must be identical with the database table column names). 
 
-### DTO containing an item
+### DTO containing an item data
 DTOs that are designed to contain values of a specific item or resource such as a database table should 
 be named after it with the suffix "Data".
 
 For example, the `ClientData` DTO contains the values of the `client` table.
 
-This is an example of the "item" Client data object:
+This is an example of the "item" client data-object:
 ```php
 namespace App\Domain\Client\Data;
 
@@ -116,20 +117,20 @@ DTOs may also contain other data that is not directly related to the item but ne
 in a specific use case. For instance, when displaying the client read page, privileges are 
 relevant for the renderer to display the correct buttons.
 
-The second type of DTOs is suffixed with "ResultData" to make it clear that the DTO acts as a
+The second type of DTOs is suffixed with "Result" to make it clear that the DTO acts as a
 specific "Result" object. 
 
 If it contains the same values as the base item object, it can extend the item DTO so that the 
 attributes don't have to be defined twice. 
 
-Example of a result Data object for the use case client read:
+Example of a result data object for the use case client read:
 ```php
 namespace App\Domain\Client\Data;
 
 use App\Domain\Authorization\Privilege;
 
 /** Aggregate DTO to store ClientData combined privileges */
-class ClientReadResultData extends ClientData
+class ClientReadResult extends ClientData
 {
     // If allowed to change the main values i.e. first name, last name, birthdate
     public ?Privilege $mainDataPrivilege = null;
@@ -162,10 +163,10 @@ becomes bigger and bigger with more attributes.
 This makes it hard to maintain because:
 1. For every little change, all the use cases where the result DTO is being used will be affected which 
  can lead to unexpected side effects if not every use case is meticulously tested. 
-2. And there would be multiple reasons (as many as there are use cases using it) for it to change so 
+2. There would be multiple reasons (as many as there are use cases using it) for it to change so 
 more things likely to go wrong.
-3. Also, every use case would probably need its own attributes or workarounds 
-which quickly clutters the Result object and makes it even less flexible for change.
+3. Every use case would probably need its own attributes or workarounds 
+which quickly clutters the Result object and makes it more complex and less flexible for bug-free changes.
 It's a vicious circle.
 
 This is why the [Single Responsibility Principle](), 
@@ -174,26 +175,33 @@ and high cohesion is so important.
 So in the best case, it's more work to maintain properly because a lot more can go wrong. 
 In the worst case, it's a ticking time bomb.
 
-*Now that being said, I'm guilty of using the ClientResultData both for client read and client list
-use-case because they share a lot and when I coded it and created `ClientResultDataCollection` 
-it was the easiest to just use the ClientResultData that had everything I needed instead of creating
-a new Result object for that purpose with almost the same attributes. I will probably refactor 
-it soon or at the very last if I need a ClientResultData for another use-case.*
+*I was the first guilty of using the ClientResultData for more than one purpose.  
+I used it both for client read and client list use-case because the attributes for client-list result were
+the same as for client read, it just didn't need all of them.
+So to save time, I just used the ClientResultData that had everything already instead of creating
+a new Result object for the client-list use-case.  
+And I was convinced that it was also smart. My though process was probably
+"if it's the same values, why not use something that already exists" and "when I change something with the
+client values, I would only have to update one place and not for every use-case".
+But those changes are simple and its well worth having to update multiple places if I don't have to worry
+about other use-cases when changing the logic of one. Also, it scales so much better, so I 
+[changed it](https://github.com/samuelgfeller/slim-example-project/commit/d4a7ac2f484839a8f2b7dd5159c59fafca6d2371).*
 
 ### DTO containing a collection of items
-Result DTOs are fine when a single resource is needed. But when the clients expect a list of items,
-a DTO containing a collection of items is needed. 
+Result DTOs are useful when a single resource is needed.  
+But when the clients expect a list of items, a DTO containing a collection of items
+or "result" objects is needed. 
 
 These DTOs should be called after the Result DTO they are carrying suffixed with the word "Collection".
 
-Example of a DTO with a collection of ClientListResultData objects:
+Example of a DTO with a collection of ClientListResult objects:
 ```php
 namespace App\Domain\Client\Data;
 
-class ClientListResultDataCollection
+class ClientListResultCollection
 {
-    // Collection of clients
-    /** @var ClientListResultData[]|null */
+    // Collection of ClientListResult objects
+    /** @var ClientListResult[]|null */
     public ?array $clients = [];
 }
 ```
