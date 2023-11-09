@@ -185,7 +185,7 @@ And I was convinced that it was also smart. My though process was probably
 client values, I would only have to update one place and not for every use-case".
 But those changes are simple and its well worth having to update multiple places if I don't have to worry
 about other use-cases when changing the logic of one. Also, it scales so much better, so I 
-[changed it](https://github.com/samuelgfeller/slim-example-project/commit/d4a7ac2f484839a8f2b7dd5159c59fafca6d2371).*
+[changed it](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal#split-clientresult-into-use-case-specific-dtos).*
 
 ### DTO containing a collection of items
 Result DTOs are useful when a single resource is needed.  

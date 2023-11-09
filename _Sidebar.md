@@ -8,7 +8,7 @@
  * [Architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture)
  * [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
  * [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain)
- * [Repository - (coming soon)]()
+ * [Repository - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Repository)
 
 **Features**
  * [Validation - (coming soon)]()
@@ -19,12 +19,15 @@
  * [Database migrations - (coming soon)]()
  * [Custom Error Handling - (coming soon)]()
  * [Security - (coming soon)]()
- * [Template rendering - (coming soon)]()
  * [GitHub Actions - (coming soon)]()
 
 **Testing**
  * [Integration testing - (coming soon)]()
  * [Testing cheatsheet - (coming soon)]()
+
+**Frontend**
+* [Template rendering - (coming soon)]()
+* [JS Modules - (coming soon)]()
 
 **Other**
  * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)

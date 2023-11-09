@@ -64,7 +64,7 @@ without having to worry about the other use case at all. And if there is a chang
 both.
 4. The `ClientListActionTest` has to be modified to assert only the needed attributes.
 
-Commit: [d4a7ac2](https://github.com/samuelgfeller/slim-example-project/commit/d4a7ac2f484839a8f2b7dd5159c59fafca6d2371)
+Commit: [d4a7ac2f484839a8f2b7dd5159c59fafca6d2371](https://github.com/samuelgfeller/slim-example-project/commit/d4a7ac2f484839a8f2b7dd5159c59fafca6d2371)
 
 
 ## Adding a simple new field `theme`
