@@ -6,7 +6,8 @@ The task of each layer is clearly defined, what it needs as parameters and what 
 There are multiple ways to structure a system, and every article on the internet seems to 
 describe layers with similar names in totally different ways.
 
-This project uses three main layers: Application, Domain and Infrastructure.
+This project uses three main layers inspired by the Domain Driven Design (DDD): 
+Application, Domain and Infrastructure.
 
 ### Application
 

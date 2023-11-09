@@ -50,7 +50,10 @@ Attributes are public to facilitate the access towards them. Getters and Setters
 would only bloat the class. 
 
 The constructor accepts an array with all values to populate the object for convenience when 
-receiving data from the database or other sources.
+receiving data from the database or other sources.  
+This does put the responsibility of filling the object to DTO itself and is a design choice
+I've made for now, but people have [different opinions](https://github.com/odan/slim4-skeleton/commit/7566566771bd6303ea6c435618770eeb1e05d78b#commitcomment-75785285) 
+on this. You have to know for yourself where you want to populate the DTO.
 
 In this project, different types of DTOs are being used. Examples follow.
 
@@ -59,6 +62,7 @@ Data may need to be serialized when used by other layers.
 
 If the Action wants to return data to the client via JSON, it needs to be serialized to JSON.  
 This can be done by implementing the `\JsonSerializable` interface and adding a `jsonSerialize()` method.
+The return value of this method will be used when doing `json_encode()` on the object.
 
 If the Repository wants to insert the Data into the database, it needs to be serialized to an array. 
 In this project, this is done in a `toArrayForDatabase` method ("ForDatabase" suffix to make it clear 
@@ -112,7 +116,7 @@ class ClientData implements \JsonSerializable
     }
 ```
 
-### DTO containing aggregate data
+### "Result" DTO containing aggregate data
 DTOs may also contain other data that is not directly related to the item but needed 
 in a specific use case. For instance, when displaying the client read page, privileges are 
 relevant for the renderer to display the correct buttons.
@@ -189,7 +193,7 @@ about other use-cases when changing the logic of one. Also, it scales so much be
 
 ### DTO containing a collection of items
 Result DTOs are useful when a single resource is needed.  
-But when the clients expect a list of items, a DTO containing a collection of items
+But when the client expects a list of items, a DTO containing a collection of items
 or "result" objects is needed. 
 
 These DTOs should be called after the Result DTO they are carrying suffixed with the word "Collection".
