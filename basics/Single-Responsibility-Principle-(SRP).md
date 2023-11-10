@@ -67,7 +67,7 @@ Documentation on how I reverted this can be found
 similarities, the fact that it's so much more simple to understand and maintain (because its 
 responsibilities are decoupled) easily outweigh those concerns**.
 
-[Practical example with DTOs]()
+[Practical SRP example with DTOs](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#one-result-dto-per-use-case)
 
 ### The "old" way
 I'm not the best person to talk about this as my experience with big frameworks 
