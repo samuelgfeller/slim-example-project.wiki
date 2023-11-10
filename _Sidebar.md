@@ -6,9 +6,10 @@
  * [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
  * [Routing and Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
  * [Architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture)
+ * [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP))
  * [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
  * [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain)
- * [Repository - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Repository)
+ * [Repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository)
 
 **Features**
  * [Validation - (coming soon)]()

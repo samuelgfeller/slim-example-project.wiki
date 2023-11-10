@@ -55,13 +55,15 @@ with the new `ClientListResult`.
 2. So every attribute from `ClientListResult` can be removed except these two.  
 3. Now the place where the `ClientListResult` is populated (`ClientFinderRepository::findClientsWithResultAggregate()`) 
 can be adapted to only populate it with the needed attributes.
-4. In the `ClientFinderRepository` I tried to avoid having to use the same field names twice in both the 
-client read and client list find function. They were attributes of the class, and it made everything 
+4. In the `ClientFinderRepository` I tried to avoid having to use the same field strings twice in each 
+select query for both the 
+client read and client list find function. I made them to be attributes of the class so I could re-used them, 
+but it made everything 
 so much more complex and rigid. Now both functions select exactly their needed fields and the fact that the
 `findClientsWithResultAggregate` for client list contains some of the exact same names than for client read
-does not bother me anymore. It's the opposite, it's so much better like this because each one can be updated
+does not bother me any more. It's the opposite, I find it so much better because each one can be updated
 without having to worry about the other use case at all. And if there is a change in field name that affects
-both.
+both they can easily be changed with `Ctrl + Shift + R` (search and replace) in PHPStorm.
 4. The `ClientListActionTest` has to be modified to assert only the needed attributes.
 
 Commit: [d4a7ac2f484839a8f2b7dd5159c59fafca6d2371](https://github.com/samuelgfeller/slim-example-project/commit/d4a7ac2f484839a8f2b7dd5159c59fafca6d2371)

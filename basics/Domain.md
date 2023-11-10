@@ -161,6 +161,7 @@ class ClientReadResult extends ClientData
     }
 }
 ```
+#### One Result DTO per use case
 Such result data objects should really only be used for a specific use case such as client read page. 
 If it starts to serve multiple use cases even with slightly different requirements, it quickly 
 becomes bigger and bigger with more attributes. 
@@ -173,23 +174,15 @@ more things likely to go wrong.
 which quickly clutters the Result object and makes it more complex and less flexible for bug-free changes.
 It's a vicious circle.
 
-This is why the [Single Responsibility Principle](), 
+This is why 
+the [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)), 
 and high cohesion is so important.
 
 So in the best case, it's more work to maintain properly because a lot more can go wrong. 
 In the worst case, it's a ticking time bomb.
 
-*I was the first guilty of using the ClientResultData for more than one purpose.  
-I used it both for client read and client list use-case because the attributes for client-list result were
-the same as for client read, it just didn't need all of them.
-So to save time, I just used the ClientResultData that had everything already instead of creating
-a new Result object for the client-list use-case.  
-And I was convinced that it was also smart. My though process was probably
-"if it's the same values, why not use something that already exists" and "when I change something with the
-client values, I would only have to update one place and not for every use-case".
-But those changes are simple and its well worth having to update multiple places if I don't have to worry
-about other use-cases when changing the logic of one. Also, it scales so much better, so I 
-[changed it](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal#split-clientresult-into-use-case-specific-dtos).*
+I was guilty of using the same Result DTO for more than one purpose for "convenience".
+More on this [here](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal#split-clientresult-into-use-case-specific-dtos).
 
 ### DTO containing a collection of items
 Result DTOs are useful when a single resource is needed.  

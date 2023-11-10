@@ -7,9 +7,9 @@ the data and provide a simplified interface to the rest of the application.
 
 ### Naming
 
-Just like every component of this project, repositories should also follow the
-[Single Responsibility Principle]()
-so for every service class that needs access to an external data source, a repository
+Just like every component of this project, repositories should follow the
+[Single Responsibility Principle]().  
+For every service class that needs access to an external data source, a repository
 has to exist.
 
 The repository should be named after the service class that uses it with the suffix "Repository"
@@ -22,8 +22,8 @@ For example, if the `ClientCreator` service wants to insert a client into the da
 
 Every public method of a repository contains a data access query that is prepared and executed.
 
-The result is returned as single value, a
-[Data Transfer Object](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#data-transfer-object-dto)
+The result is returned as single value, as a
+[DTO](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#data-transfer-object-dto)
 or an array.
 
 Business logic should be kept outside the repository.
@@ -37,8 +37,10 @@ CakePHP's `cakephp/database` library offers an efficient query builder with user
 The documentation can be found [here](https://book.cakephp.org/5/en/orm/query-builder.html) but
 below is a head-start.
 
-The repositories work with a `QueryFactory` instead of having the `Connection` injected directly.  
-It provides an additional abstraction layer to the query builder library.
+The repositories work with the `QueryFactory` utility class, 
+that offers an additional abstraction layer to the query builder library.
+It manages the connection and provides the default CRUD query instances and some custom ones for 
+insertion and deletion.
 
 ### Basic operations with the Query Builder
 

@@ -3,13 +3,12 @@ is done, a controller or in our case, an action is invoked that responds to the 
 
 Single Action Controller means
 that each action class serves a specific purpose or functionality within the application
-unlike classic controllers that comprise multiple actions.
+unlike classic controllers that may comprise multiple actions.
 
-The reason actions are used over controllers is to be in line with the Single Responsibility Principle.  
-
-It states that a class should have only one reason to change and only a single responsibility.  
-This cannot be said of a controller, which is responsible for
-multiple actions.
+The reason actions are used over controllers is to be in line with the 
+[Single Responsibility Principle]()
+which states that a class should have only one reason to change and only a single responsibility.  
+This cannot be said of a controller, which is responsible for multiple actions.
 
 ## Single Responsibility Principle (SRP)
 

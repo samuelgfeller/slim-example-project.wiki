@@ -95,8 +95,9 @@ I prefer to carefully choose single libraries where they make most sense and mai
 of the codebase myself to stay in control, keep it lightweight, performant and tailored to my needs.
 
 ## Disclaimer
-This project and its documentation are the result of my personal learning process of the last 6 years
-trying to create the best possible template, example app that I wish I had when I started.  
+This project and its documentation are the result of my personal learning process in the last 6 years
+in trying to create the best possible template app with lots of real world examples.  
+I'm making what wish I had when I started getting seriously into web development.  
 
 The codebase is big and thus lots of subjective decisions had to be made that may not be the best
 long-term solution even though that always was my primary goal throughout the development.   
@@ -104,8 +105,8 @@ long-term solution even though that always was my primary goal throughout the de
 I worked closely with the software architect Daniel Opitz and was heavily inspired by his books, 
 articles, tutorials and his slim skeleton-project.  
 
-Basically this is my take on what a near "perfect" web app could look like and I intend to use
-this code as base for my future applications.
+Basically, this is my take on what a modern and efficient web app could look like with today's
+tech, and I intend to use this code as base for my future projects.
 
 
 
