@@ -84,7 +84,7 @@ thanks to the additional abstraction Entities offer.
 Everyone around me told me that it made sense, so I believed it for quite some time, 
 but this view radically changed. 
 I realized that it brings a strong rigidity with it. 
-Like a spiderweb, things are closely interconnected and dependent on one and other, which makes it
+Like a spiderweb, things are closely interconnected and dependent on one another, which makes it
 a lot harder to understand and have a feel for the whole system.
 As the application grows and different developers code in their own ways, with their understanding 
 of the codebase, it becomes more and more complex and refactoring a hell work. 
@@ -93,10 +93,11 @@ Duplications that such systems try to avoid for the case something must be chang
 and solved by search and replace (`Ctrl + Shift + R` in PHPStorm). 
 
 And functions that are reused eventually grow as they have to be changed in different ways 
-to englobe more and more deviations for use cases using them.
+to englobe more and more deviations from use case to use case.
 
 All that is to say, it's so worth having to change something trivial at more places and having
-more (agile) functions and classes even if their job is not very different from another.   
+more (agile) functions and classes even if their job is not very different from one another.   
 Because it makes it easy and fun to change the "logic" of a use-case as we don't have to worry about 
-other use-cases at all.  
+other use-cases at all. 
+
 Such a weight off the shoulders!
