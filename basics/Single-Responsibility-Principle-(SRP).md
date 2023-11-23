@@ -30,10 +30,10 @@ These are different aspects of a problem and really separate responsibilities, a
 be in separate classes.
 These are like "accessory" use cases inside a use case. 
 
-Each of those side services should work independently and be potentially reusable.
+Each of those "side services" should work independently and be potentially reusable.
 
 If we take the above example and say that the resource is a Client, the validation would be done
-in the `ClientValidator` service which may be available for other use cases inside the Client module
+in the `ClientValidator` service which may be available and used in other use cases inside the Client module
 such as updating a client. 
 
 The same goes for the authorization checker and the event logger.
@@ -56,25 +56,20 @@ They will be smaller, tailored to exactly one use case and easy to understand an
 I even find such specific classes easier to find (hint `CTRL + N` in PHPStorm) than 
 individual functions in big cluttered classes.
 
-I was the first being sceptical implementing this full-on, for instance, when 
-two use cases mostly need the same data structure. 
-I've declared the collection of table columns outside the repository functions and accessed 
-them in both use cases. Then, I returned the same data object.  
-Documentation on how I reverted this can be found
-[here](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal#split-clientresult-into-use-case-specific-dtos).
+I was the first being sceptical implementing this full-on. 
+For instance, once when two use cases mostly needed the same data structure,
+I returned the same "result" data object from the 
+repository thinking it'd save me time.   
+Documentation on why this was such a bad idea can be found 
+in this [practical SRP example with DTOs](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#one-result-dto-per-use-case).
 
 **Instead of being scared to have too many classes or some duplications when use cases share 
 similarities, the fact that it's so much more simple to understand and maintain (because its 
 responsibilities are decoupled) easily outweigh those concerns**.
 
-[Practical SRP example with DTOs](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#one-result-dto-per-use-case)
-
 ### The "old" way
-I'm not the best person to talk about this as my experience with big frameworks 
-is quite limited (because I always found excuses to do other things in order not having to work
-in the old cluttered Symfony 3 codebase).   
-
-I imagine a reason why we created those ORM Entities or big "manager" 
+My experience with big frameworks is limited, but I imagine a reason why we created those 
+ORM Entities or big "manager" 
 classes that are used in many different use cases is to centralize the data structure and make it 
 "more comfortable" to work with those components as we have access to a lot of "pre-made" 
 functions or "preloaded" attributes.  
@@ -95,9 +90,9 @@ and solved by search and replace (`Ctrl + Shift + R` in PHPStorm).
 And functions that are reused eventually grow as they have to be changed in different ways 
 to englobe more and more deviations from use case to use case.
 
-All that is to say, it's so worth having to change something trivial at more places and having
+All that is to say, it's easily worth having to change something trivial at more places and having
 more (agile) functions and classes even if their job is not very different from one another.   
-Because it makes it easy and fun to change the "logic" of a use-case as we don't have to worry about 
+It makes it easy and fun to change the "logic" of a use-case as we don't have to worry about 
 other use-cases at all. 
 
 Such a weight off the shoulders!

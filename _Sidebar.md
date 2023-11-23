@@ -15,7 +15,7 @@
  * [Validation - (coming soon)]()
  * [Authentication and session - (coming soon)]()
  * [Authorization - (coming soon)]()
- * [Localization - (coming soon)]()
+ * [Translations - (coming soon)]()
  * [Mailing - (coming soon)]()
  * [Database migrations - (coming soon)]()
  * [Custom Error Handling - (coming soon)]()
