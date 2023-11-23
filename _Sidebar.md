@@ -12,7 +12,7 @@
  * [Repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository)
 
 **Features**
- * [Validation - (coming soon)]()
+ * [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
  * [Authentication and session - (coming soon)]()
  * [Authorization - (coming soon)]()
  * [Translations - (coming soon)]()
