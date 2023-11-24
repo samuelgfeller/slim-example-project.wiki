@@ -13,7 +13,8 @@
 
 **Features**
  * [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
- * [Authentication and session - (coming soon)]()
+ * [Session and Flash](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-flash-messages)
+ * [Authentication](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication)
  * [Authorization - (coming soon)]()
  * [Translations - (coming soon)]()
  * [Mailing - (coming soon)]()

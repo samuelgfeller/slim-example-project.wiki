@@ -165,6 +165,7 @@ $errors = [
        'minLength' => 'Minimum length is 3',
    ],
    'email' => [
+       // Key was not present
        '_required' => 'This field is required',
    ],
 ];

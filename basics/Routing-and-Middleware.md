@@ -78,27 +78,16 @@ They are very handy for tasks that need to be done on every request, such as che
 is authenticated, figuring out the language of the user, or catching errors
 and returning the appropriate response.
 
-The order in which middlewares are defined is crucial as it determines the sequence in which
-middleware functions are applied to the incoming request or outgoing response.  
-When a request comes in, the first middleware of the list is called, then the second, and so on.
-But when the response is returned, the order is reversed.   
-The last middleware will be called first, then the second last, and so on.
-This is called LIFO (Last In First Out).
-
 ![middleware-flowchart](https://github.com/samuelgfeller/slim-example-project/assets/31797204/52dc2b3d-86a9-4c55-aaab-9cc98d0c97e7)
 
-### Global Middleware call stack
+### Middleware stack
+The middlewares are defined in the file `middleware.php` and are loaded
+during the initialization of the app.
 
-The middlewares are defined in `middleware.php` and are loaded with the `routes.php` file
-during the initialization of the app when `bootstrap.php` requires the `App::class` from the container.
+The order in which middlewares are defined is crucial as it determines the sequence in which
+the middlewares code is executed.
 
-Middleware functions at the top of the call stack are typically concerned with
-preprocessing the incoming request or post-processing the outgoing response. 
-These might include parsing the body, session and authentication middleware or locale middleware.
-
-Middlewares at the bottom of the call stack often handle final operations, error handling, 
-or cleaning up after the main application logic has executed making sure that everything 
-is in the desired state before being sent back to the client.
+The exact order of execution is explained below.
 
 Few examples in `config/middleware.php`
 
@@ -116,9 +105,79 @@ return function (App $app) {
 };
 ```
 
-### Middleware only on specific route
+### Order of execution
+Understanding the order of execution is really helpful to understanding how middleware works.
+
+When a request is received, it’s passed to the  `process`  method of the **last middleware in the stack** 
+(due to the Last-In-First-Out, or LIFO, order). 
+
+This method can execute some preprocessing code, then it calls `$handler->handle($request)`, 
+which is the  `process`  method of the next middleware in the stack (moving towards the **first** middleware 
+that was added).
+This continues until the first middleware in the stack is reached.  
+
+At this point, the stack begins to unwind.  
+The first middleware’s  `process`  method finishes executing and returns a response. 
+
+This response returns back the stack to the next middleware 
+(moving towards the **last** middleware that was added), which can then execute some post-processing 
+code before returning the response to the next middleware.  
+This continues until the response reaches the last middleware, 
+which does its post-processing and finally returns the response.
+
+The following example shows the order of execution with 3 middlewares:
+```php
+class MiddlewareA
+{
+    public function process($request, $handler)
+    {
+        // Preprocessing code here
+        echo "1 MiddlewareA preprocessing\n";
+        $response = $handler->handle($request);
+        // Post-processing code here
+        echo "1 MiddlewareA postprocessing\n";
+        return $response;
+    }
+}
+
+class MiddlewareB
+{
+    public function process($request, $handler)
+    {
+        echo "2 MiddlewareB preprocessing\n";
+        $response = $handler->handle($request);
+        echo "2 MiddlewareB postprocessing\n";
+        return $response;
+    }
+}
+
+class MiddlewareC
+{
+    public function process($request, $handler)
+    {
+        echo "3 MiddlewareC preprocessing\n";
+        // No more middleware, so we create a response here
+        $response = new Response();
+        // Post-processing code here
+        echo "3 MiddlewareC postprocessing\n";
+        return $response;
+    }
+}
+```
+If these middlewares are added to the stack in the order A, B, C and then a request is handled,
+the following output is produced:
+```
+3 MiddlewareC preprocessing
+2 MiddlewareB preprocessing
+1 MiddlewareA preprocessing
+1 MiddlewareA postprocessing
+2 MiddlewareB postprocessing
+3 MiddlewareC postprocessing
+```
+
+### Middleware on a specific route
 Sometimes it is necessary to add a middleware to a specific route or route group only.  
-For instance the user should only be able to access and manage clients when authenticated. 
+For instance, the user should only be able to access and manage clients when authenticated. 
 But not every single route needs authentication (e.g. login page, password forgotten page, etc.).  
 
 So middlewares can be added to a route or route group in the `routes.php` file simply

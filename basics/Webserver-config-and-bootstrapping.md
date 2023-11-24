@@ -62,4 +62,4 @@ $container = $containerBuilder->addDefinitions(__DIR__ . '/container.php')->buil
 return $container->get(App::class);
 ```
 
-What the container is and how it works is explained in the next section.
+What the container is and the way it works is explained in the next section.
