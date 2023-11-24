@@ -25,20 +25,25 @@ the submitted values or if the field value is required to not be not empty.
 The `requirePresence()` method is used to check if a field key is present but not if its empty.
 An empty string, for instance, is considered as present.
 
+#### Create and update mode
+
 Required values during a creation request may not be required to be present in the validated array 
 during an update when only the updated key-value is sent to the server.   
-For this distinction, the validation
-function has a second bool parameter `isCreateMode` and this variable is added to the rule as 
-a second argument like this:   
-`requirePresence('field_name', $isCreateMode, 'Custom error message')`  
+For this distinction, 
+the function that contains the validator and executes the validation has a second bool 
+parameter `isCreateMode` which is added to the `requirePresence` rule as 
+a second argument:   
+```php
+requirePresence('field_name', $isCreateMode, 'Custom error message')  
+```
 If `$isCreateMode` is false, the field presence is not required.
 
 Note: radio buttons and checkboxes and potentially other fields are not sent over by the browser 
 if they don't contain a value, so they should never be required to be present if they're optional.
 
 #### Null values
-If the value is `null` and the only rule is `requirePresence()`, it creates error 
-*This field cannot be left empty*.  
+If the value is `null` and the only rule is `requirePresence()`, it creates an error 
+*"This field cannot be left empty*".  
 This is because the Cake validation library automatically sets a rule that field values cannot 
 be null as soon as there is any validation rule set for the field that doesn't start 
 with `allowEmpty...()`.  
@@ -53,7 +58,7 @@ for optional values.
 Especially because there is no out of the box rule for specifically allowing null values.
 
 We have to use the `allowEmptyString` method which allows for an empty string, `null`
-and potentially other values such as `false`, `0` and `"0"` but I haven't found it
+and potentially other values such as `false`, `0` and `"0"` but I haven't found that 
 in their [documentation](https://book.cakephp.org/5/en/core-libraries/validation.html#allowing-empty-fields).
 
 #### Required fields
@@ -86,26 +91,29 @@ This is an example of a simplified validator object that validates the
 request body of a client creation request.
 
 The error messages are translated with the `__()` function but this is independent of the validation process.
-More on [translations](https://github.com/samuelgfeller/slim-example-project/wiki/Transaltions).
+More on translations [here](https://github.com/samuelgfeller/slim-example-project/wiki/Transaltions).
 
 ```php
 $validator
     // Require presence indicates that the Field is required in the request body
     // When second parameter "mode" is false, the field presence is not required
     ->requirePresence('first_name', $isCreateMode, __('Field presence is required'))
-    // Required field
+    // Required field first_name
     ->notEmptyString('first_name', __('Required'))
     ->minLength('first_name', 2, __('Minimum length is 2'))
     ->maxLength('first_name', 100, __('Maximum length is 100'))
+    // Optional field last_name
     ->requirePresence('last_name', $isCreateMode, __('Field is required'))
     // allowEmptyString to enable null and empty string because cakephp validation library automatically
     // sets a rule that the field cannot be null when there is another validation rule set for the field.
-    ->allowEmptyString('last_name') // Not required
+    ->allowEmptyString('last_name')
     ->minLength('last_name', 2, __('Minimum length is 2'))
     ->maxLength('last_name', 100, __('Maximum length is 100'))
+    // E-mail
     ->requirePresence('email', $isCreateMode, __('Field is required'))
     ->allowEmptyString('email')
     ->email('email', false, __('Invalid email'))
+    // Birthdate date field with different formats and custom validation rule checking that it's not in the future
     ->requirePresence('birthdate', $isCreateMode, __('Field is required'))
     ->allowEmptyDate('birthdate') // Not required, allow null and empty string
     ->date('birthdate', ['ymd', 'mdy', 'dmy'], __('Invalid date value'))
@@ -118,10 +126,12 @@ $validator
         },
         'message' => __('Cannot be in the future'),
     ])
-    // checkbox key isn't sent over by the browser if not set, so requirePresence must be false as it's an optional field
+    // Sex checkbox options
+    // Optional checkbox key may not be sent over by the browser if not set, so second param must be false
     ->requirePresence('sex', false)
     ->allowEmptyString('sex')
     ->inList('sex', ['M', 'F', 'O', ''], 'Invalid option')
+    // Client status select options
     ->requirePresence('client_status_id', $isCreateMode, __('Field is required'))
     ->notEmptyString('client_status_id', __('Required'))
     ->numeric('client_status_id', __('Invalid option format'))
@@ -137,7 +147,7 @@ $validator
 ### Executing the validation 
 To perform the validation and get the result, the `validate()` method must be called on the validator object
 with as argument the data to be validated.  
-The expected format is an associative array with the field names as keys and the values as values.
+The expected data format is an associative array with the field names as keys and the values as values.
 
 It returns an array with the validation errors if it fails or an empty array otherwise.
 ```php
@@ -147,15 +157,15 @@ $errors = $validator->validate($clientCreationValues);
 The `$errors` format is like this:
 ```php
 $errors = [
-   'field_name' => [
-       'validation_rule_name' => 'Validation error message for that field',
-       'other_validation_rule_name' => 'Another validation error message for that field',
+   // 'field_name' => [
+   //     'validation_rule_name' => 'Validation error message for that field',
+   //     'other_validation_rule_name' => 'Another validation error message for that field',
+   // ],
+   'first_name' => [
+       'minLength' => 'Minimum length is 3',
    ],
    'email' => [
        '_required' => 'This field is required',
-   ],
-   'first_name' => [
-       'minLength' => 'Minimum length is 3',
    ],
 ];
 ```
@@ -171,8 +181,8 @@ if ($errors) {
 ```
 
 ### The `ValidationException`
-The `ValidationException` is a custom exception that extends the `RuntimeException` class.
-It stores the validation error array and may transform them into another format expected
+The `ValidationException` is a custom exception that stores the validation error array 
+and may transform it into another format which is expected
 by the frontend. This has the benefit of adding an abstraction layer between the 
 CakePHP Validation library error output and the frontend.
 
