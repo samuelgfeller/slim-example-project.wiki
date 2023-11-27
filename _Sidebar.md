@@ -13,7 +13,7 @@
 
 **Features**
  * [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
- * [Session and Flash](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-flash-messages)
+ * [Session and Flash](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-Flash-messages)
  * [Authentication](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication)
  * [Authorization - (coming soon)]()
  * [Translations - (coming soon)]()
@@ -28,7 +28,7 @@
  * [Testing cheatsheet - (coming soon)]()
 
 **Frontend**
-* [Template rendering - (coming soon)]()
+* [Template rendering - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
 * [JS Modules - (coming soon)]()
 
 **Other**

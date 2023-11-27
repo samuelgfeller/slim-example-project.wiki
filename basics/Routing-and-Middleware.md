@@ -106,13 +106,11 @@ return function (App $app) {
 ```
 
 ### Order of execution
-Understanding the order of execution is really helpful to understanding how middleware works.
-
 When a request is received, it’s passed to the  `process`  method of the **last middleware in the stack** 
 (due to the Last-In-First-Out, or LIFO, order). 
 
 This method can execute some preprocessing code, then it calls `$handler->handle($request)`, 
-which is the  `process`  method of the next middleware in the stack (moving towards the **first** middleware 
+which is the  `process`  method of the next middleware in the stack (moving towards the first middleware 
 that was added).
 This continues until the first middleware in the stack is reached.  
 
@@ -120,7 +118,7 @@ At this point, the stack begins to unwind.
 The first middleware’s  `process`  method finishes executing and returns a response. 
 
 This response returns back the stack to the next middleware 
-(moving towards the **last** middleware that was added), which can then execute some post-processing 
+(moving towards the last middleware that was added), which can then execute some post-processing 
 code before returning the response to the next middleware.  
 This continues until the response reaches the last middleware, 
 which does its post-processing and finally returns the response.
