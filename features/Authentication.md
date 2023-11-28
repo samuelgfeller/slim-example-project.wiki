@@ -8,10 +8,130 @@ The use-case this application is made for doesn't require registration.
 The users are created by an administrator and receive an email with a link
 to activate their account.
 
+### Protect routes
+Not strictly every route needs to be protected. 
+For instance, the login page should be accessible without authentication otherwise
+the user wouldn't even be able to log in. 
+The same goes for the password-forgotten page.
+
+Routes that need authentication can be protected by adding a middleware to the 
+route or route group definition.
+
+File `config/routes.php`
+
+```php
+use Slim\App;
+use App\Application\Middleware\UserAuthenticationMiddleware;
+use App\Application\Action\Authentication\Page\LoginPageAction;
+use App\Application\Action\Authentication\Ajax\LoginSubmitAction;
+use App\Application\Action\Client\Page\ClientListPageAction;
+
+return function (App $app) {
+    // Unprotected routes
+    $app->get('/login', LoginPageAction::class)->setName('login-page');
+    $app->post('/login', LoginSubmitAction::class)->setName('login-submit');
+    
+    // Protected group
+    $app->group('/users', function (RouteCollectorProxy $group) {
+        // Users routes
+    })->add(UserAuthenticationMiddleware::class);
+    
+    // Protected route
+    $app->get('/clients/list', ClientListPageAction::class)->setName('client-list-page')
+    ->add(UserAuthenticationMiddleware::class);
+};
+```
+
+### Authentication middleware
+When added to a route or route group, the authentication middleware is 
+responsable for checking if the user is authenticated and if not, redirecting
+to the login page.
+
+File `src/Application/Middleware/UserAuthenticationMiddleware.php`
+
+```php
+<?php
+
+namespace App\Application\Middleware;
+
+use App\Application\Responder\JsonResponder;
+use App\Application\Responder\RedirectHandler;
+use App\Domain\User\Enum\UserStatus;
+use App\Domain\User\Service\UserFinder;
+use Odan\Session\SessionInterface;
+use Odan\Session\SessionManagerInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\MiddlewareInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+use Slim\Interfaces\RouteParserInterface;
+
+final class UserAuthenticationMiddleware implements MiddlewareInterface
+{
+    public function __construct(
+        private readonly SessionManagerInterface $sessionManager,
+        private readonly SessionInterface $session,
+        private readonly JsonResponder $jsonResponder,
+        private readonly RedirectHandler $redirectHandler,
+        private readonly RouteParserInterface $routeParser,
+        private readonly ResponseFactoryInterface $responseFactory,
+        private readonly UserFinder $userFinder,
+    ) {
+    }
+
+    /**
+     * User authentication middleware. Check if the user is logged in and if not
+     * redirect to login page with redirect back query params.
+     *
+     * @param ServerRequestInterface $request
+     * @param RequestHandlerInterface $handler
+     *
+     * @return ResponseInterface
+     */
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+    {
+        // Check if user is logged in
+        if (($loggedInUserId = $this->session->get('user_id')) !== null) {
+            // Check that the user status is active
+            if ($this->userFinder->findUserById($loggedInUserId)->status === UserStatus::Active) {
+                return $handler->handle($request);
+            }
+            // Log user out if not active
+            $this->sessionManager->destroy();
+            $this->sessionManager->start();
+            $this->sessionManager->regenerateId();
+        }
+
+        $response = $this->responseFactory->createResponse();
+
+        // Inform the user that he/she has to log in before accessing the page
+        $this->session->getFlash()->add('info', 'Please login to access this page.');
+
+        $queryParams = [];
+        // Handling Redirect-to-route-if-unauthorized header for JSON requests redirect query params
+        // ...
+
+        // If it's a JSON request, return 401 with the login url and its possible query params
+        if ($request->getHeaderLine('Content-Type') === 'application/json') {
+            return $this->jsonResponder->respondWithJson(
+                $response,
+                ['loginUrl' => $this->routeParser->urlFor('login-page', [], $queryParams)],
+                401
+            );
+        }
+        // If no redirect header is set, and it's not a JSON request, redirect to the same url as the request after login
+        $queryParams = ['redirect' => $request->getUri()->getPath()];
+
+        return $this->redirectHandler->redirectToRouteName($response, 'login-page', [], $queryParams);
+    }
+}
+````
+
 ### Login action
 
 Anyone that wants to access the application must go through the login page.  
-After the login form is submitted with credentials, the POST request is
+When the login form is submitted with credentials, the POST request is
 routed to the `LoginSubmitAction` class.
 
 This class is responsible for forwarding the login request to the appropriate
