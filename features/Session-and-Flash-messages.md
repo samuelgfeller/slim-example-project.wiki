@@ -166,8 +166,8 @@ $flash->all();
 ### Display flash messages
 On each page load, the 
 [template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
-loads the `templates/layout.html.php` file which fetches the flash message template that adds
-the flash messages to the page.
+loads the `templates/layout.html.php` file which fetches the flash message template that displays
+the flash messages in the page.
 
 File `templates/layout/flash-messages.html.php`
 ```php
