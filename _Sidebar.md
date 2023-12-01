@@ -15,7 +15,7 @@
  * [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
  * [Session and Flash](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-Flash-messages)
  * [Authentication](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication)
- * [Authorization - (coming soon)]()
+ * [Authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization)
  * [Translations - (coming soon)]()
  * [Mailing - (coming soon)]()
  * [Database migrations - (coming soon)]()

@@ -37,7 +37,8 @@ return function (App $app) {
     })->add(UserAuthenticationMiddleware::class);
     
     // Protected route
-    $app->get('/clients/list', ClientListPageAction::class)->setName('client-list-page')
+    $app->get('/clients/list', ClientListPageAction::class)
+    ->setName('client-list-page')
     ->add(UserAuthenticationMiddleware::class);
 };
 ```

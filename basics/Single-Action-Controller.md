@@ -6,29 +6,9 @@ that each action class serves a specific purpose or functionality within the app
 unlike classic controllers that may comprise multiple actions.
 
 The reason actions are used over controllers is to be in line with the 
-[Single Responsibility Principle]()
+[Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP))
 which states that a class should have only one reason to change and only a single responsibility.  
 This cannot be said of a controller, which is responsible for multiple actions.
-
-## Single Responsibility Principle (SRP)
-
-This project strives to follow the five 
-[SOLID](https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design) 
-principles, and the Single Responsibility Principle
-is the first one of these principles. It states that a class should have only one reason to change
-and only a single responsibility. This cannot be said of a controller, which is responsible for
-multiple actions.
-
-Separating each use-case into its own class helps in ensuring that each part of the codebase 
-has a clear, focused purpose, making the code more maintainable, understandable and adaptable 
-to change.  
-Additionally, having a single responsibility, a class or module becomes less likely to be affected
-by modifications in other parts of the system and encourages a better separation of concerns.
-
-This will inevitably lead to more classes, but they will be smaller, tailored to exactly one
-use-case.  
-I find such specific classes easier to find in a project (hint `CTRL + N` in PHPStorm) than 
-individual functions in big cluttered classes.
 
 ## Action
 Simply said, the action receives the request, triggers business logic and returns a response.  
