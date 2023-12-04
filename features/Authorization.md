@@ -484,51 +484,159 @@ noteContainer.insertAdjacentHTML('beforeend',
 );
 ```
 
+## Defining Permissions
+It is imperative to have a document that defines the permissions for each user role.
 
+This is to have a clear overview of what every user role is allowed to do and what is forbidden.
 
+For the back and forth with the customer, a checklist is a practical format.
 
 <details>
 <summary><h3>Configuration for this project</h3></summary>
 
-### Newcomer
+The rule configuration for this project is simplified consisting primarily of rules that vary between user roles.
+A rule might relate to a single action and a specific field of a resource, 
+or cover multiple actions.   
+It is as fine-grained as needed for the moment but can be extended if needed. 
 
-Newcomers are allowed to do the following actions:
+**Newcomer**
+- ⬜ Create Newcomer
+- ⬜ Modify Newcomer
+- ⬜ Delete Newcomer
+- ⬜ Change Newcomer to the advisor user role
+- ⬜ Modify Advisor
+- ⬜ Delete Advisor
+- ⬜ Change Advisor User Role (back to newcomer)
+- ⬜ Manage Advisor (create, modify, delete)
+- ⬜ Manage Managing Advisor and higher (create, modify, delete)
 
-* View clients not assigned to oneself
-* View clients assigned to oneself
-* Capture/modify/delete notes for clients
-* View notes from other users
 
-### Advisor
+- ⬜ Create Client
+- ✅ View Clients not assigned to oneself
+- ✅ View Clients assigned to oneself
+- ⬜ Assign Client to a User
+- ⬜ Change Client Status when assigned to oneself
+- ⬜ Change Client Status when not assigned to oneself
+- ⬜ Modify Client personal info (Tel, Email, Location, Name, Main Note) when assigned to oneself
+- ⬜ Modify Client personal info (Tel, Email, Location, Name, Main Note) when not assigned to oneself
+- ⬜ Delete Client when assigned to oneself
+- ⬜ Delete Client when not assigned to oneself
+- ⬜ View Deleted Clients
 
-Advisors can do everything newcomers can, plus:
 
-* Create client
-* Change client status if assigned to oneself
-* Modify client personal info (Phone, Email, Location, Name, Main note) if assigned to oneself
-* Modify client personal info (Phone, Email, Location, Name, Main note) if not assigned to oneself
-* Mark note as confidential
-* View confidential note / main note
+- ✅ Record/Modify/Delete Notes for the Client
+- ⬜ Mark Note as Confidential
+- ⬜ View Confidential Note/Main Note
+- ✅ View Notes from Other Users
+- ⬜ Modify/Delete Notes from Other Users
+- ⬜ View Deleted Notes
 
-### Managing Advisor
 
-Managing advisors can do everything advisors can, plus:
+- ⬜ View User Activity (History)
 
-* Manage user with role Newcomer (create, modify, delete)
-* Manage user with role Advisor (create, modify, delete)
-* Change Newcomer to the user role Advisor
-* Change Advisor user role to Newcomer
-* Assign client to a user
-* Delete client when not assigned to oneself
-* View deleted clients
-* Modify/delete notes from other users
-* View deleted notes
-* View user activity (history)
+**Advisor**
+- ⬜ Create Newcomer
+- ⬜ Modify Newcomer
+- ⬜ Delete Newcomer
+- ⬜ Change Newcomer to the advisor user role
+- ⬜ Modify Advisor
+- ⬜ Delete Advisor
+- ⬜ Change Advisor User Role (back to newcomer)
+- ⬜ Manage Advisor (create, modify, delete)
+- ⬜ Manage Managing Advisor and higher (create, modify, delete)
 
-### Administrator
 
-Administrators can do everything managing advisors can, plus:
+- ✅ Create Client
+- ✅ View Clients not assigned to oneself
+- ✅ View Clients assigned to oneself
+- ⬜ Assign Client to a User
+- ✅ Change Client Status when assigned to oneself
+- ⬜ Change Client Status when not assigned to oneself
+- ✅ Modify Client personal info (Tel, Email, Location, Name, Main Note) when assigned to oneself
+- ✅ Modify Client personal info (Tel, Email, Location, Name, Main Note) when not assigned to oneself
+- ⬜ Delete Client when assigned to oneself
+- ⬜ Delete Client when not assigned to oneself
+- ⬜ View Deleted Clients
 
-* Manage user with role Managing Advisor (create, modify, delete)
+
+- ✅ Record/Modify/Delete Notes for the Client
+- ✅ Mark Note as Confidential
+- ✅ View Confidential Note/Main Note
+- ✅ View Notes from Other Users
+- ⬜ Modify/Delete Notes from Other Users
+- ⬜ View Deleted Notes
+
+
+- ⬜ View User Activity (History)
+
+**Managing Advisor**
+- ✅ Create Newcomer
+- ✅ Modify Newcomer
+- ✅ Delete Newcomer
+- ✅ Change Newcomer to the advisor user role
+- ✅ Modify Advisor
+- ✅ Delete Advisor
+- ✅ Change Advisor User Role (back to newcomer)
+- ⬜ Manage Advisor (create, modify, delete)
+- ⬜ Manage Managing Advisor and higher (create, modify, delete)
+
+
+- ✅ Create Client
+- ✅ View Clients not assigned to oneself
+- ✅ View Clients assigned to oneself
+- ✅ Assign Client to a User
+- ✅ Change Client Status when assigned to oneself
+- ✅ Change Client Status when not assigned to oneself
+- ✅ Modify Client personal info (Tel, Email, Location, Name, Main Note) when assigned to oneself
+- ✅ Modify Client personal info (Tel, Email, Location, Name, Main Note) when not assigned to oneself
+- ✅ Delete Client when assigned to oneself
+- ✅ Delete Client when not assigned to oneself
+- ✅ View Deleted Clients
+
+
+- ✅ Record/Modify/Delete Notes for the Client
+- ✅ Mark Note as Confidential
+- ✅ View Confidential Note/Main Note
+- ✅ View Notes from Other Users
+- ✅ Modify/Delete Notes from Other Users
+- ✅ View Deleted Notes
+
+
+- ✅ View User Activity (History)
+
+**Administrator**
+- ✅ Create Newcomer
+- ✅ Modify Newcomer
+- ✅ Delete Newcomer
+- ✅ Change Newcomer to the advisor user role
+- ✅ Modify Advisor
+- ✅ Delete Advisor
+- ✅ Change Advisor User Role (back to newcomer)
+- ✅ Manage Advisor (create, modify, delete)
+- ✅ Manage Managing Advisor and higher (create, modify, delete)
+
+
+- ✅ Create Client
+- ✅ View Clients not assigned to oneself
+- ✅ View Clients assigned to oneself
+- ✅ Assign Client to a User
+- ✅ Change Client Status when assigned to oneself
+- ✅ Change Client Status when not assigned to oneself
+- ✅ Modify Client personal info (Tel, Email, Location, Name, Main Note) when assigned to oneself
+- ✅ Modify Client personal info (Tel, Email, Location, Name, Main Note) when not assigned to oneself
+- ✅ Delete Client when assigned to oneself
+- ✅ Delete Client when not assigned to oneself
+- ✅ View Deleted Clients
+
+
+- ✅ Record/Modify/Delete Notes for the Client
+- ✅ Mark Note as Confidential
+- ✅ View Confidential Note/Main Note
+- ✅ View Notes from Other Users
+- ✅ Modify/Delete Notes from Other Users
+- ✅ View Deleted Notes
+
+
+- ✅ View User Activity (History)
 
 </details>
