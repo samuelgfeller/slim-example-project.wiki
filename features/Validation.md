@@ -234,7 +234,7 @@ class ValidationException extends RuntimeException
 The exception is caught in the `ValidationExceptionMiddleware` that transforms 
 the errors into a JSON response with the appropriate status code and response body format.
 
-File: `src/Application/Middleware/ValidationExceptionMiddleware.php`
+File `src/Application/Middleware/ValidationExceptionMiddleware.php`
 ```php
 <?php
 
