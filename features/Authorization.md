@@ -6,14 +6,14 @@ permitted to do.
 
 ## Choosing the Authorization Method
 
-There are different ways of performing authorization, but it always involves
+There are different ways of performing authorization, but it always involves:
 
 * Actions, things that user wants to do such as
   creating, reading, updating, etc.
 * User roles (attributed to each user)
 * Permission rules that define which roles can perform which actions
 
-User roles are always stored in the database and users are linked to them.
+User roles are always stored in the database.
 
 The question now is where should the rules that define which roles can do
 which actions be stored and how should they be handled.
@@ -60,15 +60,15 @@ enforced correctly and no errors are made when changing the rules.
 
 ### 2. Store permission rules in database
 
-With this method, the authorization rules would be stored in the database.  
+In this approach, the authorization rules are stored in the database.  
 [This article](https://code-boxx.com/php-user-role-management-system/)
-explains the concept well. This is an entity relationship diagram from the article:
+explains the concept and illustrates it like this:
 
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/9c39fddc-768a-4893-92e5-477dd495f60e" width="320">
 
-Every action is described in a table ("Permissions" above).
+Every action is described in a table (`Permissions` in the ER model above).
 Actions can be "create user", "update client status", "read client" etc.  
-In another table ("Role_Permissions"), actions are linked to user roles which permit the roles to perform
+In another table (`Role_Permissions`), actions are linked to user roles which permit the roles to perform
 the actions.
 
 The source code would then only contain the logic that checks with the database
@@ -77,15 +77,19 @@ table if the action is permitted for the role of the currently authenticated use
 That way, the authorization rules are decoupled from the source code.
 This would allow having a frontend interface where the administrator can specify
 the actions that each role is permitted to do.  
-Also, if there are multiple instances of the same application with different data
+Also, if there are multiple instances of the same application
 running, they could easily each have their own rules stored in the database.
 
-The big downside here is that the table with actions can become huge quickly,
+The big downside here is that the table with actions can become huge and messy quickly,
 especially when the rules are very specific. When, for instance, different roles
 are allowed to mutate different fields of the same resource.
 
 It is hard to keep an overview and especially create a concept that keeps things
-neat, maintainable and testable.
+neat and maintainable.
+
+Testing is another challenge. 
+If permissions are fluid and can be changed in a frontend, I can't imagine
+how each case could be tested. 
 
 ### Decision
 
@@ -94,18 +98,19 @@ it was quickly very clear that the first option was far better for this use-case
 and my requirements.
 
 One frequent case is when a user with an inferior role is not allowed to
-change all columns from a table. E.g. authenticated user with role Advisor is
-allowed to change the name of a client but not its `client_status_id` and `user_id`,
-except if he's the owner (by being linked with `user_id`).
+change all columns from a table.   
+E.g. authenticated user with role Managing Advisor is allowed to edit the own profile
+and change other users but only if their role is Advisor or inferior
+and not all roles are available.
 
 This would require so many columns in the table with actions and such a well-thought
-through concept, and how could that be tested?
+through concept.
 I don't think I'd be able to come up with something I'd be
-satisfied with.
+satisfied with, especially with the testing part.  
 I have the feeling that it's not possible to keep things clean, simple and testable with that method.
 
 The first method is much more lightweight and effective as only the strictly
-needed logic has to be implemented which makes is less complex.  
+needed logic has to be implemented, which makes it a lot less complex.  
 With PHPUnit data providers, it is also relatively easy to test the permissions for each role.
 
 If one day, different customers that use the same application code want to have
@@ -127,7 +132,7 @@ permissions of the roles below it.
 To facilitate authorization verification, they have a hierarchy
 integer value associated.  
 Administrator with the highest privilege has the hierarchy value 1.
-The value increases as the privilege decreases.
+**The value increases as the privilege decreases**.
 
 | Role             | Description                                                                | Hierarchy |
 |------------------|----------------------------------------------------------------------------|-----------|
@@ -154,9 +159,9 @@ following functions:
 Optionally, there may be additional functions for more specific actions.
 
 For the sake of [SRP](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility),
-each function could be extracted into its own class, especially if they
-grow big with sophisticated rules.   
-To reduce complexity, they can be split into
+each function could be extracted into its own class, especially if it
+grows big with sophisticated rules.   
+To reduce cyclomatic complexity, they can also be split into
 smaller functions.
 
 Each of the above-mentioned functions returns a boolean value that indicates
@@ -176,7 +181,7 @@ into the constructor of the permission verifier class.
 With the id of the authenticated user, the user role hierarchy can be retrieved
 from the injected  `UserRoleFinderRepository` class with the method `getRoleHierarchyByUserId()`.
 
-The user roles hierarchies array can be retrieved with the `getUserRolesHierarchies()`
+To get the hierarchy of all user roles, the `getUserRolesHierarchies()`
 function of the same repository class `UserRoleFinderRepository`.
 
 While defining the rule, the user role name is referenced using a case
@@ -198,11 +203,11 @@ public function isGrantedToRead(?int $userIdToRead = null, bool $log = true): bo
         // !Lower hierarchy number means higher privileged role
         $userRoleHierarchies = $this->userRoleFinderRepository->getUserRolesHierarchies();
         
-        // Only managing advisor and higher privilege are allowed to see other users
+        // Only managing advisor and higher privileged are allowed to see other users
         // If the user role hierarchy int of the authenticated user is lower or equal
-        // than from the managing advisor -> authorized
+        // than the one from the managing advisor -> authorized
         if ($authenticatedUserRoleHierarchy <= $userRoleHierarchies[UserRole::MANAGING_ADVISOR->value]
-            // or user wants to view his own profile
+            // or user wants to view his own profile in which case also -> authorized
             || $this->loggedInUserId === $userIdToRead) {
             return true;
         }
@@ -216,7 +221,7 @@ public function isGrantedToRead(?int $userIdToRead = null, bool $log = true): bo
 
 If the authorization fails, the function returns false and logs the attempt.
 
-Permission checks for creation and deletion are usually pretty similar.
+Permission checks for creation and deletion work the same way.
 
 ### Update authorization cases
 
@@ -230,10 +235,9 @@ This can be done by creating and populating the array
 
 The array with the values to update is passed in the parameter `$valuesToUpdate`.
 
-The last part of the permission verification is a loop that checks that all the values
+The last part of the permission verification is a loop that checks if all the values
 from `$valuesToUpdate` are in the `$grantedUpdateKeys` array.
-
-If not, there is at least one value that the user is not permitted to update and thus the
+If they're not, there is at least one value that the user is not permitted to update and thus the
 authorization fails.
 
 #### Example
@@ -243,11 +247,14 @@ the `UserPermissionVerifier`.
 
 Rules:
 
-* All users are permitted to update the basic data (name, email, etc.) of their own profile.
+* All users are permitted to update the personal info (name, email, etc.) from their own profile.
 * Only Admins and Managing advisors can update other users.
 * Admins can change all values of every user.
 * Managing advisors too can change all values but only if the user role of the
-  user they want to update is Advisor or inferior.
+  user they want to update is Advisor or inferior, and they can't change the 
+  role to anything higher than Advisor.
+
+File: `src/Domain/User/Service/Authorization/UserPermissionVerifier.php`
 
 ```php
 public function isGrantedToUpdate(array $userDataToUpdate, string|int $userIdToUpdate, bool $log = true): bool 
@@ -267,7 +274,7 @@ public function isGrantedToUpdate(array $userDataToUpdate, string|int $userIdToU
                 && $userToUpdateRoleData->hierarchy >= $userRoleHierarchies[UserRole::ADVISOR->value])
             // if user role is higher privileged than managing advisor (admin) -> authorized
             || $authenticatedUserRoleHierarchy < $userRoleHierarchies[UserRole::MANAGING_ADVISOR->value])
-        // or if the user edits his own profile
+        // or if the user edits his own profile, also authorized to the next section
         || $this->loggedInUserId === (int)$userIdToUpdate
     ) {
         // Things that managing advisor and owner user are allowed to change
@@ -285,7 +292,7 @@ public function isGrantedToUpdate(array $userDataToUpdate, string|int $userIdToU
         // role than advisor
         if ($authenticatedUserRoleHierarchy <= $userRoleHierarchies[UserRole::MANAGING_ADVISOR->value]) {
             $grantedUpdateKeys[] = 'status';
-            // Check that authenticated user is granted to attribute role if the key is in the data to update
+            // Check if the authenticated user is granted to attribute role if the key is in the data to update
             if (array_key_exists('user_role_id', $userDataToUpdate) 
             && $this->userRoleIsGranted(
                 $userDataToUpdate['user_role_id'],
@@ -315,7 +322,7 @@ public function isGrantedToUpdate(array $userDataToUpdate, string|int $userIdToU
 }
 ```
 
-## Get privilege level in anticipation for frontend
+## Get Privilege Level in Anticipation for the Frontend
 
 Actions are usually initiated by the frontend, and it has to know what actions the user is allowed 
 to perform before the action is executed to display the correct elements
@@ -363,19 +370,19 @@ enum Privilege
 
 ### Set privilege level for resource or column
 
-The classes that are responsible for checking each action and returning the appropriate
+The classes that are responsible for checking each action and providing the appropriate
 privilege are called `PrivilegeDeterminer`.
 
 For the client module, the service class that handles this is called `ClientPrivilegeDeterminer`.  
-The function `determineMutationPrivilege` accepts two parameters `$clientOwnerId` and optionally `$column`.
+It has a function `getMutationPrivilege` which accepts two parameters `$clientOwnerId` and optionally `$column`.
 
 If the column is specified, the update privilege level for the specific column is checked;
 otherwise the privilege for the entire resource is evaluated.
 
-The function checks for the highest required privilege (which is _"delete"_) and if granted, it
+The function checks for the highest required privilege (delete) and if granted, it
 returns early as that means that the user is also allowed to update, create and also read the resource.  
 If the highest privilege is not granted, the function continues to check for the next highest privilege
-(_"update"_) and so on.
+(update) and so on.
 
 If permissions are not hierarchical, the logic of the function has to be
 adapted to that specific use-case (see `UserPrivilegeDeterminer`).
@@ -383,7 +390,7 @@ adapted to that specific use-case (see `UserPrivilegeDeterminer`).
 File `src/Domain/Client/Service/Authorization/ClientPrivilegeDeterminer.php`
 
 ```php
-public function determineMutationPrivilege(?int $clientOwnerId, ?string $column = null): string
+public function getMutationPrivilege(?int $clientOwnerId, ?string $column = null): string
 {
     // Check first against the highest privilege, if allowed, directly return otherwise continue down the chain
     if ($this->clientAuthorizationChecker->isGrantedToDelete($clientOwnerId, false)) {
@@ -401,17 +408,18 @@ public function determineMutationPrivilege(?int $clientOwnerId, ?string $column 
 }
 ```
 
-The service classes responsible for preparing the data calls this `determineMutationPrivilege` function 
-and sets the privilege level in the result DTO (or elsewhere).   
+The service classes responsible for preparing the data calls `getMutationPrivilege` function 
+to set the privilege level in the result DTO (or elsewhere).   
 
-If privileges vary for different fields, multiple "privilege" attributes can be added to the DTO.
+If privileges vary for different fields and they are used by the frontend, multiple "privilege"
+attributes can be added to the DTO.
 E.g. `UserResultData` has a `$generalPrivilege`, a `$userRolePrivilege` and a `$statusPrivilege` attribute.
 
 The awesome thing with this entire authorization method is that it is highly use-case specific.
 There is no boilerplate code. The logic is only as complex as it needs to be.
 
-## Verify privilege level in the frontend
-In this project, resources from the backend may be displayed in the frontend either through the
+## Verify Privilege Level in the frontend
+Resources from the backend may be displayed in the frontend either through the
 [PHP-View](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) 
 template renderer or via JSON Ajax requests.
 
@@ -438,8 +446,11 @@ if (str_contains($user->generalPrivilege, 'D')) { ?>
 } ?>
 ```
 
-The same mechanism is used to display an edit icon,vto enable or disable select dropdowns or 
+The same mechanism is used to display an edit icon, to enable or disable select dropdowns or 
 to display create buttons.
+
+Privileges can also be passed to the template renderer in an own `PhpRenderer` attribute
+if they are independent of the resource.
 
 ### Check privilege in Javascript
 A response from the server may look like this:
@@ -452,15 +463,15 @@ A response from the server may look like this:
 }
 ```
 
-The letters "CRU" are transmitted, which means that the authenticated user is allowed to
+The letters "CRU" that are transmitted mean that the authenticated user is allowed to
 create, read and update the note.
 
-Now the frontend can check if the user has the required permission by checking if the
+Now with Javascript, it can be verified if the user has the required permission by checking if the
 "privilege" value contains the required letter corresponding to the action.
 
 #### Example
 
-The "delete note" use-case. Could look like this:
+The "Delete note" button should be displayed if the letter "D" is in the "privilege" value.
 
 ```js
 const note = noteJsonFromResponse;
@@ -482,16 +493,21 @@ noteContainer.insertAdjacentHTML('beforeend',
 
 It is imperative to have a document that defines the permissions for each user role.
 
-This is to have a clear overview of what every user role is allowed to do and what is forbidden.
-Checklist is a practical format for this.
+This is to have a clear overview of what every user role is allowed to do and what is forbidden.  
+
+I find a checklist with the same set of rules for every role a practical format for this.   
+If the role is allowed to do the action, the box is checked. 
+If not, it is left empty.
 
 <details>
 <summary><h3>Configuration for this project</h3></summary>
 
-The rule configuration for this project is simplified consisting primarily of rules that vary between user roles.
+The rule configuration for this project is written in the most simple way possible, primarily
+containing rules that vary between user roles and grouping those that change together.  
+
 A rule might relate to a single action and a specific field of a resource,
-or cover multiple actions.   
-It is as fine-grained as needed for the moment but can be extended if needed.
+or cover multiple actions.
+It is as fine-grained as needed for the moment but should be extended if needed.
 
 **Newcomer**  
 

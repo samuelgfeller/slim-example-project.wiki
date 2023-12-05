@@ -14,7 +14,7 @@ For instance, the login page should be accessible without authentication otherwi
 the user wouldn't even be able to log in. 
 The same goes for the password-forgotten page.
 
-Routes that need authentication can be protected by adding a middleware to the 
+Routes that need authentication can be protected by adding `UserAuthenticationMiddleware` to the 
 route or route group definition.
 
 File `config/routes.php`
