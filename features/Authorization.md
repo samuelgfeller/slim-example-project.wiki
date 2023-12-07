@@ -4,7 +4,8 @@ allowed to do, based on their role and the specific rules that are defined.
 It's a crucial part to ensure that users can only perform actions that they are
 permitted to do.
 
-## Choosing the Authorization Method
+<details>
+<summary><h2>Choosing the Authorization Method</h2></summary>
 
 There are different ways of performing authorization, but it always involves:
 
@@ -117,6 +118,8 @@ If one day, different customers that use the same application code want to have
 different authorization rules, the authorization rule logic has to be extracted
 from the core of the application code and be replaced with interfaces.
 Each application instance can then implement their own authorization methods.
+
+</details>
 
 ## Role-Based Access Control
 
@@ -495,7 +498,7 @@ It is imperative to have a document that defines the permissions for each user r
 
 This is to have a clear overview of what every user role is allowed to do and what is forbidden.  
 
-I find a checklist with the same set of rules for every role a practical format for this.   
+I find a checklist with the same set of rules for every role practical for this.   
 If the role is allowed to do the action, the box is checked. 
 If not, it is left empty.
 

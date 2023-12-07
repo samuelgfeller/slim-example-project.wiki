@@ -1,4 +1,6 @@
-In order to install and run this project, you need to have PHP, Composer, and a MariaDB or MySQL server 
+To install and run this project, you need to have PHP, 
+[Composer](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup), 
+and a MariaDB or MySQL server 
 installed and running on your machine.
 
 ### 1. Create project

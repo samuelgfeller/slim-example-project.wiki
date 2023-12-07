@@ -8,7 +8,7 @@ the data and provide a simplified interface to the rest of the application.
 ### Naming
 
 Just like every component of this project, repositories should follow the
-[Single Responsibility Principle]().  
+[Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)).  
 For every service class that needs access to an external data source, a repository
 has to exist.
 
@@ -34,8 +34,8 @@ For security reasons, a query builder is used in this project for database acces
 
 CakePHP's `cakephp/database` library offers an efficient query builder with user-friendly interfaces.
 
-The documentation can be found [here](https://book.cakephp.org/5/en/orm/query-builder.html) but
-below is a head-start.
+The documentation can be found [here](https://book.cakephp.org/5/en/orm/query-builder.html). 
+Below is a head-start.
 
 The repositories work with the `QueryFactory` utility class, 
 that offers an additional abstraction layer to the query builder library.

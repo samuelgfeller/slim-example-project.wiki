@@ -45,7 +45,8 @@ $app->run();
 Bootstrapping is the process of setting up the minimal and necessary configuration for the
 application to run.
 
-This involves setting up the dependency container and requiring the key `App::class` from
+This involves requiring the [autoloader](), 
+setting up the dependency container and requiring the key `App::class` from
 the container which essentially initializes the app by creating a `Slim\App` instance, 
 registering routes and middlewares.
 

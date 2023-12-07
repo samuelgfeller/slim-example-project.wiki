@@ -1,15 +1,17 @@
 ### What is dependency injection
-When coding, we need a way to access code from other files. For instance when we want to create
+When coding, we need a way to access code from other files. For instance, when we want to create
 a new user, it makes sense to split the code in different files that are in different layers of
 the application. Receiving the user request (**Action**), validating the data (**Service**)
 and creating the user in the database (**Repository**) are totally different things and should be handled
 by different classes.
 
 In native PHP this can be done with the `require` or `include` statements. But it quickly becomes a mess
-and lead to problems because everything required is basically one huge file with all the associated drawbacks.
-It's complex, not modular, almost impossible to test, and very hard to maintain.
+and leads to problems because everything required is basically one huge file with all the associated drawbacks.
+It's complex, not modular, almost impossible to test, and tough to maintain.
 
-This is where dependency injection comes in handy. Instead of requiring the files, we can "inject"
+This is where dependency injection and the 
+[`autoloader`](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#Autoloading) 
+comes in handy. Instead of requiring the files, we can "inject"
 them directly as parameters into the constructor of the classes that need them.
 
 If we take the user example from above, we can inject the `UserValidator` and the `UserCreatorRepository`

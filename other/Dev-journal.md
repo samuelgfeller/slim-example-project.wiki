@@ -10,7 +10,8 @@ client read it just doesn't need all of them. I wanted to save
 time and not create an extra object with its own specificities.  
 
 ### The issue
-The problem is that it goes against the [Single Responsibility Principle](). 
+The problem is that it goes against the 
+[Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)). 
 For every little change, all the use cases where the result DTO is being used are affected, which 
 makes it more prone to lead to unexpected side effects. 
 
