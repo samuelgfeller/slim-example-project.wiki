@@ -169,4 +169,11 @@ messages which makes it a bit easier working with HTTP messages.
 Instead of using the HTTP status code number, it allows using the constant name.
 For example `422` can be replaced with `StatusCodeInterface::STATUS_UNAUTHORIZED`.
 
+#### Native PHP extensions
+The following native PHP extensions are used:
+* `ext-json` for JSON encoding and decoding
+* `ext-pdo` for database access
+* `ext-gettext` for [localization](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
+* `ext-intl` for date and time formatting
 
+For them to be enabled, they have to be uncommented in the `php.ini` file.

@@ -3,11 +3,11 @@ External dependencies are an essential part and a great help for software develo
 The list and reasoning behind the choice of the framework and libraries that were 
 chosen for this project can be found 
 in the [Libraries and Framework](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework) 
-section.
+page.
 
 Composer is a tool that manages dependencies for PHP. 
 It allows declaring the libraries the project depends on, 
-and it will install and update them in the `vendor` directory.
+and will install and update them in the `vendor` directory.
 
 ### Installation
 Composer can be downloaded from the official website: [getcomposer.org/download](https://getcomposer.org/download/)  

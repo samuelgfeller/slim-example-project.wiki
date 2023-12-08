@@ -24,7 +24,7 @@ SessionInterface::class => function (ContainerInterface $container) {
 
 These are the settings used in this project:  
 
-File `config/env/defaults.php`
+File `config/defaults.php`
 ```php
 $settings['session'] = [
     'name' => 'slim-example-project',
