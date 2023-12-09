@@ -45,8 +45,11 @@ $app->run();
 Bootstrapping is the process of setting up the minimal and necessary configuration for the
 application to run.
 
-This involves requiring the [autoloader](), 
-setting up the dependency container and requiring the key `App::class` from
+This involves requiring the 
+[autoloader](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#autoloading),
+which makes all the classes and dependencies available, 
+setting up the [dependency container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection) 
+and requiring the key `App::class` from
 the container which essentially initializes the app by creating a `Slim\App` instance, 
 registering routes and middlewares.
 

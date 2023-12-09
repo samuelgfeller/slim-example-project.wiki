@@ -11,13 +11,30 @@ It's complex, not modular, almost impossible to test, and tough to maintain.
 
 This is where dependency injection and the 
 [`autoloader`](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#Autoloading) 
-comes in handy. Instead of requiring the files, we can "inject"
-them directly as parameters into the constructor of the classes that need them.
+comes in handy. 
 
-If we take the user example from above, we can inject the `UserValidator` and the `UserCreatorRepository`
+The autoloader allows us to refer to classes via a 
+[PSR-4 alias](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#Autoloading) 
+ (such as `App` for `src/`) and the declared `namespace` of the class. 
+`App/Namespace/Classname` is an example.  
+Instead of using the fully qualified name (which includes the namespace and the class name), 
+the class can be referred to just by its classname in the code by declaring it
+at the top of the file with the `use` statement.
+
+With dependency injection, we can load the class instances by "injecting"
+them directly as arguments into the constructor of the classes that need them.
+
+If we take the user example, we can inject the `UserValidator` and the `UserCreatorRepository`
 into the service `UserCreator`.
 
+The reason we can't just create a new instance of repository with `new UserCreatorRepository()` 
+inside `UserCreator` is that the repository class needs the `QueryFactory` instance which 
+holds the database connection, and we don't have that in the `UserCreator`. 
+
+File: `src/Domain/User/Service/UserCreator.php`
 ```php
+namespace App\Domain\User\Service;
+
 use App\Domain\User\Repository\UserCreatorRepository;
 use App\Domain\User\Service\UserValidator;
 

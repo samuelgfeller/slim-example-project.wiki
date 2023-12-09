@@ -32,6 +32,7 @@
 **Frontend**
 * [Template rendering - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
 * [JS Modules - (coming soon)]()
+* [Ajax - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Ajax)
 
 **Other**
  * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)

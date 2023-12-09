@@ -14,9 +14,10 @@ Application, Domain and Infrastructure.
 The Application layer is the top-most layer and contains the code that is responsible 
 to deal with everything going out to the client or coming into the application after 
 the front-controller.  
-It contains middlewares, handles HTTP requests, handles errors and returns the HTTP response.
-It also interacts with the Domain layer to initiate specific
-processes or request resources from service classes.
+It contains middlewares, handles HTTP requests, handles errors and returns the HTTP response.  
+
+The Application layer is responsible for orchestrating the execution of business operations, 
+delegating the actual business logic to the Domain layer.
 
 ### Domain
 The Domain layer is the heart of the application encapsulating the core business logic 

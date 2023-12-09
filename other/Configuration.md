@@ -60,7 +60,7 @@ File `src/Infrastructure/Utility/Settings.php`
 ```php
 <?php
 
-namespace App\Domain\Utility\Infrastructure;
+namespace App\Infrastructure\Utility;
 
 class Settings
 {
