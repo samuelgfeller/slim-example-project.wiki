@@ -7,7 +7,7 @@ It is also rapid and efficient.
 
 For the gettext to load, `extension=gettext` must be enabled in the `php.ini` file.
 
-## Implementing Localization with Gettext in PHP
+## Implementing Localization with gettext in PHP
 All translatable strings are wrapped in a function called `__()` which is an 
 alias for `gettext()`.
 
@@ -19,11 +19,12 @@ The PHP function `setlocale` tells gettext which language it should use.
 Now, whenever the function `__()` is used, gettext will automatically take 
 the correct translation based on the locale.
 
-## Gettext `__()` function
+## gettext `__()` function
 The `__()` function is defined in `config/functions.php` file.  
-Composer [is configured](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#autoloading)
-to autoload this file for every request so that the function is available globally,
-in the backend and PHP templates.
+Composer is configured
+to [autoload](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#autoloading)
+this file for every request so that the function is available globally,
+across the project.
 
 File: `config/functions.php`
 ```php
@@ -48,7 +49,7 @@ __('The %s contains %d monkeys and %d birds.', 'tree', 5, 3);
 `%s` is a placeholder for a string and `%d` for a number. 
 See other specifiers [here](https://www.php.net/manual/en/function.vsprintf.php).
 
-## Translations
+## Translation files
 The gettext translations are in `.po` and `.mo` files.
 * `.po` files (Portable Object files) are text files that contain the original 
   text and the translated text for each string in the application. They are 
