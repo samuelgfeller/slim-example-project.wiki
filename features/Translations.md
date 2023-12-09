@@ -73,7 +73,7 @@ for `.po` files.
 This will import all the words that must be translated as well as path configurations.
 
 If there is no `.po` file yet, create a new one by going to `File > New...` and select the language.   
-<img src="poedit-img/create-new.png" width="200">
+<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/c6f48bd3-80db-459b-b474-e1dce8b6e34a" width="320">
 
 The default source language is english and doesn't need a translation file.  
 
@@ -91,16 +91,21 @@ To include frontend JS files, PHP templates, and the backend PHP files, the foll
 * `templates/`
 * `public/`
 
-<img src="poedit-img/source-path.png" width="320">
+<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/b112a7bc-97e3-4364-b9db-d09f625c3ad4" width="420">
+
+
 
 For Poedit to actually detect the translatable strings, we must tell it that they are in the `__()` function.  
-This is done by going to `Translations > Properties > Source Keywords` and adding `__` to the list of keywords.
-<img src="poedit-img/source-keywords.png" width="320">
+This is done by going to `Translations > Properties > Source Keywords` and adding `__` to the list of keywords.  
 
-Now the list of translatable strings can be refreshed using `Update from code` button in the toolbar.
-<img src="poedit-img/update-from-code.png" width="400">
+<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/497b81e7-627e-4517-98bd-aa9f73be2b23" width="420">
 
-Save the file and the `.mo` file will be generated automatically.
+
+Now the list of translatable strings can be refreshed using "Update from code" button in the toolbar.  
+<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/233a6e97-e426-4d2c-8912-97c3301395ab" width="500">
+
+
+When the file is saved, the `.mo` file are generated automatically.
 
 When translating, I recommend downloading the desktop app [DeepL](https://www.deepl.com/translator) 
 that can automatically translate strings when copying a word twice `CTRL + C + C`.
@@ -237,6 +242,8 @@ when the page is loaded but may be instantiated during runtime using Javascript.
 The `<template>` tag could contain the entire form or just the text that should be translated.  
 Javascript then takes the content of the `<template>` tag and displays it whenever
 needed.
+
+This is the most straitforward way.
 
 ### Translating in Javascript
 If we still want to translate in Javascript, an Ajax request to the backend has to be made.  
