@@ -1,13 +1,13 @@
 To make the application accessible to people who speak different languages, translation
 is an important feature.
 
-PHP natively supports localization system **gettext** which is great because there is no need
+PHP natively supports the localization system **gettext**, which means there is no need
 for an external library. 
 It is also rapid and efficient.
 
-For the gettext to load, `extension=gettext` must be enabled in the `php.ini` file.
+For gettext to load, `extension=gettext` must be enabled in the `php.ini` file.
 
-## Implementing Localization with gettext in PHP
+## Summary
 All translatable strings are wrapped in a function called `__()` which is an 
 alias for `gettext()`.
 
@@ -16,15 +16,14 @@ stored in the project.
 
 The PHP function `setlocale` tells gettext which language it should use.
 
-Now, whenever the function `__()` is used, gettext will automatically take 
+Then, whenever the function `__()` is used, gettext will automatically take 
 the correct translation based on the locale.
 
 ## gettext `__()` function
 The `__()` function is defined in `config/functions.php` file.  
 Composer is configured
 to [autoload](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#autoloading)
-this file for every request so that the function is available globally,
-across the project.
+this file for every request so that the function is available globally across the project.
 
 File: `config/functions.php`
 ```php
@@ -124,57 +123,7 @@ $settings['locale'] = [
 ];
 ```
 
-### Set the language
-The language is set in the `LocaleConfigurator`.  
-The class accesses the configuration via the 
-[`Settings.php` class](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#access-configuration-values).
-
-The `setLanguage()` method sets up the language settings for the application based on a provided 
-locale or language code.   
-It prepares the locale string, checks if the language code is available in the application's locale 
-settings with the help of the private function `getAvailableLocale()`, sets up the gettext 
-translation system, and checks if a translation file exists for the locale.   
-If the locale is not 'en_US' and no translation file exists, it throws an exception.  
-The method returns the result of the `setlocale` function call, which is the new locale string.
-
-It is part of the infrastructure layer, 
-as it provides a technical capability (locale setting) that supports the application and domain layers.
-
-File: `src/Infrastructure/Service/LocaleConfigurator.php`
-```php
-public function setLanguage(string|null|false $locale, string $domain = 'messages'): bool|string
-{
-    $codeset = 'UTF-8';
-    $defaultLocale = $this->localeSettings['default'] ?? 'en_US';
-    $directory = $this->localeSettings['translations_path'];
-    // If locale has hyphen instead of underscore, replace it
-    $locale = $locale && str_contains($locale, '-') ? str_replace('-', '_', $locale) : $locale;
-    // Get an available locale. Either input locale, the locale for another region or default
-    $locale = $this->getAvailableLocale($locale);
-
-    // Get locale with hyphen as an alternative if server doesn't have the one with underscore (windows)
-    $localeWithHyphen = str_replace('_', '-', $locale);
-
-    // Set locale information
-    $setLocaleResult = setlocale(LC_ALL, $locale, $localeWithHyphen);
-    // Check for existing mo file (optional)
-    $file = sprintf('%s/%s/LC_MESSAGES/%s_%s.mo', $directory, $locale, $domain, $locale);
-    if ($locale !== 'en_US' && !file_exists($file)) {
-        throw new \UnexpectedValueException(sprintf('File not found: %s', $file));
-    }
-    // Generate new text domain
-    $textDomain = sprintf('%s_%s', $domain, $locale);
-    // Set base directory for all locales
-    bindtextdomain($textDomain, $directory);
-    // Set domain codeset
-    bind_textdomain_codeset($textDomain, $codeset);
-    textdomain($textDomain);
-
-    return $setLocaleResult;
-}
-```
-
-### Set the correct language in each request
+### Set the correct language for each request
 The `LocaleMiddleware` is responsible for setting the correct language for each request.  
 It is added at the top of the middleware stack right below the body parser middleware.
 
@@ -218,6 +167,56 @@ public function process(ServerRequestInterface $request, RequestHandlerInterface
     return $handler->handle($request);
 }
 ```
+
+### Set the language
+The language is set in the `LocaleConfigurator`.  
+The class accesses the configuration via the 
+[`Settings.php` class](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#access-configuration-values).
+
+The `setLanguage()` method sets up the language for the application based on a provided 
+locale or language code.   
+It prepares the locale string, checks if the language code is available in the configuration 
+with the private function `getAvailableLocale()`, sets up the gettext 
+translation system, and checks if a translation file exists for the locale.   
+If the locale is not 'en_US' and no translation file exists, it throws an exception.  
+The method returns the result of the `setlocale` function call, which is the new locale string.
+
+It is part of the infrastructure layer, 
+as it provides a technical capability (locale setting) that supports the application and domain layers.
+
+File: `src/Infrastructure/Service/LocaleConfigurator.php`
+```php
+public function setLanguage(string|null|false $locale, string $domain = 'messages'): bool|string
+{
+    $codeset = 'UTF-8';
+    $directory = $this->localeSettings['translations_path'];
+    // If locale has hyphen instead of underscore, replace it
+    $locale = $locale && str_contains($locale, '-') ? str_replace('-', '_', $locale) : $locale;
+    // Get an available locale. Either input locale, the locale for another region or default
+    $locale = $this->getAvailableLocale($locale);
+
+    // Get locale with hyphen as an alternative if server doesn't have the one with underscore (windows)
+    $localeWithHyphen = str_replace('_', '-', $locale);
+
+    // Set locale information
+    $setLocaleResult = setlocale(LC_ALL, $locale, $localeWithHyphen);
+    // Check for existing mo file (optional)
+    $file = sprintf('%s/%s/LC_MESSAGES/%s_%s.mo', $directory, $locale, $domain, $locale);
+    if ($locale !== 'en_US' && !file_exists($file)) {
+        throw new \UnexpectedValueException(sprintf('File not found: %s', $file));
+    }
+    // Generate new text domain
+    $textDomain = sprintf('%s_%s', $domain, $locale);
+    // Set base directory for all locales
+    bindtextdomain($textDomain, $directory);
+    // Set domain codeset
+    bind_textdomain_codeset($textDomain, $codeset);
+    textdomain($textDomain);
+
+    return $setLocaleResult;
+}
+```
+
 
 ## Translation in Javascript
 Javascript runs in the browser of the client and thus has no access to the translation system

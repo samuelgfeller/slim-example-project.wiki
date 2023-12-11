@@ -18,7 +18,7 @@
  * [Authentication](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication)
  * [Authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization)
  * [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
- * [Mailing - (coming soon)]()
+ * [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
  * [Database migrations - (coming soon)]()
  * [Custom Error Handling - (coming soon)]()
  * [Security - (coming soon)]()

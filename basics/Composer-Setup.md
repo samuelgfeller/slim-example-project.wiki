@@ -102,11 +102,12 @@ and the file `functions.php` is always loaded and its functions available global
   ]
 },
 ```
-To access the file `src/ExampleClass.php` in the project, the following namespace
-can be used at the top of the file: `App\ExampleClass`.
+To access the file `src/Example/ExampleClass.php` in the project, the following `namespace` 
+should be declared at the top of the file: `App\Example` and it can be referenced to
+in other classes with `App\Example\ExampleClass`.
 
-The autoloader is included while [bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping)
-with `require 'vendor/autoload.php';` which loads it when the app starts up.
+The autoloader is included in the [bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping)
+process with `require 'vendor/autoload.php';` which loads it when the app starts up.
 
 #### `autoload-dev`
 The `"autoload-dev"` section is used to autoload classes that are only 
