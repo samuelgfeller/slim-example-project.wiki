@@ -1,6 +1,6 @@
-Mailing is an essential part of many web applications.  
-It is the main way the app can communicate with users outside the app itself. It is used to
-send information or sensitive data such as password reset links or email verification after registration.
+Mailing is the main way the application can communicate with users outside its own interface. 
+It is used to
+send information or sensitive data such as password reset or email confirmation links after registration.
 
 ## Choosing the library
 
@@ -21,11 +21,10 @@ which makes it a good choice.
 
 
 Laminas mail feels a bit more lightweight, which is great, but it is not as popular as the other two.  
-It seems to require a bit more configuration and knowledge about transport and mailing, and that is
-not an area I am willing to invest much time into. I want a mailer that is intuitive and just
-works without asking too much.
+It seems to require a bit more configuration and knowledge about transport and mailing.  
 
-This is why the Symfony Mailer `symfony/mailer` is the choice for this project.
+When choosing a mailer, I wanted one that is intuitive and just works without asking too much.   
+This is why `symfony/mailer` is the choice for this project.
 
 ## Symfony Mailer
 
@@ -59,7 +58,8 @@ $settings['smtp']['password'] = 'password';
 
 The mailer has to be instantiated with the configuration in the DI container.   
 The [`EventDispatcher`](https://symfony.com/doc/current/components/event_dispatcher.html) is also added
-to the container and passed to the mailer. This allows asserting email content when testing.
+to the container and passed to the mailer. 
+This allows asserting email content for testing.
 
 File: `config/container.php`
 
@@ -111,8 +111,10 @@ It is a data object that holds the email's content and metadata as well as metho
 for setting and getting these properties.
 
 The Email body can be plain text or HTML. The
-[template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
-can be used to render the HTML for the email body from a template.
+[PHP template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
+can be used to render the HTML for the email body from a template. 
+
+To get the HTML from a template and to send the email, the `Mailer` helper service class is used.
 
 #### Example
 
@@ -122,14 +124,13 @@ use Symfony\Component\Mime\Email;
 use App\Infrastructure\Service\Mailer;
 
 // Create email object
-$this->email = new Email();
+$email = new Email();
 // Set sender and reply-to address
-$this->email->from(new Address('sender@email.com', 'Sender Name'))
-->replyTo(new Address('reply-to@email.com', 'Reply To Name'))
-->priority(Email::PRIORITY_HIGH);
+$email->from(new Address('sender@email.com', 'Sender Name'))
+->replyTo(new Address('reply-to@email.com', 'Reply To Name'));
 
 // Set subject
-$this->email->subject('Subject');
+$email->subject('Subject');
 
 // Get body HTML from template password-reset.email.php
 $body = $this->mailer->getContentFromTemplate(
@@ -137,16 +138,15 @@ $body = $this->mailer->getContentFromTemplate(
     ['user' => $userData, 'queryParams' => $queryParamsWithToken]
 );
 // Set body
-$this->email->html($body);
+$email->html($body);
 
-// Add recipients
-$email->to(new Address($userData->email, $userData->getFullName()));
+// Add recipients and priority
+$email->to(new Address($userData->email, $userData->getFullName()))
+->priority(Email::PRIORITY_HIGH);
 
 // Send email
-$this->mailer->send($this->email);
+$this->mailer->send($email);
 ```
-
-To get the HTML from a template and to send the email, the `Mailer` helper service class is used. 
 
 ### Mailer helper service
 This mailer helper is meant to offer functionalities from the Symfony `Mailer` such as the `send()` function
@@ -227,11 +227,14 @@ The [mailer assertions](https://symfony.com/doc/current/testing.html#mailer-asse
 provides are made accessible by the 
 [`selective/test-traits` library](https://github.com/selective-php/test-traits).
 
-The `MailerTestTrait` is included to the test class which makes the assertions available. 
+The `MailerTestTrait` has to be included to the test class to be able to access the assertions. 
 
 File: `tests/Integration/Authentication/PasswordForgottenEmailSubmitActionTest.php`
 ```php
 namespace App\Test\Integration\Authentication;
+
+use PHPUnit\Framework\TestCase;
+use Selective\TestTrait\Traits\MailerTestTrait;
 
 class PasswordForgottenEmailSubmitActionTest extends TestCase
 {
@@ -241,6 +244,7 @@ class PasswordForgottenEmailSubmitActionTest extends TestCase
     public function testPasswordForgottenEmailSubmit(): void
     {
         // ...
+        
         // Assert email was sent
         $this->assertEmailCount(1);
         // Get email RawMessage
@@ -254,6 +258,7 @@ class PasswordForgottenEmailSubmitActionTest extends TestCase
         $this->assertEmailHeaderSame(
             $mailerMessage, 'To', $userRow['first_name'] . ' ' . $userRow['surname'] . ' <' . $email . '>'
         );
+        
         // ...
     }
 ```
