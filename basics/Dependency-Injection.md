@@ -62,23 +62,32 @@ using  `$this->userValidator` and `$this->userCreatorRepository`.
     }
 ```
 
-### Dependency injection container
+This magic is made possible by the DI container library `php-di/php-di` autowiring feature.
 
-This magic is made possible by the DI container library `php-di/php-di` autowiring feature.  
+### Autowiring
+Autowiring means that the library automatically provides instances without them having to
+be configured manually.  
+It checks what instances are needed in the constructor of the class and find the corresponding
+classes in the container (either because they are manually configured or also autowired), 
+and inject them to create an instance.
 
-[//]: # (Every class that is injected, comes from the DI container.)
+In the example above, the `UserCreator` class constructor requires `UserValidator` and 
+`UserCreatorRepository` objects to be instantiated.
 
-To understand what autowiring is, let's have a look at another example.  
+The `UserCreator` instance can be injected into another class' constructor and the autowiring 
+feature will take care of injecting `UserValidator` and `UserCreatorRepository` instances to
+the `UserCreator`.
 
+### When manual configuration is needed
 The class `QueryFactory` that is used by the repositories to create SQL queries uses
-the `cakephp/databse` `Connection` class to connect to the database:
+the `cakephp/databse` `Connection` class for the connection to the database:
 
 ```php
 use Cake\Database\Connection;
 
-final class QueryFactory
+final readonly class QueryFactory
 {
-    public function __construct(public readonly Connection $connection)
+    public function __construct(public Connection $connection)
     {}
     // ...
 }
@@ -93,15 +102,20 @@ class Connection implements ConnectionInterface
     }
 }
 ```
-Now were is this `$config` array supposed to come from and where is the `Connection` instance actually created?
+Now were is this `$config` array supposed to come from and where is the `Connection` object instantiated?  
+It can't automatically be created with the autowiring features because it needs the database credentials.
 
-The answer is the DI container. The `container.php` file is a key-value store that holds all the classes 
-that manually have to be instantiated. Either because they require a specific configuration or because
+The answer is that the `Connection` instance is created in the DI container.
+
+### Dependency injection container
+
+The `container.php` file is a key-value store that holds all the classes 
+that are instantiated manually. Either because they require a specific configuration or because
 more logic is associated with their instantiation like in the case of the `App` class that starts the framework.
 
-The `Connection` class is defined in the container like this, and we can see how the instance is created
-with the database config values as argument for the constructor.  
-We also can see how settings is also declared in the container and retrieved via `$container->get('settings')`.
+In the following example, the `Connection` class is defined in the container and the instance created
+with the database configuration as argument for the constructor.  
+Settings is also declared in the container and retrieved via `$container->get('settings')`.
 
 File: `config/container.php`
 ```php
@@ -115,16 +129,35 @@ return [
     },
     // Database connection
     Connection::class => function (ContainerInterface $container) {
-        $settings = $container->get('settings')['db'];
-
-        return new Connection($settings);
+        // Get the container key 'settings' and retrieve the 'db' array
+        $dbSettings = $container->get('settings')['db'];
+        // Create the Connection instance with the database configuration as argument
+        return new Connection($dbSettings);
     },
     
     // ...
 ];
 ```
 By using the array key `Connection::class` we can inject the class with the `Connection` classname into 
-other classes, just like autowired class instances.
+other classes, and autowiring automatically takes the right instances from the container.
 
-Autowiring basically means that the DI container library will automatically create an instance of a class
-so that it doesn't have to be manually defined in the `container.php`.
+This is valid without `QueryFactory` having to be manually configured in the container. 
+
+```php
+use Cake\Database\Connection;
+
+final readonly class QueryFactory
+{
+    public function __construct(public Connection $connection)
+    {}
+    // ...
+}
+```
+
+[//]: # (Autowiring basically means that the DI container library will automatically create an instance of a class)
+
+[//]: # (taking the required constructor arguments from the container )
+
+[//]: # (so that it doesn't have to be manually defined in the `container.php` making the code cleaner and easier )
+
+[//]: # (to manage.)

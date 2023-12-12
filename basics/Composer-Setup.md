@@ -163,6 +163,6 @@ E.g. `composer test` to run the tests.
 Composer scripts can also be used to respond to certain events triggered by Composer, 
 such as `post-install-cmd` which is executed after the `install` command has been executed.
 
-See [here]()
+See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
 how to create a custom command that executes a function from a class instantiated by the 
-[DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection).
+[DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container).

@@ -4,10 +4,12 @@ can be useful.
 
 Simple use-cases can be covered by a little PHP script that 
 [bootstraps](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping)
-the application, retrieves the container and the required class instance from 
-it and calls the requested function.
+the application, retrieves the 
+[container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)
+and the required class instance from it and calls the requested function.
 
 File: `bin/console.php`
+
 ```php
 <?php
 
@@ -24,10 +26,10 @@ array_shift($argv);
 
 // The now first parameter after the script name that was removed is the class name.
 // The second element in the $argv array is the function name.
-[$className, $functionName] = $argv;
+[$containerKey, $functionName] = $argv;
 
-// The $container->get($className) call retrieves the instance of the class from the container.
-$objectInstance = $container->get($className);
+// Retrieve the instance corresponding to the $containerKey form the container.
+$objectInstance = $container->get($containerKey);
 
 // The call_user_func_array function is used to call the specified function on the retrieved instance.
 // In this case, it's calling the function specified by $functionName on the object instance.
@@ -44,9 +46,9 @@ File `config/container.php`
 return [
     // ...
     'SqlSchemaGenerator' => function (ContainerInterface $container) {
-        return new SqlSchemaGenerator(
+        return new \App\Infrastructure\Console\SqlSchemaGenerator(
             $container->get(PDO::class),
-            $container->get('settings')['rootPath']
+            $container->get('settings')['root_dir']
         );
     },
 ];
@@ -57,6 +59,7 @@ The `bin/console.php` script can be used to call the `generateSqlSchema` functio
 php bin/console.php SqlSchemaGenerator generateSqlSchema
 ```
 
+### Composer script
 This command could be integrated into the 
 [`composer.json` scripts](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#scripts)
 and be executed under an alias.
