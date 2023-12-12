@@ -27,9 +27,9 @@ them directly as arguments into the constructor of the classes that need them.
 If we take the user example, we can inject the `UserValidator` and the `UserCreatorRepository`
 into the service `UserCreator`.
 
-The reason we can't just create a new instance of repository with `new UserCreatorRepository()` 
+The reason we can't just create a new instance of repository `new UserCreatorRepository()` 
 inside `UserCreator` is that the repository class needs the `QueryFactory` instance which 
-holds the database connection, and we don't have that in the `UserCreator`. 
+holds the database connection with the secret database credentials from the configuration.
 
 File: `src/Domain/User/Service/UserCreator.php`
 ```php
@@ -103,7 +103,7 @@ The `Connection` class is defined in the container like this, and we can see how
 with the database config values as argument for the constructor.  
 We also can see how settings is also declared in the container and retrieved via `$container->get('settings')`.
 
-`config/container.php`
+File: `config/container.php`
 ```php
 use Cake\Database\Connection;
 use Psr\Container\ContainerInterface;

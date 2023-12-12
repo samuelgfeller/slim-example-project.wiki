@@ -222,6 +222,17 @@ class Mailer
 }
 ```
 
+### Error handling
+The `MailerInterface`'s `send()` function throws a `TransportExceptionInterface` if the email could not be sent.
+```php
+try {
+    // Send email
+    $this->mailer->send($email);
+} catch (TransportExceptionInterface $transportException) {
+    // Handle error
+}
+```
+
 ### Testing
 The [mailer assertions](https://symfony.com/doc/current/testing.html#mailer-assertions) Symfony Mailer
 provides are made accessible by the 

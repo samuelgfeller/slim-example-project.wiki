@@ -6,8 +6,9 @@ the web server needs to be configured.
 
 ## Web server configuration
 With Apache, this is done in the `.htaccess` file at the root of the project.  
-The following will redirect all requests to the `public/` directory.
-`.htaccess`
+The following will redirect all requests to the `public/` directory.  
+
+File: `.htaccess`
 ```apacheconfig
 # Turn on the rewrite engine
 RewriteEngine on
@@ -18,7 +19,7 @@ RewriteRule (.*) public/$1 [L]
 ```
 Inside the public directory 
 we have to create another `.htaccess` file to direct requests to the `index.php` file.   
-`public/.htaccess`
+File: `public/.htaccess`
 ```apacheconfig
 # Turn on the rewrite engine
 RewriteEngine on
@@ -35,7 +36,7 @@ More infos and Nginx configuration in the Slim 4 documentation [here](https://ww
 ## Bootstrapping
 In the front-controller `index.php` the bootstrapping file is loaded.
 
-`public/index.php`
+File: `public/index.php`
 ```php
 $app = require __DIR__ . '/../config/bootstrap.php';
 
@@ -53,7 +54,7 @@ and requiring the key `App::class` from
 the container which essentially initializes the app by creating a `Slim\App` instance, 
 registering routes and middlewares.
 
-`config/bootstrap.php`
+File: `config/bootstrap.php`
 
 ```php
 require __DIR__ . '/../vendor/autoload.php';

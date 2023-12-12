@@ -125,9 +125,13 @@ This allows using the classes in the `tests` directory with `App\Test\ExampleCla
 Composer allows defining custom commands in the `"scripts"` section of the `composer.json` 
 file.  
 They can be used to automate tasks such as running tests, clearing cache, 
-or any other task you want to automate in your development process.
+or any other task you want to automate in your development process.  
 
-The following commands are defined in this project:
+The key is the script-name and the value is the command that should be executed.   
+The command can also be an array of commands that will be executed in order.  
+Other scrips can be referenced with `@script-name`.
+
+This is an example of a set of scripts:
 ```json
 "scripts": {
   "stan": "phpstan analyse -c phpstan.neon --no-progress --ansi",
@@ -157,4 +161,8 @@ composer [script-name]
 E.g. `composer test` to run the tests.
 
 Composer scripts can also be used to respond to certain events triggered by Composer, 
-such as `post-install-cmd` which is executed after the `install` command has been executed. 
+such as `post-install-cmd` which is executed after the `install` command has been executed.
+
+See [here]()
+how to create a custom command that executes a function from a class instantiated by the 
+[DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection).

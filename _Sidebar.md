@@ -19,11 +19,12 @@
  * [Authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization)
  * [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
  * [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
- * [Database migrations - (coming soon)]()
+ * [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations)
  * [Custom Error Handling - (coming soon)]()
  * [Security - (coming soon)]()
  * [GitHub Actions - (coming soon)]()
  * [Logging - (coming soon)]()
+ * [Console Commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
 
 **Testing**
  * [Integration testing - (coming soon)]()
