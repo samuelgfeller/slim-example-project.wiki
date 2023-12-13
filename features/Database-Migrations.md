@@ -24,6 +24,8 @@ This is the only required dependency, it automatically installs phinx as well.
 composer require odan/phinx-migrations-generator --dev
 ```
 
+Jump to [When to Execute Which Command](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#when-to-execute-what-command).
+
 ## Configuration
 The following directories have to exists for phinx to work:
 
@@ -252,7 +254,19 @@ they were created.
 When a migration is executed, the `phinx_migrations_log` table is updated so that
 this migration file is skipped in the future. 
 
-### When to execute what command
+### How to handle breaking changes in phinx upgrade
+When upgrading phinx, there could be breaking changes that require manual intervention in the
+migration files. 
+
+For example, previously the key `'identity'` accepted the value `'enable'` but the most recent 
+version requires either `null` or `true`.  
+
+If a migration fails after upgrading phinx, a close look at the error message has to be taken
+and the migration files updated accordingly with search and replace. But this should only 
+rarely be required and doesn't take much time.
+
+
+## When to Execute Which Command
 After every database change, to be able to run tests with the current database, the `schema.sql` 
 can be updated with:
 ```bash
@@ -277,16 +291,6 @@ If code is pulled from remote and other devs made database changes, the local de
 composer migrate
 ```
 
-### How to handle breaking changes in phinx upgrade
-When upgrading phinx, there could be breaking changes that require manual intervention in the
-migration files. 
-
-For example, previously the key `'identity'` accepted the value `'enable'` but the most recent 
-version requires either `null` or `true`.  
-
-If a migration fails after upgrading phinx, a close look at the error message has to be taken
-and the migration files updated accordingly with search and replace. But this should only 
-rarely be required and doesn't take much time.
 
 ## Seeding
 Database seeding is the process of inserting initial or default data into a database.
