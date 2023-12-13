@@ -29,7 +29,7 @@ The following directories have to exists for phinx to work:
 
 * `resources/migrations` for the migration files
 * `resources/schema` for the `schema.php` and `schema.sql` files
-* `resources/seeds` for the database fillers with dummy data
+* `resources/seeds` for the database fillers with default data
 
 ### Phinx configuration
 The configuration for phinx is in the file `config/defaults.php`:
@@ -225,13 +225,13 @@ the previous version of the database which is stored in the `schema.php` file
 ```bash
 composer migration:generate
 ```
-It will also automatically generate a new `schema.sql` file with the current database 
-schema and add it to git.
-
 A new migration file will be created in the `resources/migrations` directory and 
 the `schema.php` file will be updated with the new database schema.
 
-### Executing migrations
+It will also automatically generate a new `schema.sql` file with the current database 
+schema and add it to git.
+
+### Executing a migration
 To update the current database to the latest version, there are two possible commands.
 
 For a local development environment, where tests are run and git is used, the command 
@@ -249,11 +249,141 @@ composer migrate-prod
 During the migration, the files in `resources/migrations` are executed in the order 
 they were created.  
 
-When a migration is executed, the `phinx_migrations_log` table is updated with the  name
-for it to be skipped in the future. 
+When a migration is executed, the `phinx_migrations_log` table is updated so that
+this migration file is skipped in the future. 
 
+### When to execute what command
+After every database change, to be able to run tests with the current database, the `schema.sql` 
+can be updated with:
+```bash
+composer schema:generate
+```
 
+When satisfied with the changes and before committing, a new migration file has to be created with:
+```bash
+composer migration:generate 
+```
+This will create the new migration, update `schema.php` and `schema.sql` which can be committed 
+to the version control and deployed.
+
+When deploying, after uploading all files, the migration on the server has to be executed with:
+```bash
+composer migrate-prod
+```
+
+If code is pulled from remote and other devs made database changes, the local dev database and 
+`schema.sql` has to be updated with:
+```bash
+composer migrate
+```
+
+### How to handle breaking changes in phinx upgrade
+When upgrading phinx, there could be breaking changes that require manual intervention in the
+migration files. 
+
+For example, previously the key `'identity'` accepted the value `'enable'` but the most recent 
+version requires either `null` or `true`.  
+
+If a migration fails after upgrading phinx, a close look at the error message has to be taken
+and the migration files updated accordingly with search and replace. But this should only 
+rarely be required and doesn't take much time.
 
 ## Seeding
+Database seeding is the process of inserting initial or default data into a database.
 
+Phinx has a [seeding feature](https://book.cakephp.org/phinx/0/en/seeding.html).
+
+The seeders are classes that extend the `AbstractSeed` class and are stored in the 
+`resources/seeds` directory.
+
+### Seeder class
+The following is a template of a seeder file to put in the `resources/seeds` directory.
+
+The name of the seeder class should end with the word `Seeder` to make it clear what it is.
+
+The `getDependencies()` function is optional and used to run and insert data from other seeders
+before the function `run()` is executed. This is needed especially if the data of the current
+seeder depends on the data of another seeder such as a foreign key.
+
+By extending the `AbstractSeed` class, the `$this->table()` function is available and used to 
+define the table in which the data should be inserted.  
+The `insert()` method prepares the data to insert and `saveData()` executes the query.
+
+File: `resources/seeds/TemplateSeeder.php`
+```php
+<?php
+
+
+use Phinx\Seed\AbstractSeed;
+
+class TemplateSeeder extends AbstractSeed
+{
+
+    /**
+     * Retrieve the dependencies for this seeder.
+     * The seeders returned by this function will be executed before this one.
+     *
+     * @return string[]
+     */
+    public function getDependencies(): array
+    {
+        return [
+            'OtherSeeder',
+        ];
+    }
+
+    /**
+     * Run Method.
+     *
+     * Write your database seeder using this method.
+     *
+     * More information on writing seeders is available here:
+     * https://book.cakephp.org/phinx/0/en/seeding.html
+     */
+    public function run(): void
+    {
+        $data = [
+            [
+                // 'field' => 'value',
+            ],
+        ];
+
+        $table = $this->table('table_name');
+        $table->insert($data)->saveData();
+    }
+}
+```
+
+A new empty seeder file can also be created via this command:
+```bash
+php vendor/bin/phinx seed:create -c config/env/env.phinx.php NameOfTheSeeder
+```
+This will create a new seeder class in the `resources/seeds` directory containing only the 
+`run` method.  
+
+
+### Running all seeders
+To run all seeders, the following command is used:
+```bash
+php vendor/bin/phinx seed:run -c config/env/env.phinx.php
+```
+Or the composer script:
+```bash
+composer seed
+```
+
+### Running a specific seeder
+To run a specific seeder, the command is the same as above but with `-s` and the name of the
+seeder class. To insert more than one seeder, the `-s` option can be repeated separated by a space.
+This will run the seeders in the order they are specified.
+
+```bash
+php vendor/bin/phinx seed:run -c config/env/env.phinx.php -s NameOfTheSeeder -s SecondSeeder
+```
+
+To insert the minimal required default data for this project to be able to log in and
+create clients, the following command is used:
+```bash
+composer seed:minimal
+```
 
