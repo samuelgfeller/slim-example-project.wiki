@@ -24,7 +24,7 @@ This is the only required dependency, it automatically installs phinx as well.
 composer require odan/phinx-migrations-generator --dev
 ```
 
-Jump to [When to Execute Which Command](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#when-to-execute-what-command).
+Jump to [When to Execute Which Command Recap](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#when-to-execute-which-command-Recap)
 
 ## Configuration
 The following directories have to exists for phinx to work:
@@ -266,7 +266,7 @@ and the migration files updated accordingly with search and replace. But this sh
 rarely be required and doesn't take much time.
 
 
-## When to Execute Which Command
+## When to Execute Which Command Recap
 After every database change, to be able to run tests with the current database, the `schema.sql` 
 can be updated with:
 ```bash
