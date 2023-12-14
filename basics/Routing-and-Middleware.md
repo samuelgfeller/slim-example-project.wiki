@@ -110,8 +110,8 @@ When a request is received, it’s passed to the  `process`  method of the **las
 (due to the Last-In-First-Out, or LIFO, order). 
 
 This method can execute some preprocessing code, then it calls `$handler->handle($request)`, 
-which is the  `process`  method of the next middleware in the stack (moving towards the first middleware 
-that was added).
+which is the  `process`  method of the next middleware in the stack (moving towards the top 
+of the list).
 This continues until the first middleware in the stack is reached.  
 
 At this point, the stack begins to unwind.  

@@ -1,6 +1,9 @@
 ## Sources of knowledge
 These were the main sources of knowledge that helped me to build this project.
 
+### Knowledgebase
+* [PHP The Right Way](https://phptherightway.com/)
+
 ### Articles
 * [Slim 4 - Tutorial - Odan](https://odan.github.io/2019/11/05/slim4-tutorial.html)
 * [SOLID - Wikipedia](https://en.wikipedia.org/wiki/SOLID)
