@@ -30,10 +30,50 @@ The environment values for integration testing (e.g. database name) are stored i
 #### Production
 Production env values are in the file `config/env/env.prod.php`. This file contains
 every non-secret configuration for the production environment.  
+
+#### Github
+The configuration values for the GitHub Actions CI/CD pipeline are in the file
+`config/env/env.github.php`. 
+They load the `env.test.php` values with `require` (and not `require_once` because the values
+should be loaded for each test case, not only once).
+
+### Setting the right environment
+In order for the file `settings.php` to load the correct environment-specific
+values, the `APP_ENV` environment variable has to be set.
+
+#### Production
 For the production config values to be loaded, the following line has to be in 
 the prod secret `env.php`:  
 ```php
 $_ENV['APP_ENV'] = 'prod';
+```
+#### Testing
+The `APP_ENV` environment variable for testing is set in the `phpunit.xml` file:
+```xml
+<!-- ... -->
+    <php>
+        <env name="APP_ENV" value="test"/>
+    </php>
+<!-- ... -->
+```
+
+#### Development
+`'dev'` is the default fallback value for `APP_ENV` if it is not set.   
+The `dev` value should not be set anywhere because if it were in the `env.php` file of the
+development machine, it would overwrite the `test` value from the `phpunit.xml` file.
+
+#### GitHub
+The `APP_ENV` environment variable for the GitHub Actions Build test is set in the workflow file.
+
+File: `.github/workflows/build.yml`
+```yaml
+# ...
+env:
+  APP_ENV: github
+  
+jobs:
+  run:
+    # ...
 ```
 
 ### How configuration values are loaded
@@ -45,7 +85,7 @@ They are loaded in this order:
 2. File `config/env/env.php`
 3. Depending on  what `APP_ENV` is defined, the environment-specific file is loaded
    (if `APP_ENV` is "test", it will load `env.test.php`, if it is "dev" it'll load 
-   `env.dev.php` and if it's "prod", it'll load `env.prod.php`).
+   `env.dev.php` and if it's "prod", it'll load `env.prod.php` etc.).
 
 ## Access configuration values
 This app uses [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection) 
@@ -89,4 +129,24 @@ Settings::class => function (ContainerInterface $container) {
 // ...
 ```
 
-The `Settings` class can now be injected into any class that needs to access a configuration value.
+The `Settings` class can now be injected into any class that needs to access a configuration value, 
+and it can use the `get()` method to retrieve it.
+
+File: `src/Domain/Example/ExampleClass.php`
+```php
+<?php
+
+namespace App\Domain\Example;
+
+use App\Infrastructure\Utility\Settings;
+
+class ExampleClass
+{
+    private array $exampleSettings;
+    
+    public function __construct(Settings $settings)
+    {
+        $this->exampleSettings = $settings->get('example_key');
+    }
+}
+```

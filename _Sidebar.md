@@ -20,7 +20,7 @@
  * [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
  * [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
  * [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations)
- * [Custom Error Handling](https://github.com/samuelgfeller/slim-example-project/wiki/Custom-Error-Handling)
+ * [Error Handling](https://github.com/samuelgfeller/slim-example-project/wiki/Handling-Errors)
  * [Security - (coming soon)]()
  * [GitHub Actions - (coming soon)]()
  * [Logging - (coming soon)]()
