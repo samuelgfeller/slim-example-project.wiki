@@ -60,7 +60,7 @@ The `APP_ENV` environment variable for testing is set in the `phpunit.xml` file:
 #### Development
 `'dev'` is the default fallback value for `APP_ENV` if it is not set.   
 The `dev` value should not be set anywhere because if it were in the `env.php` file of the
-development machine, it would overwrite the `test` value from the `phpunit.xml` file.
+development machine, it would overwrite the `test` value from the `phpunit.xml` file when testing.
 
 #### GitHub
 The `APP_ENV` environment variable for the GitHub Actions Build test is set in the workflow file.
@@ -88,11 +88,30 @@ They are loaded in this order:
    `env.dev.php` and if it's "prod", it'll load `env.prod.php` etc.).
 
 ## Access configuration values
-This app uses [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection) 
-and when the source code needs to access a configuration value, it should access it via the `Settings.php` 
-class.
+### Inside the container
+The `'settings'` key is defined in the 
+[DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)
+and can be accessed with 
+`$container->get('settings')`.
 
-This is a utility that provides a way to access configuration values.  
+File: `config/container.php`
+```php
+return [
+    'settings' => function () {
+        return require __DIR__ . '/settings.php';
+    },
+    LoggerInterface::class => function (ContainerInterface $container) {
+        $loggerSettings = $container->get('settings')['logger'];
+        // ...
+    },
+    // ...
+];
+```
+
+### Using the `Settings` class
+In most files, the `$container` is not available and the configuration values have to be
+accessed with a utility class `Settings.php`.
+
 It's not part of the domain logic (the core business logic), but rather supports the domain
 which is an infrastructure concern.
 
@@ -118,9 +137,9 @@ class Settings
 }
 ```
 
-The `Settings` class is instantiated in the `dependencies.php` file and added to the DI container.  
+The `Settings` class is instantiated in the `container.php` file and added to the DI container.  
 
-File: `config/dependencies.php`
+File: `config/container.php`
 ```php
 // ...
 Settings::class => function (ContainerInterface $container) {

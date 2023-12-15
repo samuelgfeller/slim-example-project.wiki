@@ -5,6 +5,7 @@
  * [Composer Setup](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup)
  * [Webserver config and bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping)
  * [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
+ * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
  * [Routing and Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
  * [Architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture)
  * [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP))
@@ -36,7 +37,6 @@
 * [Ajax - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Ajax)
 
 **Other**
- * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
  * [Directory structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
  * [Libraries and Framework](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework)
  * [Project cheatsheet - (coming soon)]()
