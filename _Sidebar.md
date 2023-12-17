@@ -21,7 +21,7 @@
  * [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
  * [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
  * [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations)
- * [Error Handling](https://github.com/samuelgfeller/slim-example-project/wiki/Handling-Errors)
+ * [Error Handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
  * [Security - (coming soon)]()
  * [GitHub Actions - (coming soon)]()
  * [Logging - (coming soon)]()
