@@ -6,10 +6,11 @@ PHP The Right Way explains in great detail how PHP handles errors.
 
 
 The following does not throw an exception but a warning
-`Warning: Undefined variable $foo` and "Hello world" will is still printed.
+`Warning: Undefined variable $foo` and "Hello world" is still printed.
 
 ```php
 <?php
+
 echo $foo;
 echo 'Hello world';
 ```
@@ -104,10 +105,9 @@ doesn't need to have the same font-size as the file name and the line number. An
 Or in the stack trace, the files located inside the `src` directory should stand out next to those
 in the `vendor` directory.  
 
-This is what the error details page can look like:
+Error details page for a warning:
 
-![Error-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/e05816ee-e0aa-4ae1-aea3-d6a74210774e)
-
+![Warning-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/7a1ea472-605e-49ed-8935-9695f702962c)
 
 ## Configuration
 
@@ -757,9 +757,6 @@ It shows the error message and stack trace in a responsive table.
 The function `html()` is used to [escape](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
 the values.
 
-Error details page for a warning:
-
-![Warning-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/7a1ea472-605e-49ed-8935-9695f702962c)
 
 
 #### Template
@@ -1277,10 +1274,6 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js']);
         var(--error-status-code-gradient-color-2) 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-    }
-
-    #error-status-code{
-        transition: background-image 0.5s ease-in-out;
     }
 
     #error-inner-section h2 {

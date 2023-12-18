@@ -1,0 +1,178 @@
+Logging is the process of recording events or messages that occur while a program is running.
+These events or messages are typically written to a log file can be used for various purposes
+such as debugging, monitoring application performance, security, and auditing.
+
+The [PSR-3](https://www.php-fig.org/psr/psr-3/) standard defines a common interface for logging libraries.
+
+The go-to library for logging in PHP is [Monolog](https://github.com/Seldaek/monolog).
+It is PSR-3 compliant that supports a variety of handlers and formatters.
+
+### Log Levels
+The log level is a case of the `Monolog\Logger` enum. It includes:
+
+* **Debug**: detailed debug information, useful when diagnosing problems.
+* **Info**: Interesting events. Examples: User logs in, SQL logs
+* **Notice**: Uncommon events.
+* **Warning**: Exceptional occurrences that are not errors. 
+Examples: Use of deprecated APIs, undesirable things that are not necessarily wrong.
+* **Error**: Runtime errors.
+* **Critical**: Critical conditions. Example: Application component unavailable, unexpected exception.
+* **Alert**: Action must be taken immediately. Example: Entire website down, database unavailable, etc.
+This should trigger the SMS alerts and wake you up.
+* **Emergency**: Urgent alert.
+
+
+## Configuration
+
+The `defaults.php` file contains the default configuration values for the logger.
+It contains the path where the log file should be created and the minimal log level 
+that should be recorded.
+
+The folder path should be created manually and the webserver user (e.g. `www-data`) should 
+have write permissions. 
+
+File: `config/defaults.php`
+
+```php
+$settings['logger'] = [
+    // Log file location in the logs folder in the project root
+    'path' => dirname(__DIR__) . '/logs',
+    // Default log level
+    'level' => \Monolog\Level::Debug,
+];
+```
+
+### Container setup
+
+To use the logger across the application via
+[dependency injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection),
+it has to be instantiated in the container with the configuration.
+
+The `RotatingFileHandler` is used to create a new log file every day.
+
+File: `config/container.php`
+
+```php
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use Monolog\Logger;
+use Monolog\Handler\RotatingFileHandler;
+use Monolog\Formatter\LineFormatter;
+
+return [
+    // ...
+    LoggerInterface::class => function (ContainerInterface $container) {
+        $loggerSettings = $container->get('settings')['logger'];
+
+        $logger = new Logger('app');
+
+        // When testing, 'test' value is true and the monolog test handler is used
+        if (isset($loggerSettings['test']) && $loggerSettings['test'] === true) {
+            return $logger->pushHandler(new \Monolog\Handler\TestHandler());
+        }
+
+        // Instantiate logger with rotating file handler
+        $filename = sprintf('%s/app.log', $loggerSettings['path']);
+        $level = $loggerSettings['level'];
+        // With the RotatingFileHandler, a new log file is created every day
+        $rotatingFileHandler = new RotatingFileHandler($filename, 0, $level, true, 0777);
+        // The last "true" here tells monolog to remove empty []'s
+        $rotatingFileHandler->setFormatter(new LineFormatter(null, 'Y-m-d H:i:s', false, true));
+        return $logger->pushHandler($rotatingFileHandler);
+    },
+    // ...
+];
+```
+
+## Usage
+To use the logger in the application, the PSR-3 `LoggerInterface` can be injected into a 
+class constructor.  
+
+The interface defines a method for each log level with the name of the level as the method name.
+The first parameter is the message to be logged, and with the second one a context array
+can optionally be provided.
+
+File: `src/Domain/ExampleClass.php`
+
+```php
+<?php
+
+namespace App\Domain;
+
+use Psr\Log\LoggerInterface;
+
+class ExampleClass
+{
+    public function __construct(private readonly LoggerInterface $logger) {}
+
+    public function exampleFunction(): void
+    {
+        $this->logger->debug('Example debug message', ['foo' => 'bar']);
+        $this->logger->info('Example info message');
+        $this->logger->notice('Example notice message');
+        $this->logger->warning('Example warning message');
+        $this->logger->error('Example error message');
+        $this->logger->critical('Example critical message');
+        $this->logger->alert('Example alert message');
+        $this->logger->emergency('Example emergency message');
+    }
+}
+```
+
+### Testing
+To prevent the logger from writing to the log file during testing, the `env.test.php` file
+enables test mode by setting the config key `'test'` to `true`.
+
+The section [setting the right environment](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#setting-the-right-environment)
+of the [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration) 
+chapter details how the test environment values are loaded during testing.
+
+File: `config/env.test.php`
+
+```php
+// Enable test mode for the logger
+$settings['logger']['test'] = true;
+```
+
+#### Asserting logged messages
+The monolog
+[`Monolog\Handler\TestHandler`](https://github.com/Seldaek/monolog/blob/main/src/Monolog/Handler/TestHandler.php)
+can be used to assert the logged messages during testing.
+
+It stores the logged messages in memory and provides methods to assert the logged messages 
+such as `hasRecordThatContains()`, `hasRecordThatMatches()`, `hasRecord()`, `getRecords()`, etc.
+
+The `TestHandler` can be retrieved from the `Monolog\Logger` instance with the `getHandlers()` method.
+
+Note that if another PSR-3 logger is used, the `getHandlers()` method and the `TestHandler` class 
+are not available. 
+
+File: `tests/Integration/ExampleClassTest.php`
+
+```php
+
+namespace App\Test\Integration;
+
+use App\Domain\ExampleClass;
+use Monolog\Logger;
+use PHPUnit\Framework\TestCase;
+
+class ExampleClassTest extends TestCase
+{
+
+    use AppTestTrait;
+    // ...
+
+    public function testExampleAction(): void
+    {
+        // ... 
+        
+        // Get the test handler
+        /** @var TestHandler $testHandler */
+        $testHandler = $this->container->get(LoggerInterface::class)->getHandlers()[0];
+        // Assert that a certain notice has been logged
+        self::assertTrue($testHandler->hasRecordThatContains('Example partial notice', Level::Notice));
+    }
+}
+```
+

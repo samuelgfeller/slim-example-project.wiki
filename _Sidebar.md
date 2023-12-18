@@ -23,8 +23,8 @@
  * [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations)
  * [Error Handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
  * [Security - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
- * [GitHub Actions - (coming soon)]()
- * [Logging - (coming soon)]()
+ * [GitHub Actions](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions)
+ * [Logging](https://github.com/samuelgfeller/slim-example-project/wiki/Logging)
  * [Console Commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
 
 **Testing**
