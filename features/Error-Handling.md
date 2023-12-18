@@ -1,16 +1,17 @@
-The excellent chapter [Errors and Exceptions](https://phptherightway.com/#errors_and_exceptions) from
-PHP The Right Way explains in great detail how PHP handles errors.
-
-PHP is an "exception-light" programming language meaning that it doesn't throw exceptions
+PHP is an "exception-light" programming language, meaning that it doesn't throw exceptions
 for every little thing that goes wrong unlike other languages such as Python.
 
-The following will not throw an exception but a warning
-`Warning: Undefined variable $foo` and `Hey` will still be printed.
+The chapter [Errors and Exceptions](https://phptherightway.com/#errors_and_exceptions) from
+PHP The Right Way explains in great detail how PHP handles errors.
+
+
+The following does not throw an exception but a warning
+`Warning: Undefined variable $foo` and "Hello world" will is still printed.
 
 ```php
 <?php
 echo $foo;
-echo 'Hey';
+echo 'Hello world';
 ```
 
 PHP categorizes errors into different levels of severity, with three primary types of
@@ -35,7 +36,7 @@ and warnings are non-fatal errors.
 
 Displaying error details to the user exposes information about the structure
 of the application. In development, it's useful to see the errors to debug the application,
-but in production, it would present a security risk should thus be disabled.
+but in production, it would present a security risk.
 
 By default, errors are logged in the webserver `error.log` file.
 
@@ -46,11 +47,11 @@ Here is a summary of the error configuration options:
 * [display_errors](https://www.php.net/manual/en/errorfunc.configuration.php#ini.display-errors):
   Whether to show triggered errors in script output.
 * [display_startup_errors](https://www.php.net/manual/en/errorfunc.configuration.php#ini.display-startup-errors):
-  Whether to show triggered errors during PHP's startup sequence.
+  Whether to show errors that were triggered during PHP's startup sequence.
 * [log_errors](https://www.php.net/manual/en/errorfunc.configuration.php#ini.log-errors):
   Whether to write triggered errors to a log file.
 
-If `error_reporting` should always be set to `E_ALL` except if certain errors should be completely
+`error_reporting` should always be set to `E_ALL` except if certain error severities should be
 ignored.
 
 ### Development settings
@@ -83,37 +84,41 @@ log_errors = On
 
 This will take into account the errors, log them and display a generic error page but not show the details.
 
-# Custom error handler
+# Custom Error Handler
 
 The place where errors are logged, how they're logged, and the form in which development error details
-and production error pages are displayed can be customized with a custom error handler.
+and production error pages are rendered can be customized with a custom error handler.
 
 Slim already has an own error handler used by default. It logs the errors and displays
 the details in a page designed by the framework.
 
 In my opinion, the slim error handler can be improved in a few ways. Symfony has a [great
 error page](https://symfony.com/doc/current/controller/error_pages.html) that displays the
-error details in a clear and pretty format.
+error details in a clear and pretty format. Laravel uses the library
+[whoops](https://filp.github.io/whoops/), which also displays error details very well.
 
 The priority for me in an error details page is that the important and relevant bits are highlighted to be
 seen clearly and recognized quickly. For example, the path to the file where the error occurred
 doesn't need to have the same font-size as the file name and the line number. And the part before
 `src/` can be completely removed.
-Or in the stack trace, the files located `src` directory should stand out next to those
-in the `vendor` directory.
+Or in the stack trace, the files located inside the `src` directory should stand out next to those
+in the `vendor` directory.  
+
+This is what the error details page can look like:
+
+![Error-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/e05816ee-e0aa-4ae1-aea3-d6a74210774e)
+
 
 ## Configuration
 
 With a custom error handler, it is important to note that errors that happen before
-the error handler is initialized will be handled
-by the server default error handler.
-Errors are logged in the default `error.log` and if and how they're displayed depends on the server
-configuration.
+the error handler is initialized or errors that happen inside the error handler will be handled
+by the server's default error handler.
 
 This is why it is important to configure the `php.ini` file correctly even if the
 custom error handler is configured separately.
 
-### Default values
+### Options
 
 The custom error handler uses the following configuration values.  
 They are initialized in `defaults.php` and should be changed in the environment specific config files.
@@ -125,21 +130,19 @@ File: `config/defaults.php`
 $settings['error'] = [
     // Should be set to false in production. When set to true, it will throw an ErrorException for notices and warnings.
     'display_error_details' => false,
-    // Should be set to false for unit tests
     'log_errors' => true,
-    // Log error details
     'log_error_details' => true,
 ];
 ```
 
 ### Environment specific configuration
 
-See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#setting-the-right-environment)
-how the different environments are set.
+The [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#setting-the-right-environment)
+chapter details how the different environments are specified loaded.
 
 #### Development
 
-While developing errors, warnings and notices should be displayed in the browser.
+All errors, warnings and notices should be displayed in the browser while developing.
 
 File: `config/env/env.dev.php`
 
@@ -150,7 +153,7 @@ $settings['error']['display_error_details'] = true;
 
 #### Production
 
-In production errors, warnings and notices should be logged but details shouldn't be shown to the client.
+Errors, warnings and notices should be logged, but details shouldn't be shown to the client in production.
 
 File: `config/env/env.prod.php`
 
@@ -176,24 +179,25 @@ $settings['error']['display_error_details'] = true;
 During development, notices and warnings should be addressed the same way as fatal errors.
 The script should stop the execution, the error logged and an error details page with stack
 trace displayed in the browser.  
-Symfony and Laravel do it for a long time in debug mode.
+Symfony and Laravel are "exception-heavy" in debug mode for a long time already.
 
-This means that notices and warnings must be transformed into exceptions.
+This means that notices and warnings are transformed into exceptions.
 
-That way, the slim `ErrorMiddleware` catches them, and the custom `DefaultErrorHandler` can display
+The slim error middleware then catches them, and the custom `DefaultErrorHandler` can display
 the error details.
 
 ### Non fatal error handler middleware
 
-The `NonFatalErrorHandlerMiddleware` is in charge of logging the non-fatal errors and throwing
-an `ErrorException` if `display_error_details` is `true` which turns them into fatal errors in development.
+The middleware that is responsible for turning notices and warnings into fatal errors in development
+is the `NonFatalErrorHandlerMiddleware`.   
+It does so by throwing an `ErrorException` (if `display_error_details` is `true`).
 
-These notices and warnings have to be logged in this middleware, as in production,
-the `ErrorException` is not thrown for notices and warnings
-(because `display_error_details` is `false`), which means that
-the `DefaultErrorHandler` will not be called and can't log these errors.
+This middleware is also in charge of logging those non-fatal errors, as in production (when 
+`display_error_details` is `false`),
+the `ErrorException` is not thrown for notices and warnings which means that
+the `DefaultErrorHandler` will not be called and can't log them.
 
-The PHP `set_error_handler` function in this middleware allows the handling the non-fatal errors.
+The PHP function `set_error_handler` enables the custom handling of the non-fatal errors.
 
 File: `src/Application/Middleware/NonFatalErrorHandlerMiddleware.php`
 
@@ -222,13 +226,13 @@ final class NonFatalErrorHandlerMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        // set_error_handler only handles non-fatal errors, this function is not called by fatal errors.
+        // set_error_handler only handles non-fatal errors. The function callback is not called by fatal errors.
         set_error_handler(
             function ($severity, $message, $file, $line) {
                 // Don't throw exception if error reporting is turned off.
                 // '&' checks if a particular error level is included in the result of error_reporting().
                 if (error_reporting() & $severity) {
-                    // Log all non fatal errors
+                    // Log non fatal errors if logging is enabled
                     if ($this->logErrors) {
                         // If error is warning
                         if ($severity === E_WARNING | E_CORE_WARNING | E_COMPILE_WARNING | E_USER_WARNING) {
@@ -238,8 +242,9 @@ final class NonFatalErrorHandlerMiddleware implements MiddlewareInterface
                             $this->logger->notice("Notice [$severity] $message on line $line in file $file");
                         }
                     }
-                    // Throw ErrorException to have a stack trace and more error details for development
                     if ($this->displayErrorDetails === true) {
+                        // Throw ErrorException to stop script execution and have access to more error details
+                        // Logging for fatal errors happens in DefaultErrorHandler.php
                         throw new ErrorException($message, 0, $severity, $file, $line);
                     }
                 }
@@ -297,12 +302,12 @@ return function (App $app) {
 
 ### Fatal error middleware
 
-The `ErrorMiddleware` is in charge of catching fatal errors and
-if there is an `Throwable`, invoke the custom `DefaultErrorHandler.php`.
+The error middleware is in charge of catching fatal errors and
+if there is a `Throwable`, invoke the custom `DefaultErrorHandler.php`.
 
 Slim has an inbuilt `ErrorMiddleware` which is designed call an error handler.
 
-In order for the `ErrorMiddleware` to know that it should use the custom error handler,
+In order for the `ErrorMiddleware` to know that it should use our custom error handler,
 it has to be configured in the container with the `setDefaultErrorHandler` method.
 
 The `ErrorMiddleware` is instantiated with the config values and logger.
@@ -350,7 +355,7 @@ return [
 The `ErrorMiddleware` is added at the end of the middleware stack.
 It is important that it is the last middleware because, as explained in the
 [Routing and Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware#order-of-execution)
-section, that last middleware of the stack will be the first to be executed.
+chapter, that last middleware of the stack will be the first to be executed.
 
 File: `config/middleware.php`
 
@@ -392,17 +397,14 @@ public function process(ServerRequestInterface $request, RequestHandlerInterface
 If, for instance, an error occurs during
 [bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping),
 it falls back to the default error handler from the webserver
-or debugging tool.   
-Errors are logged in the default `error.log` from the webserver and the error
-displayed in the browser will either be the default PHP error message or rendered by the debugging tool.
+or debugging tool; errors logged in the default `error.log` from the webserver and the messages 
+in the browser will either be the default PHP error message or rendered by the debugging tool.
 
-## Custom Error Handler
+## Error Handler
+The custom error handler is in charge of logging the errors and rendering the error pages.
 
-The custom error handler is in charge of logging the errors and displaying the error page.
-
-<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/9562b001-5369-477e-b8e9-ca88ac6178c8" width="500">
-<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/8abf20dc-a7f4-4240-aab4-add7cd61bfb4" width="500">
-
+[//]: # (<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/9562b001-5369-477e-b8e9-ca88ac6178c8" width="500">)
+[//]: # (<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/8abf20dc-a7f4-4240-aab4-add7cd61bfb4" width="500">)
 
 It is instantiated and then added to the `ErrorMiddleware` in the container
 configuration via the `setDefaultErrorHandler` method.  
@@ -412,20 +414,20 @@ The error handler instance is called like a function in `ErrorMiddleware` with t
 This means the `__invoke` [magic method](https://www.php.net/manual/en/language.oop5.magic.php#object.invoke)
 has to be implemented.
 
-### Error Handler
+### Custom `DefaultErrorHandler`
 
 The first thing the `DefaultErrorHandler` does is log the error except if the exception is an
 instance of `ErrorException` because that would mean it's a warning / notice, and they
 were already logged in the `NonFatalErrorHandlerMiddleware`.
 
 Then, it checks if the script is called via the command line.
-If that is the case, the script was probably run by the testing framework  
+If that is the case, the script was probably run by the testing framework
 which has its [own error handler](https://docs.phpunit.de/en/10.5/error-handling.html)
 that is more suitable for the console as it supports syntax highlighting and
 a stack trace with hyperlinks.
 Therefore, the exception that's caught is thrown so that the PHPUnit error handler can
 handle it.
-The logger is disabled in the testing configuration, so the error is not logged.
+The logger should be disabled in the testing configuration, so the error is not logged.
 
 [//]: # (If the script is not called via the command line, the error should be displayed in the browser.)
 
@@ -438,8 +440,7 @@ This is determined by the `display_error_details` config value passed as an argu
 to the `__invoke` method from the `ErrorMiddleware`.
 
 If `$displayErrorDetails` is `true`, the `DefaultErrorHandler` builds
-the attribute array with the error details in the format that will be displayed in the
-error details page before rendering the error details page.
+the attribute array containing the error details and then renders the page.
 
 If `$displayErrorDetails` is `false`, a generic error page is rendered with the status code
 and the reason phrase (e.g. *500 Internal Error* or *404 Not found* ).
@@ -458,13 +459,13 @@ use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
+use Selective\BasePath\BasePathDetector;
 use Slim\Exception\HttpException;
 use Slim\Views\PhpRenderer;
 use Throwable;
 
 readonly class DefaultErrorHandler
 {
-    // The filesystem path to the project root folder will be removed in the error details page
     private string $fileSystemPath;
 
     public function __construct(
@@ -472,6 +473,7 @@ readonly class DefaultErrorHandler
         private ResponseFactoryInterface $responseFactory,
         private LoggerInterface $logger,
     ) {
+        // The filesystem path to the project root folder will be removed in the error details page
         $this->fileSystemPath = 'C:\xampp\htdocs\\';
     }
 
@@ -487,9 +489,11 @@ readonly class DefaultErrorHandler
         bool $logErrorDetails
     ): ResponseInterface {
         // Log error
-        // ErrorException was configured to be thrown with set_error_handler which is for non-fatal errors
-        // They are logged in ErrorHandlerMiddleware.php and not here because if displayErrorDetails is false
-        // ErrorException is not thrown, and they wouldn't be logged in prod
+        // If exception is an instance of ErrorException it means that the NonFatalErrorHandlerMiddleware
+        // threw the exception for a warning or notice.
+        // That middleware already logged the message, so it doesn't have to be done here.
+        // The reason it is logged there is that if displayErrorDetails is false, ErrorException is not
+        // thrown and the warnings and notices still have to be logged in prod.
         if ($logErrors && !$exception instanceof \ErrorException) {
             // Error with no stack trace https://stackoverflow.com/a/2520056/9013718
             $this->logger->error(
@@ -508,8 +512,7 @@ readonly class DefaultErrorHandler
         // Error output if script is called via cli (e.g. testing)
         if (PHP_SAPI === 'cli') {
             // If the column is not found and the request is coming from the command line, it probably means
-            // that the database and code was changed and `composer migration:generate` and `composer schema:generate`
-            // were not executed after the change.
+            // that the database schema.sql was not updated after a change.
             if ($exception instanceof \PDOException && str_contains($exception->getMessage(), 'Column not found')) {
                 echo "Column not existing. Try running `composer schema:generate` in the console and run tests again. \n";
             }
@@ -523,27 +526,33 @@ readonly class DefaultErrorHandler
         // Detect status code
         $statusCode = $this->getHttpStatusCode($exception);
         $response = $response->withStatus($statusCode);
+        // Reason phrase is the text that describes the status code e.g. 404 => Not found
         $reasonPhrase = $response->getReasonPhrase();
+
+        $phpRendererAttributes['statusCode'] = $statusCode;
+        $phpRendererAttributes['reasonPhrase'] = $reasonPhrase;
 
         // If $displayErrorDetails is true, display exception details
         if ($displayErrorDetails === true) {
-            $detailsAttributes = $this->getExceptionDetailsAttributes($exception, $statusCode, $reasonPhrase);
-
+            // Add exception details to template attributes
+            $phpRendererAttributes = array_merge(
+                $phpRendererAttributes,
+                $this->getExceptionDetailsAttributes($exception)
+            );
+            // The error-details template does not include the default layout,
+            // so the base path to the project root folder is required to load assets
+            $phpRendererAttributes['basePath'] = (new BasePathDetector($request->getServerParams()))->getBasePath();
             // Render template if the template path fails, the default webserver exception is shown
-            return $this->phpRenderer->render($response, 'error/error-details.html.php', $detailsAttributes);
+            return $this->phpRenderer->render($response, 'error/error-details.html.php', $phpRendererAttributes);
         }
 
         // Display generic error page
         // If it's a HttpException it's safe to show the error message to the user
         $exceptionMessage = $exception instanceof HttpException ? $exception->getMessage() : null;
-        $errorMessage = [
-            'exceptionMessage' => $exceptionMessage,
-            'statusCode' => $statusCode,
-            'reasonPhrase' => $reasonPhrase,
-        ];
+        $phpRendererAttributes['exceptionMessage'] = $exceptionMessage;
 
         // Render template
-        return $this->phpRenderer->render($response, 'error/error-page.html.php', ['errorMessage' => $errorMessage]);
+        return $this->phpRenderer->render($response, 'error/error-page.html.php', $phpRendererAttributes);
     }
 
     /**
@@ -561,7 +570,7 @@ readonly class DefaultErrorHandler
         if ($exception instanceof HttpException) {
             $statusCode = (int)$exception->getCode();
         }
-        
+
         if ($exception instanceof ValidationException) {
             $statusCode = StatusCodeInterface::STATUS_UNPROCESSABLE_ENTITY; // 422
         }
@@ -575,18 +584,13 @@ readonly class DefaultErrorHandler
     }
 
     /**
-     * Build the attribute array for the renderer.
+     * Build the attribute array for the detailed error page.
      *
-     * @param Throwable $exception Error
-     * @param int|null $statusCode
-     * @param string|null $reasonPhrase
+     * @param Throwable $exception
      * @return array
      */
-    private function getExceptionDetailsAttributes(
-        Throwable $exception,
-        ?int $statusCode = null,
-        ?string $reasonPhrase = null
-    ): array {
+    private function getExceptionDetailsAttributes(Throwable $exception): array
+    {
         $file = $exception->getFile();
         $lineNumber = $exception->getLine();
         $exceptionMessage = $exception->getMessage();
@@ -627,7 +631,7 @@ readonly class DefaultErrorHandler
             $args = [];
             foreach ($t['args'] ?? [] as $argKey => $argument) {
                 // Get argument as string not longer than 15 characters
-                $args[$argKey]['formatted'] = $this->getTraceArgumentAsTruncatedString($argument);
+                $args[$argKey]['truncated'] = $this->getTraceArgumentAsTruncatedString($argument);
                 // Get full length of argument as string
                 $fullArgument = $this->getTraceArgumentAsString($argument);
                 // Replace double backslash with single backslash
@@ -646,8 +650,6 @@ readonly class DefaultErrorHandler
 
         return [
             'severityCssClassName' => $severityCssClassName,
-            'statusCode' => $statusCode,
-            'reasonPhrase' => $reasonPhrase,
             'exceptionClassName' => get_class($exception),
             'exceptionMessage' => $exceptionMessage,
             'pathToMainErrorFile' => $pathToMainErrorFile,
@@ -658,8 +660,8 @@ readonly class DefaultErrorHandler
     }
 
     /**
-     * The stack trace contains the functions that are called during script execution
-     * with function arguments which can be of any type (objects, arrays, strings or null).
+     * The stack trace contains the functions that are called during script execution with
+     * function arguments that can be any type (objects, arrays, strings or null).
      * This function returns the argument as a string.
      *
      * @param mixed $argument
@@ -672,14 +674,12 @@ readonly class DefaultErrorHandler
             return get_class($argument);
         }
 
-        // If the variable is an array, iterate over its elements.
-        // For each element, if it's an object, get its class name.
-        // If it's an array, represent it as 'Array'.
-        // Otherwise, keep the original value.
-        // Finally, return the array converted to a string using var_export.
+        // If the variable is an array, iterate over its elements
         if (is_array($argument)) {
             $result = [];
             foreach ($argument as $key => $value) {
+                // if it's an object, get its class name if it's an array represent it as 'Array'
+                // otherwise, keep the original value.
                 if (is_object($value)) {
                     $result[$key] = get_class($value);
                 } elseif (is_array($value)) {
@@ -688,6 +688,7 @@ readonly class DefaultErrorHandler
                     $result[$key] = $value;
                 }
             }
+            // Return the array converted to a string using var_export
             return var_export($result, true);
         }
 
@@ -696,7 +697,7 @@ readonly class DefaultErrorHandler
     }
 
     /**
-     * Converts the given argument to a string not longer than 15 chars
+     * Convert the given argument to a string not longer than 15 chars
      * except if it's a file or a class name.
      *
      * @param mixed $argument The variable to be converted to a string.
@@ -707,9 +708,8 @@ readonly class DefaultErrorHandler
         if ($argument === null) {
             $formatted = 'NULL';
         } elseif (is_string($argument)) {
-            // If string contains backslashes keep part after the last backslash
+            // If string contains backslashes keep part after the last backslash, otherwise keep the first 15 chars
             if (str_contains($argument, '\\')) {
-                // Remove everything before the last \
                 $argument = $this->removeEverythingBeforeLastBackslash($argument);
             } elseif (strlen($argument) > 15) {
                 $argument = substr($argument, 0, 15) . '...';
@@ -734,7 +734,7 @@ readonly class DefaultErrorHandler
 
         return $formatted;
     }
-    
+
     /**
      * If a string is 'App\Domain\Example\Class', this function returns 'Class'.
      *
@@ -750,8 +750,17 @@ readonly class DefaultErrorHandler
 
 ### Error details page
 
-The error details page is rendered with the `error/error-details.html.php` template.  
-It displays the error message and stack trace in a responsive table.
+The template `error/error-details.html.php` is rendered for the error details page.  
+
+It shows the error message and stack trace in a responsive table.  
+
+The function `html()` is used to [escape](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
+the values.
+
+Error details page for a warning:
+
+![Warning-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/7a1ea472-605e-49ed-8935-9695f702962c)
+
 
 #### Template
 
@@ -760,6 +769,7 @@ File: `templates/error/error-details.html.php`
 ```php
 <?php
 /**
+ * @var string $basePath
  * @var string $severityCssClassName 'error' fatal errors or 'warning' for notices and warnings
  * @var int|null $statusCode http status code e.g. 404
  * @var string|null $reasonPhrase http reason phrase e.g. 'Not Found'
@@ -777,28 +787,28 @@ File: `templates/error/error-details.html.php`
 
 // Remove layout if there was a default
 $this->setLayout('');
-// echo $errorMessage;
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <base href="<?= $basePath ?>/"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="assets/error/error-details.css">
     <title>Error</title>
 </head>
 
-<body class="<?= $severityCssClassName ?>">
-<div id="title-div" class="<?= $severityCssClassName ?>">
-    <p><span><?= $statusCode ?> | <?= $reasonPhrase ?></span>
-        <span id="exception-name"><?= $exceptionClassName ?></span>
+<body class="<?= html($severityCssClassName) ?>">
+<div id="title-div" class="<?= html($severityCssClassName) ?>">
+    <p><span><?= html($statusCode) ?> | <?= html($reasonPhrase) ?></span>
+        <span id="exception-name"><?= html($exceptionClassName) ?></span>
     </p>
-    <h1><?= $exceptionMessage ?> in <span id="first-path-chunk"><?= $pathToMainErrorFile ?></span>
-        <?= $mainErrorFile ?>
-        on line <?= $errorLineNumber ?>.
+    <h1><?= html($exceptionMessage) ?> in <span id="first-path-chunk"><?= html($pathToMainErrorFile) ?></span>
+        <?= html($mainErrorFile) ?>
+        on line <?= html($errorLineNumber) ?>.
     </h1>
 </div>
-<div id="trace-div" class="<?= $severityCssClassName ?>">
+<div id="trace-div" class="<?= html($severityCssClassName) ?>">
     <table>
         <tr class="non-vendor">
             <th id="num-th">#</th>
@@ -808,19 +818,19 @@ $this->setLayout('');
         <?php
         foreach ($traceEntries as $key => $entry) { ?>
             <tr>
-                <td class="<?= $entry['nonVendorClass'] ?>"><?= $key ?></td>
-                <td class="function-td <?= $entry['nonVendorFunctionCallClass'] ?>">
-                    <?= $entry['classAndFunction'] ?>(
+                <td class="<?= html($entry['nonVendorClass']) ?>"><?= html($key) ?></td>
+                <td class="function-td <?= html($entry['nonVendorFunctionCallClass']) ?>">
+                    <?= html($entry['classAndFunction']) ?>(
                     <?php
                     foreach ($entry['args'] as $argument) { ?>
-                        <span class="args-span" data-full-details="<?= $argument['detailed'] ?>">
-                            <?= $argument['formatted'] ?></span>,
+                        <span class="args-span" data-full-details="<?= html($argument['detailed']) ?>">
+                            <?= html($argument['truncated']) ?></span>,
                         <?php
                     } ?>
                     )
                 </td>
-                <td class="stack-trace-file-name <?= $entry['nonVendorClass'] ?>">
-                    <?= $entry['fileName'] ?>:<span class="lineSpan"><?= $entry['line'] ?></span>
+                <td class="stack-trace-file-name <?= html($entry['nonVendorClass']) ?>">
+                    <?= html($entry['fileName']) ?>:<span class="lineSpan"><?= html($entry['line']) ?></span>
                 </td>
             </tr>
             <?php
@@ -1089,10 +1099,12 @@ function camelWrapUnicode(node) {
 </details>
 
 ### Production error page
-The error page displayed on a production environment displays the status code, the reason phrase, 
+The error page for a production environment displays the status code, the reason phrase, 
 an error message depending on the status code and optionally a server message.  
-There is also a button to report the issue or go back home, and the navigation bar is accessible for the 
-user to navigate. 
+There is also a button to report the issue with a partially pre-written email or go back home.
+
+The navigation bar stays accessible for the user to navigate. 
+
 ![error-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/42940901-80df-4e78-9037-aa73b97c133f)
 
 #### Template
@@ -1106,6 +1118,9 @@ File: `templates/error/error-page.html.php`
 /**
  * @var \Slim\Interfaces\RouteParserInterface $route
  * @var array $errorMessage containing (int) statusCode; (string) reasonPhrase; (string) exceptionMessage
+ * @var string|null $statusCode e.g. 403
+ * @var string|null $reasonPhrase e.g. Forbidden
+ * @var string|null $exceptionMessage e.g. You are not allowed to access this page.
  * @var \Slim\Views\PhpRenderer $this
  * @var array $config public config values
  */
@@ -1118,11 +1133,11 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js']);
 ?>
 
 <section id="error-inner-section">
-    <h1 id="error-status-code"><?= html($errorMessage['statusCode']) ?></h1>
+    <h1 id="error-status-code"><?= html($statusCode) ?></h1>
 
     <section id="error-description-section">
         <?php
-        switch ($errorMessage['statusCode']) {
+        switch ($statusCode) {
             case 404:
                 $title = 'Page not found';
                 $message = __("Looks like you've ventured into uncharted territory. Please report the issue!");
@@ -1156,24 +1171,24 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js']);
                 $title = 'An error occurred.';
                 $message = __(
                     'While it\'s unfortunate that an error exists, the silver lining is that it can be rectified! 
-<br>Please try again and then contact us.'
+                    <br>Please try again and then contact us.'
                 );
                 break;
         }
-        $emailSubject = strip_tags(str_replace('"', '', $errorMessage['exceptionMessage']))
-            ?? $errorMessage['statusCode'] . ' ' . $title;
-        $emailBody = __('Please explain what you did prior to the error happening.');
+        $emailSubject = strip_tags(str_replace('"', '', $exceptionMessage))
+            ?? $statusCode . ' ' . $title;
+        $emailBody = __('This is what I did before the error happened:');
         ?>
         <h2 id="error-reason-phrase">OOPS! <?= html($title) ?></h2>
         <p id="error-message"><?= $message /* Not escape with html() because $message is safe and has html tags */ ?></p>
-        <?= $errorMessage['exceptionMessage'] !== null ?
-            '<p id="server-message">Server message: ' . $errorMessage['exceptionMessage'] . '</p>' : '' ?>
+        <?= $exceptionMessage !== null ?
+            '<p id="server-message">Server message: ' . html($exceptionMessage) . '</p>' : '' ?>
 
     </section>
     <section id="error-btn-section">
         <a href="<?= $route?->urlFor('home-page') ?>" class="btn"><?= __('Go back home') ?></a>
         <a href="mailto:<?= ($config['email']['main_contact_address'] ?? 'contact@samuel-gfeller.ch')
-        . '?subject=' . $emailSubject . '&body=' . $emailBody ?>" target="_blank" class="btn">
+        . '?subject=' . html($emailSubject) . '&body=' . html($emailBody) ?>" target="_blank" class="btn">
             <?= __('Report the issue') ?></a>
     </section>
 </section>
@@ -1250,6 +1265,7 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js']);
         box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
     }
 
+    /* #error-status-code */
     #error-inner-section h1 {
         font-size: clamp(100px, 18vw, 200px);
         font-family: Poppins, Helvetica, sans-serif;
@@ -1261,6 +1277,10 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js']);
         var(--error-status-code-gradient-color-2) 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
+    }
+
+    #error-status-code{
+        transition: background-image 0.5s ease-in-out;
     }
 
     #error-inner-section h2 {
@@ -1312,35 +1332,39 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js']);
 <details>
 <summary><h4>Javascript</h4></summary>
 In an effort to make the error page a little less boring, the linear gradient direction of the status code
-follows the cursor with this javascript.
+follows the cursor.
 
 File: `public/assets/error/prod-error-page.js`
 ```js
 const statusCode = document.getElementById('error-status-code');
 
+
 // Make the linear gradient direction of the status code follow the cursor
-document.documentElement.addEventListener("mousemove", function(event) {
-  // Retrieve the bounding rectangle of the "statusCode" element
-  const { left, top, width, height } = statusCode.getBoundingClientRect();
+document.documentElement.addEventListener("mousemove", function (event) {
+    // Retrieve the bounding rectangle of the "statusCode" element
+    const {left, top, width, height} = statusCode.getBoundingClientRect();
 
-  // Calculate the center coordinates of the "statusCode" element
-  const centerX = left + width / 2;
-  const centerY = top + height / 2;
+    // Calculate the center coordinates of the "statusCode" element
+    const centerX = left + width / 2;
+    const centerY = top + height / 2;
 
-  // Calculate the angle (in radians) between the cursor position and the center of the element
-  const radians = Math.atan2(event.clientY - centerY, event.clientX - centerX);
+    // Calculate the angle (in radians) between the cursor position and the center of the element
+    const radians = Math.atan2(event.clientY - centerY, event.clientX - centerX);
 
-  // Convert the angle from radians to degrees
-  const degrees = radians * (180 / Math.PI);
+    // Convert the angle from radians to degrees
+    const degrees = radians * (180 / Math.PI);
 
-  // Add 90 degrees to shift the range from [-180, 180] to [0, 360] degrees
-  const gradientDirection = degrees + 90;
+    // Add 90 degrees to shift the range from [-180, 180] to [0, 360] degrees
+    const gradientDirection = degrees + 90;
 
-  // Apply the linear gradient background to the "statusCode" element
-  const style = getComputedStyle(document.body);
-  const color1 = style.getPropertyValue('--error-status-code-gradient-color-1');
-  const color2 = style.getPropertyValue('--error-status-code-gradient-color-2');
-  statusCode.style.backgroundImage = `linear-gradient(${gradientDirection}deg, ${color1} 0%, ${color2} 100%)`;
+    // Apply the linear gradient background to the "statusCode" element
+    const style = getComputedStyle(document.body);
+    const color1 = style.getPropertyValue('--error-status-code-gradient-color-1');
+    const color2 = style.getPropertyValue('--error-status-code-gradient-color-2');
+    setTimeout(() => {
+            statusCode.style.backgroundImage = `linear-gradient(${gradientDirection}deg, ${color1} 0%, ${color2} 100%)`;
+        }, 300
+    )
 });
 ```
 </details>
