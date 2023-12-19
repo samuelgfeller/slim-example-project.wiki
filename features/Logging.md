@@ -5,10 +5,12 @@ such as debugging, monitoring application performance, security, and auditing.
 The [PSR-3](https://www.php-fig.org/psr/psr-3/) standard defines a common interface for logging libraries.
 
 The go-to library for logging in PHP is [Monolog](https://github.com/Seldaek/monolog).
-It is PSR-3 compliant that supports a variety of handlers and formatters.
+It is PSR-3 compliant and supports a variety of handlers and formatters.
 
 ### Log Levels
-The log level is a case of the `Monolog\Logger` enum. It includes:
+The log level is used to determine the severity of the message.  
+Monolog uses the [RFC 5424](https://tools.ietf.org/html/rfc5424) standard for log levels
+which correspond to `Monolog\Logger` enum cases.  
 
 * **Debug**: detailed debug information, useful when diagnosing problems.
 * **Info**: Interesting events. Examples: User logs in, SQL logs
@@ -19,12 +21,12 @@ Examples: Use of deprecated APIs, undesirable things that are not necessarily wr
 * **Critical**: Critical conditions. Example: Application component unavailable, unexpected exception.
 * **Alert**: Action must be taken immediately. Example: Entire website down, database unavailable, etc.
 This should trigger the SMS alerts and wake you up.
-* **Emergency**: Urgent alert.
+* **Emergency**: Urgent alert. System is unusable.
 
 
 ## Configuration
 
-The `defaults.php` file contains the default configuration values for the logger.
+The `defaults.php` file holds the default configuration values for the logger.
 It contains the path where the log file should be created and the minimal log level 
 that should be recorded.
 
@@ -46,9 +48,10 @@ $settings['logger'] = [
 
 To use the logger across the application via
 [dependency injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection),
-it has to be instantiated in the container with the configuration.
+it has to be instantiated in the container with the configuration. 
+That way, `LoggerInterface` resolves to the `Monolog\Logger` instance.
 
-The `RotatingFileHandler` is used to create a new log file every day.
+The `RotatingFileHandler` is used to create a new log file every day with the date in the filename.
 
 File: `config/container.php`
 
@@ -66,7 +69,7 @@ return [
 
         $logger = new Logger('app');
 
-        // When testing, 'test' value is true and the monolog test handler is used
+        // When testing, 'test' value is true which means the monolog test handler should be used
         if (isset($loggerSettings['test']) && $loggerSettings['test'] === true) {
             return $logger->pushHandler(new \Monolog\Handler\TestHandler());
         }
@@ -89,8 +92,8 @@ To use the logger in the application, the PSR-3 `LoggerInterface` can be injecte
 class constructor.  
 
 The interface defines a method for each log level with the name of the level as the method name.
-The first parameter is the message to be logged, and with the second one a context array
-can optionally be provided.
+The first parameter is the message to be logged, and the second one optionally accepts a 
+context array.
 
 File: `src/Domain/ExampleClass.php`
 
@@ -123,10 +126,6 @@ class ExampleClass
 To prevent the logger from writing to the log file during testing, the `env.test.php` file
 enables test mode by setting the config key `'test'` to `true`.
 
-The section [setting the right environment](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#setting-the-right-environment)
-of the [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration) 
-chapter details how the test environment values are loaded during testing.
-
 File: `config/env.test.php`
 
 ```php
@@ -134,7 +133,11 @@ File: `config/env.test.php`
 $settings['logger']['test'] = true;
 ```
 
-#### Asserting logged messages
+The section [setting the right environment](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#setting-the-right-environment)
+of the [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
+chapter details how the test environment values are loaded during testing.
+
+### Asserting logged messages
 The monolog
 [`Monolog\Handler\TestHandler`](https://github.com/Seldaek/monolog/blob/main/src/Monolog/Handler/TestHandler.php)
 can be used to assert the logged messages during testing.
@@ -153,9 +156,11 @@ File: `tests/Integration/ExampleClassTest.php`
 
 namespace App\Test\Integration;
 
-use App\Domain\ExampleClass;
-use Monolog\Logger;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Monolog\Handler\TestHandler;
+use Monolog\Level;
+use App\Test\Traits\AppTestTrait;
 
 class ExampleClassTest extends TestCase
 {
