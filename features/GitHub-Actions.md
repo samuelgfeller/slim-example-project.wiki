@@ -1,26 +1,27 @@
-The [Actions](https://docs.github.com/en/actions) feature from GitHub is very practical 
-for Continuous Integration. 
-It automates tasks such as building the application, running tests, deploying the code and running
-migration scripts.  
+[GitHub Actions](https://docs.github.com/en/actions) is very practical
+for Continuous Integration.
+It automates tasks such as building the application, running tests and deploying the code.
 
 Automating these tasks not only makes life easier, but also reduces the risk for potentially
 fatal mistakes when forgetting to run a task.
 
+## GitHub Actions Workflow
 
-### GitHub Actions workflow
-A GitHub workflow file is a YAML file that defines a set of jobs and steps that GitHub 
-Actions will automatically run on specified events. 
-This file is typically stored in the `.github/workflows` directory of the repository.  
-The workflow file contains the following main sections:  
+A GitHub workflow is a YAML file that defines a set of jobs and steps that GitHub
+Actions will automatically run on specified events.
+This file is typically stored in the `.github/workflows` directory of the repository.
+
+The workflow file contains the following main sections:
+
 * `name`: This is the name of the workflow.
 * `on`: This section specifies the events that trigger the workflow.
-* `jobs`: This section defines the jobs that the workflow will run. 
-Each job runs on an operating system (e.g. ubuntu) and contains a sequence of tasks called steps. 
-Steps can run commands, run setup tasks, or run an action in your repository.
+* `jobs`: This section defines the jobs that the workflow will run.
+  Each job runs on an operating system (e.g. ubuntu) and contains a sequence of tasks called steps.
+  Steps can run commands, run setup tasks, or run an action in your repository.
 
+## GitHub Env Configuration
 
-### GitHub env configuration
-The GitHub Actions environment has its own configuration file `config/env/env.github.php`.  
+The GitHub Actions environment has its own configuration file `config/env/env.github.php`.
 
 For [`settings.php`](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#how-configuration-values-are-loaded)
 to load the values of this file, the `APP_ENV` environment
@@ -31,41 +32,48 @@ env:
   APP_ENV: github
 ```
 
-The test configuration has to be included as the test suite is run on GitHub Actions.
-`require` has to be used instead of `require_once` because the values have to be loaded for each test case 
-and not only once for the whole test suite.
+Additional to the GitHub Actions configuration values, the test values have to be loaded
+as well since tests are run on the GitHub server.
 
 File: `config/env/env.github.php`
+
 ```php
 <?php
 
+// `require` has to be used instead of `require_once`.
+// The values have to be loaded for each test case not only once for the whole test suite.
 require __DIR__ . '/env.test.php';
 
 // Database
 $settings['db']['host'] = '127.0.0.1';
 $settings['db']['database'] = 'slim_example_project_test';
 $settings['db']['username'] = 'root';
+// The password in the workflow file is 'root' and not empty
 $settings['db']['password'] = 'root';
 ```
 
-### Secret configurations
-The values that should not be visible in clear text in the workflow file, such as API tokens,
+## Secret configurations
+
+Sensitive values that should be hidden in the workflow file, such as API tokens,
 are stored as [GitHub secrets](https://docs.github.com/en/actions/reference/encrypted-secrets).
 
 They can be accessed in the workflow file with the syntax `${{ secrets.SECRET_NAME }}`.
 
-### Build testing 
-With the following `build.yml` workflow file, 
-the application is built, and the tests are run on every push to the `main` or `develop` branch
+## Build testing
+
+With the following workflow file `build.yml`,
+the application is built, and the tests are run on every push to the `master` or `develop` branch
 as well as on every pull request to these branches.
 
-For a more extended quality and security analysis, I recommend using a cloud-based code 
+For a more extended quality and security analysis, I recommend using a cloud-based code
 review tool that detects bugs, vulnerabilities, code smells and makes coverage reports.
-There are many great services, and most are free for open source projects 
-(e.g. [Scrutinizer](https://scrutinizer-ci.com/) and [Code Climate](https://codeclimate.com/)).  
-This project is using [SonarCloud](https://sonarcloud.io/).
+There are many great services, and most are free for open source projects
+(e.g. [Scrutinizer](https://scrutinizer-ci.com/) and [Code Climate](https://codeclimate.com/)). 
+
+With this project, I'm using [SonarCloud](https://sonarcloud.io/).
 
 File: `.github/workflows/build.yml`
+
 ```yaml
 name: 🧪 Build test
 on:
@@ -160,19 +168,23 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 ```
 
-### Deploying to server
+## Deploying to server
+
 The deployment process involves multiple steps that can be automated with GitHub Actions.
 
-The code should only be deployed to the server if the tests are passing and the code was 
+The code should only be deployed to the server if the tests are passing and the code was
 pushed to the `master` branch.
 
 With [FTP-Deploy-Action](https://github.com/SamKirkland/FTP-Deploy-Action)
-the files are uploaded to the server via FTP. 
+the files are uploaded to the server via FTP.
 The paths `.git*/**`, `tests/**` and `docs/**` are excluded.
 
-The database migrations are executed on the server with [ssh-action](https://github.com/appleboy/ssh-action).
+The database migrations are executed on the server by making an ssh connection to the terminal 
+via [ssh-action](https://github.com/appleboy/ssh-action) and then running the 
+migration command.
 
 File: `.github/workflows/deployment.yml`
+
 ```yaml
 name: 🚀 Deployment
 
