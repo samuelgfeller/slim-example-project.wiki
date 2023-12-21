@@ -4,12 +4,12 @@ and is every developer's responsibility.
 I strongly recommend learning the
 [basics of web application security](https://paragonie.com/blog/2015/08/gentle-introduction-application-security)
 and [Survive The Deep End: PHP Security](https://phpsecurity.readthedocs.io/) by Padraic Brady
-explains the most common vulnerabilities very clearly in detail.
+which explains the most common vulnerabilities very clearly in detail.
 
 The focus in this chapter is the implementation of input validation,
-the protection against SQL injection (parameterized queries),
-cross-site scripting (escaping output), and
-brute force attacks (request throttling).
+the protection against SQL injection through parameterized queries,
+cross-site scripting through output escaping, and
+brute force attacks with request throttling.
 
 ## Input Validation
 
@@ -20,7 +20,7 @@ so getting this part right is essential.
 Input validation is one of the most fundamental defenses that a web application relies upon.
 
 Creating an own validation system that is robust and secure is time-consuming and error-prone.  
-Therefore, the task of validating user input is delegated to the `cakephp/validation`
+Therefore, the task of validating user input done with the help of the `cakephp/validation`
 library.
 
 The [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation) chapter
@@ -29,7 +29,7 @@ explains how the library is used.
 ## Parameterized Queries
 
 Instead of directly including user input in the SQL statement, a placeholder
-(like a question mark or a named parameter) is used and the input is supplied
+(like a question mark or a named parameter) must be used and the input is supplied
 as a separate argument.   
 This ensures that the input is treated strictly as data and not as part of
 the SQL command, thereby preventing SQL injection.
@@ -37,10 +37,8 @@ the SQL command, thereby preventing SQL injection.
 Even though the native PDO library supports parameterized queries, a
 QueryBuilder makes it easier to build secure queries.
 
-The library `cakephp/database` for instance, automatically escapes parameters.
-
 The [Repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository#database-access-with-the-cakephp-query-builder)
-chapter explains how the database is accessed with this library.
+chapter explains how the database is accessed with the library `cakephp/database`.
 
 ## Output Escaping
 
@@ -53,17 +51,20 @@ Injected JavaScript can be used among other things
 to steal session cookies, redirect users to malicious websites, or take over
 the UI via the DOM and disguise components to trick users into entering
 sensitive info or clicking on malicious links.
-The list goes on.
 
-As protection, all output has to be escaped so that they're treated as plain text
-by the browser and not as HTML or JavaScript.   
+As protection, all output has to be escaped so that it's treated as plain text
+by the browser and not interpreted as HTML or JavaScript.   
 The frontend must not trust any values that are coming from the backend.
 
 Every value rendered with the
 [template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
 has to be escaped with the
 [autoloaded](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#Autoloading)
-global function`html()`.
+global function `html()`.
+
+```php
+<?= html($client->firstName) ?>
+```
 
 File: `functions.php`
 
@@ -74,7 +75,7 @@ function html(?string $text = null): string
 }
 ```
 
-For JavaScript, the function `escapeHtml()` serves the same purpose.
+The JavaScript function `escapeHtml()` serves the same purpose.
 
 File: `functions.js`
 
@@ -146,7 +147,7 @@ As a protection for this, a global login failure threshold can be defined in
 `$settings['security']['login_failure_percentage']`.
 
 If the threshold value is set to 20, for example, a CAPTCHA is required for all users in the
-if the number of failed login requests exceeds 20% of the total number of login requests
+if the ratio of failed login requests exceeds 20% of the total number of login requests
 recorded in the past month.
 
 If there were 200 login requests, the threshold is reached when there are more than
@@ -166,7 +167,7 @@ security check is called.
 If it fails, a `SecurityException` is thrown holding the remaining delay.
 
 Failed and successful authentication requests are logged in the database
-to make the security checks.
+to make the future security checks.
 
 File: `src/Domain/Authentication/Service/LoginVerifier.php`
 
@@ -182,11 +183,11 @@ public function verifyLoginAndGetUserId(array $userLoginValues, array $queryPara
     
     // Verify credentials
     // ...
-        // If successful, log request
-        $this->authenticationLogger->logLoginRequest($userLoginValues['email'], true);
-        //  return the user id
+    // If successful, log request with true as second param
+    $this->authenticationLogger->logLoginRequest($userLoginValues['email'], true);
+    //  return the user id
     
-    // If unsuccessful, log request
+    // If unsuccessful, log request with false as second param
     $this->loginSecurityChecker->logLoginRequest($userLoginValues['email'], false);
     // If credentials are invalid, the login security check is performed again to show the correct delay
     // after this new failure.
@@ -206,7 +207,7 @@ The default configuration values for the email throttling are defined in `config
 ```php
 // Bool if email requests should be throttled
 $settings['security']['throttle_email'] = true;
-// Seconds in the past that should be considered for throttling (same as login)
+// Seconds in the past that should be considered for throttling (same value as for authentication)
 $settings['security']['timespan'] = 3600;
 // Optional configurations
 // key = sent email amount for throttling to apply; value = delay in seconds or 'captcha'; Lowest to highest
@@ -239,7 +240,7 @@ These rules can also be omitted if no global throttling is desired.
 
 ### Implementation
 In each action that involves sending an email, the function to perform the email 
-security check has to be called. 
+security check has to be called before the mail is sent. 
 
 File: `src/Domain/Authentication/Service/PasswordRecoveryEmailSender.php`
 
@@ -284,13 +285,13 @@ public function send(Email $email): void
 
 The reason the `send` function not also performs the email security check is that if a
 site-wide throttling is applied the captcha response is needed to be able to send the email, 
-and it'd be cumbersome to pass it to the `send` function.
+and it'd be cumbersome to pass it from the action class all the way to the `send` function.
 
 ## Testing
 
 To ensure that the login and email security checks work as expected and the correct throttling is applied,
 the `SecurityLoginChecker` and `SecurityEmailChecker` are unit and integration 
-tested with each threshold.
+tested with each threshold for individual and global requests.
 
 ---
 
