@@ -22,7 +22,7 @@ the correct translation based on the locale.
 ## gettext `__()` function
 The `__()` function is defined in `config/functions.php` file.  
 Composer is configured
-to [autoload](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#autoloading)
+to [autoload](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#autoloading)
 this file for every request so that the function is available globally across the project.
 
 File: `config/functions.php`

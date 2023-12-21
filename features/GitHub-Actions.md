@@ -72,6 +72,9 @@ There are many great services, and most are free for open source projects
 
 With this project, I'm using [SonarCloud](https://sonarcloud.io/).
 
+The `matrix` section defines the different variables that are used in the workflow.  
+They are accessed with `${{ matrix.variable-name }}`.
+
 File: `.github/workflows/build.yml`
 
 ```yaml

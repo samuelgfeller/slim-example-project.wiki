@@ -61,7 +61,7 @@ php bin/console.php SqlSchemaGenerator generateSqlSchema
 
 ### Composer script
 This command could be integrated into the 
-[`composer.json` scripts](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#scripts)
+[`composer.json` scripts](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)
 and be executed under an alias.
 
 This script in `composer.json`:

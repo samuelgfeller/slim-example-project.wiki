@@ -191,7 +191,7 @@ return [
 
 ### Migration command setup
 To execute the migration commands with easier aliases, they are added to the 
-["scripts" section](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#scripts)
+["scripts" section](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)
 of the `composer.json` file.  
 
 The following scripts are used in combination with database migrations.
