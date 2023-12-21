@@ -14,21 +14,21 @@
  * [Repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository)
 
 **Features**
+ * [Logging](https://github.com/samuelgfeller/slim-example-project/wiki/Logging)
  * [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
  * [Session and Flash](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-Flash-messages)
  * [Authentication](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication)
  * [Authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization)
  * [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
  * [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
+ * [Console Commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
  * [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations)
  * [Error Handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
  * [Security](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
  * [GitHub Actions](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions)
- * [Logging](https://github.com/samuelgfeller/slim-example-project/wiki/Logging)
- * [Console Commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
 
 **Testing**
- * [Integration testing - (coming soon)]()
+ * [Testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing)
  * [Testing cheatsheet - (coming soon)]()
 
 **Frontend**

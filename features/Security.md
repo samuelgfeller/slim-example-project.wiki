@@ -295,7 +295,7 @@ tested with each threshold for individual and global requests.
 
 ---
 
-### Resources
+### References
 
 * https://paragonie.com/blog/2017/12/2018-guide-building-secure-php-software
 * https://owasp.org/www-project-top-ten/
