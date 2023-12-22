@@ -28,12 +28,12 @@ interaction with the infrastructure layer.
 
 ### Infrastructure
 The Infrastructure layer is the bottom-most layer and is responsible for the communication
-with external dependencies such as the database via repositories, the file system,  
-and the mail server.  
+with external dependencies such as the database via repositories, the file system, and the mail server.  
 It needs to be separated from the domain layer to increase testability and facilitate 
 the replacement of adapters to external dependencies with other implementations.   
-This layer should not contain logic and not be aware of the domain layer (but may create
-and return DTOs from the Domain see [here](https://github.com/odan/slim4-tutorial/issues/29#issuecomment-825703801)).
+This layer should not contain logic and not be aware of the domain layer (but
+[ma](https://brandonsavage.net/stop-returning-arrays-use-objects-instead/)[y](https://github.com/odan/slim4-tutorial/issues/29#issuecomment-825703801) create
+and return DTOs from the Domain).
 
 ## Architecture
 ### Clean architecture
