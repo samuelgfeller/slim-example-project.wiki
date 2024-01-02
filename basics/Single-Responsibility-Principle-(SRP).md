@@ -69,8 +69,8 @@ responsibilities are decoupled) easily outweigh those concerns**.
 
 ### The "old" way
 My experience with big frameworks is limited, but I imagine a reason why we created those 
-ORM Entities or big "manager" 
-classes that are used in many different use cases is to centralize the data structure and make it 
+ORM Entities and big "manager" 
+classes that are used in many different use cases, is to centralize the data structure and make it 
 "more comfortable" to work with those components as we have access to a lot of "pre-made" 
 functions or "preloaded" attributes.  
 Also, if the data structure changes, there are only a few places that have to be modified
@@ -90,7 +90,7 @@ and solved by search and replace (`Ctrl + Shift + R` in PHPStorm).
 And functions that are reused eventually grow as they have to be changed in different ways 
 to englobe more and more deviations from use case to use case.
 
-All that is to say, it's easily worth having to change something trivial at more places and having
+All that is to say, in my opinion, it's easily worth having to change something trivial at more places and having
 more (agile) functions and classes even if their job is not very different from one another.   
 It makes it easy and fun to change the "logic" of a use-case as we don't have to worry about 
 other use-cases at all. 

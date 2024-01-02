@@ -11,8 +11,8 @@ Two main types of functional white-box software testing are unit and integration
 
 ### Unit Tests
 
-Unit tests focus on testing individual units of code, such as functions, classes,
-or modules, in isolation.  
+Unit tests focus on testing individual units of code in isolation, such as functions, classes,
+or modules.  
 The goal is to ensure that each unit operates as expected and produces the correct
 results independently of other parts of the software.
 
@@ -20,7 +20,7 @@ results independently of other parts of the software.
 
 Integration tests focus on testing how different units or modules of code work
 together as a cohesive system.   
-It evaluates the interactions between these components
+The interaction between components is evaluated
 to ensure that they communicate and function correctly as a whole.
 
 Integration tests involve simulating user interactions by creating HTTP requests
@@ -74,6 +74,49 @@ The tests are located in the `tests` directory with the following structure:
     ├── Fixture              # database content to be added as preparation in test db for integration tests
     ├── Provider             # data provider to run the same test cases with different data
     └── Traits               # utility traits (test setup, database connection, helpers)
+```
+
+### Configuration
+The `phpunit.xml` file in the root directory contains the configuration for PHPUnit.
+It defines the directories where the tests are located and the directories that are excluded.  
+It also sets the `APP_ENV` environment variable to `test` so that the application loads the
+test configuration from `config/env.test.php`.
+
+File: `phpunit.xml`
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" colors="true" backupGlobals="false"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.1/phpunit.xsd" cacheDirectory=".phpunit.cache"
+         backupStaticProperties="false">
+    <coverage/>
+    <testsuites>
+        <testsuite name="Integration">
+            <directory suffix="Test.php">tests/Integration</directory>
+        </testsuite>
+        <testsuite name="Unit">
+            <directory suffix="Test.php">tests/Unit</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <!--    APP_ENV has to be "test" for env.test.php (test config values) to load  -->
+        <env name="APP_ENV" value="test"/>
+        <env name="PHPUNIT_TEST_SUITE" value="1"/>
+    </php>
+    <source>
+        <include>
+            <directory suffix=".php">src</directory>
+        </include>
+        <exclude>
+            <directory>bin</directory>
+            <directory>build</directory>
+            <directory>docs</directory>
+            <directory>public</directory>
+            <directory>tmp</directory>
+            <directory>vendor</directory>
+        </exclude>
+    </source>
+</phpunit>
 ```
 
 ### Test Setup with Traits
@@ -136,7 +179,7 @@ class ExampleProvider
             // The data sets can be named with string keys for a more verbose output as
             // it will contain that name of a dataset that breaks a test.
             'one' => [1, 2],
-            // The data array values can also have string keys, but the order is what matters and will 
+            // The array values can also have string keys, but the order is what matters and will 
             // correspond to the order of parameters in the test function.
             'two' => ['input' => 2, 'expected' => 3],
         ];
@@ -165,11 +208,7 @@ class ExampleTest extends TestCase
 }
 ```
 
-## Integration Tests
-
-The folder `tests/Integration` contains the integration test cases.
-
-### Database handling
 
 
-### Unit Tests
+
+
