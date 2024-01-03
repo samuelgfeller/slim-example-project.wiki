@@ -29,6 +29,7 @@
 
 **Testing**
  * [Testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing)
+ * [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)
  * [Testing cheatsheet - (coming soon)]()
 
 **Frontend**
