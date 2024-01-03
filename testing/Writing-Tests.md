@@ -1,5 +1,3 @@
-This is a guide to write unit and integration tests with [PHPUnit](https://phpunit.de/).
-
 # Test Concept
 I strongly recommend to write a bullet point list of exactly what should be tested for each
 page
@@ -18,7 +16,7 @@ will come to mind naturally and the list can be extended.
 
 ## Prerequisites
 
-### Testing libraries
+### Testing Libraries
 The tests are written with the [PHPUnit](https://phpunit.de/) testing framework which
 is the de-facto standard for unit testing in PHP.  
 For mocking, database and request handling, email assertions and more, the helper traits 
@@ -234,8 +232,6 @@ To test the overall behavior of the application, an HTTP request to a route is m
 a specific request method and request body.
 
 ## Requests
-### Creating requests
-
 Requests can be created with `HttpTestTrait.php` and `HttpJsonTestTrait.php`. They provide
 the following functions:
 
@@ -270,7 +266,7 @@ class TestActionTest extends TestCase
     }
 }
 ```
-### Response assertion
+### Asserting the Response
 After the request is made, the response can be tested with assertions.
 
 #### Status code
@@ -310,7 +306,7 @@ For a lot of requests, pre-existing data is required in the database.
 For example, to test the request to update a resource, it has to exist before making the request.  
 An authenticated user is also required to make the request.
 
-### Fixture classes
+### Fixture Classes
 Fixtures are classes that hold example data that can be inserted into the database. 
 Each table has its own fixture class that implements the `FixtureInterface`.  
 The fixtures are located in the `tests/Fixture` directory.
@@ -345,7 +341,7 @@ class ExampleFixture implements FixtureInterface
 }
 ```
 
-### Inserting fixtures
+### Inserting Fixtures
 Different use cases require different data. 
 To set the value of the data to be inserted, the 
 `FixtureTestTrait` provides the `insertFixturesWithAttributes()` function. 
@@ -386,12 +382,23 @@ or a 2-dimensional array if more than one row was inserted.
 
 The `FixtureTestTrait` uses the `DatabaseTestTrait` for the interaction with the database.
 
-## Database assertions
+## Database Assertion
 To verify that the data in the database is changed or inserted as expected after a request, 
-the `DatabaseTestTrait` and `DatabaseExtensionTestTrait` provide functions to assert the
-database content.
+the `DatabaseTestTrait` from the 
+[test-traits](https://github.com/selective-php/test-traits)
+package provides practical functions to assert the database content.
 
-### `DatabaseTestTrait`
+* `assertTableRow()` - Asserts that a row in the database contains the expected values
+* `assertTableRowEquals()` - Asserts that a row in the database contains the expected values
+without type checking
+* `assertTableRowValue()` - Asserts that a specific field of a row has the expected value
+* `assertTableRowCount()` - Asserts that a table has a specific number of rows
+* `getTableRowCount()` - Returns the number of rows in a table
+* `getTableRowById()` - Returns the row with the given id from the given table or 
+throws an exception if it does not exist
+* `findTableRowById()` - Returns the row with the given id from the given table or 
+an empty array if it does not exist
+
 #### Assert table row
 To assert that a row in the database contains the expected values, the function
 `assertTableRow()` or `assertTableRowEquals()` 
@@ -409,30 +416,16 @@ $this->assertTableRow(['field_1' => 'value_1', 'field_2' => 42], 'example', 1);
 $this->assertTableRowEquals(['field_1' => 'value_1', 'field_2' => '42'], 'example', 1);
 ```
 
-#### Assert single field
-To verify the value of a specific field, the function
-`assertTableRowValue` can be used with the table name, the field name, the expected value and
-the id of the row to check.
+### Advanced Functions
+The `DatabaseExtensionTestTrait` provides an additional set of functions to further 
+retrieve and assert data from the database.
 
-#### Row count
-To assert that a table has a specific number of rows, the function `assertTableRowCount()` can be used.
+It contains the following functions:
 
-To retrieve the number of rows in a table, the function `getTableRowCount()` can be used.
+* `findTableRowsByColumn()` - Returns an array of rows from the given table where the given column
+  has the given value
+* `findTableRowsWhere()` - Returns an array of rows from the given table with a custom where clause
+* `findLastInsertedTableRow()` - Returns the last inserted row from the given table
+* `assertTableRowsByColumn()` - Asserts that the rows where the given column has the given value
+  have the expected values
 
-#### Retrieve table row by id
-The function `getTableRowById()` returns the row with the given id from the given table 
-and throws an exception if the row does not exist.  
-`findTableRowById()` does the same thing but returns an empty array if the row does not exist.
-
-
-### `DatabaseExtensionTestTrait`
-
-
-## Testing Authorization Cases
-user linked and authenticated
-### Provider
-### Insert users
-
-## Testing Validation
-
-## Testing Emails
