@@ -9,6 +9,9 @@ These were the main sources of knowledge that helped me to build this project.
 * [SOLID - Wikipedia](https://en.wikipedia.org/wiki/SOLID)
 * [SRP - Wikipedia](https://en.wikipedia.org/wiki/Single-responsibility_principle)
 
+### Forums
+* [How to really do a unit test on a slim controller - Slim](https://discourse.slimframework.com/t/how-to-really-do-a-unit-test-on-a-slim-controller/4618)
+
 ### Discussions
 
 **2022**

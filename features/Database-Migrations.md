@@ -94,7 +94,7 @@ $phinxConfig['environments']['local'] = [
 return $phinxConfig;
 ```
 
-### SQL Schema generation
+### SQL schema generation
 To perform integration tests that involve database tables, we need to be able to 
 quickly set up the database in the `setUp` method. The fastest and most efficient
 way is to have a `sql` schema file that can be imported into the test database.  

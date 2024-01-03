@@ -1,18 +1,55 @@
-This is a guide to write unit and integration tests with [PHPUnit](https://phpunit.de/)
-and the helper traits [`selective/test-traits`](https://github.com/selective-php/test-traits).
+This is a guide to write unit and integration tests with [PHPUnit](https://phpunit.de/).
+
+# Test Concept
+I strongly recommend to write a bullet point list of exactly what should be tested for each
+page
+and approximate values of what is expected for each point. 
+This is the only way to have a global overview and not forget
+cases.
+Also, it adds a lot of clarity and provides precious documentation 
+when having to refactor things.  
+It can be quite hard to think about everything in advance 
+though so instead of putting a lot of effort in trying to
+think of all possible cases, I would write down the ones that come to 
+mind and then while implementing more cases
+will come to mind naturally and the list can be extended.
+
+# Initialization
+
+## Prerequisites
+
+### Testing libraries
+The tests are written with the [PHPUnit](https://phpunit.de/) testing framework which
+is the de-facto standard for unit testing in PHP.  
+For mocking, database and request handling, email assertions and more, the helper traits 
+[`selective/test-traits`](https://github.com/selective-php/test-traits)
+are used.
 
 ```bash
 composer require --dev phpunit/phpunit selective/test-traits
 ```
-
-## Initialization
 
 ### Configuration
 
 The `phpunit.xml` file in the root directory contains the configuration for PHPUnit.
 See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Testing#configuration).
 
-### AppTestTrait
+The [environment configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
+containing the database name and other test-specific configurations is located in `config/env.test.php`.
+
+### Test Database
+Before the tests are run, an empty test database must be created. 
+
+The tables are created during the first `setUp()` call when running the test suite. 
+Once they're created, they are truncated for each further test.
+
+Tables are created with the `schema.sql` file which is generated to reflect the current database
+by the
+[`SqlSchemaGenerator`](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#sql-schema-generation)
+via the specific [composer command](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#when-to-execute-which-command-recap) 
+`composer schema:generate` or when the migration files are generated.
+
+## Setup
 
 Before each test function, the application must be
 [bootstrapped](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping)
@@ -21,8 +58,10 @@ This is done with the `setUp()` function which is called automatically by PHPUni
 test function. The setup logic is the same for all tests, which means it can be extracted into a
 trait. The same goes for the `tearDown()` function which is called after each test function.
 
-The following `setUp()` function also sets the session to a memory session and inserts
-the user roles into the database.
+The `AppTestTrait` located in `tests/Traits` contains the `setUp()` and `tearDown()` functions.
+
+The `setUp()` function below also sets the session to a memory session and inserts
+the user roles into the database by default.
 
 <details>
 <summary>File: <code>tests/Traits/AppTestTrait.php</code></summary>
@@ -110,7 +149,7 @@ class ExampleTest extends TestCase
 }
 ```
 
-## Unit Tests
+# Unit Tests
 
 Unit tests are located in the `tests/Unit` directory.
 
@@ -133,7 +172,6 @@ Here is a list of some of the frequently used functions:
 
 * `method($name)` - Sets the name of the mocked method
 * `willReturn($value)` - Sets the return value of the mocked method
-* `willReturnSelf()` - Sets the return value of the mocked method to the mock object itself
 * `willReturnOnConsecutiveCalls($value1, $value2, ...)` - Sets the return value of the mocked method
   to the given values in the given order
 * `with($value)` - Sets the expected parameter value of the mocked method
@@ -143,7 +181,7 @@ Here is a list of some of the frequently used functions:
     * `once()` - The mocked method is expected to be called once
     * `exactly($count)` - The mocked method is expected to be called exactly (int) `$count` times
 
-### Unit test example
+## Unit Test Example
 
 Assuming `exampleFunction()` is the function to test in the `ExampleClass` class and
 its logic is that it retrieves a string from the database with the PDO `query` function
@@ -171,7 +209,7 @@ class ExampleClassTest extends TestCase
         $pdo = $this->mock(\PDO::class);
 
         // Configure the mock to return "hello world" when the query() function is called 
-        // and expect the query() function to be called once
+        // and expect the function to be called once
         $pdo->expects(self::once())
             ->method('query')
             ->willReturn('hello world');
@@ -188,13 +226,15 @@ class ExampleClassTest extends TestCase
 }
 ```
 
-## Integration Tests
+# Integration Tests
 
 The folder `tests/Integration` contains the integration test cases.
 
 To test the overall behavior of the application, an HTTP request to a route is made with
-a specific request method and request body. The response is then asserted to contain the
-expected values.
+a specific request method and request body.
+
+## Requests
+### Creating requests
 
 Requests can be created with `HttpTestTrait.php` and `HttpJsonTestTrait.php`. They provide
 the following functions:
@@ -205,10 +245,11 @@ the following functions:
 * `createJsonRequest()` - Creates a request object, adds the JSON data to the request body and sets
   the `Content-Type` header to `application/json`
 
-The functions above expect the `$uri` which is the full url of the route. To reference the routes
-by their name, the `urlFor()` function in the `RouteTestTrait` can be used.
+The functions above expect the `$uri` which is the full url to the route. 
+To reference routes by their name, the `urlFor()` function from the `RouteTestTrait` can be used.
 
 To make the request and get the response, `$this->app->handle()` is called with the request as argument.
+`$app` is the instance of the application that is bootstrapped in the `AppTestTrait`.
 
 ```php
 // ...
@@ -218,16 +259,180 @@ class TestActionTest extends TestCase
     use AppTestTrait;
     use HttpTestTrait;
     use RouteTestTrait;
+    // ...
     
     public function testAction(): void
     {
         $request = $this->createRequest('GET', $this->urlFor('routeName'))
         $response = $this->app->handle($request);
+        
+        // ...
+    }
+}
+```
+### Response assertion
+After the request is made, the response can be tested with assertions.
+
+#### Status code
+The status code can be retrieved with `$response->getStatusCode()` which can be
+verified with `assertSame` and the expected code.
+```php
+self::assertSame(200, $response->getStatusCode());
+```
+#### Response header
+The response header can be retrieved with `$response->getHeaderLine($headerName)` and then
+compared with an expected value.
+```php
+// Assert redirection to login page
+self::assertSame($this->urlFor('login-page'), $response->getHeaderLine('Location'));
+```
+#### Response body
+To assert that the response body contains a specific string, the `assertResponseContains()` 
+function of the `HttpTestTrait` can be used.
+```php
+$this->assertResponseContains('Hello World', (string)$response->getBody());
+```
+#### JSON response body
+To verify that the returned JSON data is an exact match to an expected array,
+the `HttpJsonTestTrait` provides the `assertJsonData()` function.
+```php
+$this->assertJsonData(['key' => 'value'], $response);
+```
+For more advanced assertions, the JSON data from the response can be accessed
+as an array with `$this->getJsonData($response)`.  
+
+The `HttpJsonTestTrait` also provides a function `assertJsonContentType` to assert 
+the response content type header.
+
+
+## Fixtures
+For a lot of requests, pre-existing data is required in the database.  
+For example, to test the request to update a resource, it has to exist before making the request.  
+An authenticated user is also required to make the request.
+
+### Fixture classes
+Fixtures are classes that hold example data that can be inserted into the database. 
+Each table has its own fixture class that implements the `FixtureInterface`.  
+The fixtures are located in the `tests/Fixture` directory.
+
+Each fixture has a property `$table` with the table name and an array `$records` with the
+default data to insert and getters for both properties.
+
+File: `tests/Fixture/ExampleFixture.php`
+```php
+<?php
+
+namespace App\Test\Fixture;
+
+class ExampleFixture implements FixtureInterface
+{
+    // Table name
+    public string $table = 'example';
+
+    // Database records
+    public array $records = [
+        [
+            'id' => 1,
+            'field_1' => 'value_1',
+            'field_2' => 'value_2',
+        ],
+        [
+            'id' => 2,
+            'field_1' => 'value_1',
+            'field_2' => 'value_2',
+        ],
+    ];
+}
+```
+
+### Inserting fixtures
+Different use cases require different data. 
+To set the value of the data to be inserted, the 
+`FixtureTestTrait` provides the `insertFixturesWithAttributes()` function. 
+It accepts an array of attributes and the instance of the fixture class.   
+
+The attribute array can either contain fields and values to insert for one row
+(e.g. `['field_name' => 'expected_value', ]`) or an array of such arrays 
+(e.g. `[['field_name' => 'expected_value'], ['field_name' => 'expected_value'], ]`)
+which will insert multiple rows.
+
+Not all fields of the table need to be specified. 
+The default values of the fixture will be used for the unspecified fields.
+
+The function returns an array with the inserted data including the auto-incremented id
+or a 2-dimensional array if more than one row was inserted.
+
+```php
+    // ...
+    use FixtureTestTrait; adsasdfasdfökjsadföljas
+    
+    public function testAction(): void
+    {
+        // Insert the fixture with the default values
+        $rowData = $this->insertFixturesWithAttributes([], new ExampleFixture());
+        
+        // Insert the fixture with the given attributes
+        $rowData = $this->insertFixturesWithAttributes(['field_1' => 'value_1', ], new ExampleFixture());
+        
+        // Insert 2 rows with the given attributes 
+        $rowsData = $this->insertFixturesWithAttributes(
+            [['field_1' => 'value_1'], ['field_1' => 'value_2']], new ExampleFixture()
+        );
+        
         // ...
     }
 }
 ```
 
-### Fixtures
+The `FixtureTestTrait` uses the `DatabaseTestTrait` for the interaction with the database.
 
-### Database handling
+## Database assertions
+To verify that the data in the database is changed or inserted as expected after a request, 
+the `DatabaseTestTrait` and `DatabaseExtensionTestTrait` provide functions to assert the
+database content.
+
+### `DatabaseTestTrait`
+#### Assert table row
+To assert that a row in the database contains the expected values, the function
+`assertTableRow()` or `assertTableRowEquals()` 
+can be used with an array of the fields to check (key) and the expected values.  
+The second parameter is the table name and third the id of the row to check.
+
+With the code below, the function asserts that the row with id 1 in the table `example` has the
+values `value_1` and `value_1` in the fields `field_1` and `42` respectively without 
+considering the other fields.
+
+```php
+// Only passes if the values in the database have the same type as the expected values
+$this->assertTableRow(['field_1' => 'value_1', 'field_2' => 42], 'example', 1);
+// Type of the value is not considered
+$this->assertTableRowEquals(['field_1' => 'value_1', 'field_2' => '42'], 'example', 1);
+```
+
+#### Assert single field
+To verify the value of a specific field, the function
+`assertTableRowValue` can be used with the table name, the field name, the expected value and
+the id of the row to check.
+
+#### Row count
+To assert that a table has a specific number of rows, the function `assertTableRowCount()` can be used.
+
+To retrieve the number of rows in a table, the function `getTableRowCount()` can be used.
+
+#### Retrieve table row by id
+The function `getTableRowById()` returns the row with the given id from the given table 
+and throws an exception if the row does not exist.  
+`findTableRowById()` does the same thing but returns an empty array if the row does not exist.
+
+
+### `DatabaseExtensionTestTrait`
+
+
+## Testing Authorization Cases
+user linked and authenticated
+### Provider
+### Insert users
+
+## Testing Validation
+
+## Testing Emails

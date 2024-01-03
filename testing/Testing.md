@@ -77,6 +77,7 @@ The tests are located in the `tests` directory with the following structure:
 ```
 
 ### Configuration
+
 The `phpunit.xml` file in the root directory contains the configuration for PHPUnit.
 It defines the directories where the tests are located and the directories that are excluded.  
 It also sets the `APP_ENV` environment variable to `test` so that the application loads the
@@ -119,6 +120,8 @@ File: `phpunit.xml`
 </phpunit>
 ```
 
+
+
 ### Test Setup with Traits
 
 Traits are a way to reuse code easily in multiple classes.
@@ -139,8 +142,9 @@ be extracted into a trait.
 
 The `AppTestTrait` contains the `setUp` method which bootstraps the application, makes
 the [container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)
-available, sets up the database connection and creates a fresh test database schema.  
-The `tearDown` function in this trait disconnects from the database.
+available, sets up the database connection and creates a fresh test database schema.
+
+The `tearDown` function disconnects from the database.
 
 #### Helper Traits
 

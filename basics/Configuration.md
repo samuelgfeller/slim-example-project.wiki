@@ -1,8 +1,6 @@
-# Configuration
-
-### Directory
 The framework main files are located inside the directory `config/`.   
-The project environment configuration values are inside `config/env/`.
+
+The project environment configuration values are inside `config/env/`. 
 
 ### Default values
 The default and non-sensitive config values are inside `config/defaults.php`.  
@@ -10,7 +8,6 @@ This file should contain all keys even when values are null to act as template
 that will be overwritten by the other configuration files.
 
 ### Secret values
-
 Environment-specific secret values are in `config/env/env.php`.    
 This file should be added to the `.gitignore` file to not be pushed accidentally.
 
