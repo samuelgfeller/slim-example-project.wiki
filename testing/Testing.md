@@ -155,64 +155,6 @@ This project also works closely with the collection of traits
 which contains a lot of useful traits to interact with the database, make HTTP requests,
 assert emails, mock classes, and more.
 
-### Data Providers
-
-To test a use-case under different conditions, the same test logic can be run with different data.
-Each run comes with a different set of data and possibly a different expected result.
-
-[Data providers](https://phpunit.readthedocs.io/en/9.5/writing-tests-for-phpunit.html#data-providers)
-are static functions in a "Provider" class that return an array of arrays with the different data that
-should be used for the different iterations of the test function.
-
-The `@dataProvider` annotation can be used to specify the function that will
-provide the data in the parameters of the test function.
-
-File: `tests/Provider/Example/ExampleProvider.php`
-
-```php
-<?php
-
-namespace App\Test\Provider\Example;
-
-class ExampleProvider
-{
-    public static function provideExampleData(): array
-    {
-        return [
-            [0, 1],
-            // The data sets can be named with string keys for a more verbose output as
-            // it will contain that name of a dataset that breaks a test.
-            'one' => [1, 2],
-            // The array values can also have string keys, but the order is what matters and will 
-            // correspond to the order of parameters in the test function.
-            'two' => ['input' => 2, 'expected' => 3],
-        ];
-    }
-}
-```
-
-File: `tests/Integration/Example/ExampleTest.php`
-
-```php
-<?php
-
-namespace App\Test\Integration\Example;
-
-use PHPUnit\Framework\TestCase;
-
-class ExampleTest extends TestCase
-{
-    /**
-     * @dataProvider \App\Test\Provider\Example\ExampleProvider::provideExampleData
-     */
-    public function testExample(int $input, int $expected): void
-    {
-        $this->assertSame($expected, $input + 1);
-    }
-}
-```
-
-
 
 
 

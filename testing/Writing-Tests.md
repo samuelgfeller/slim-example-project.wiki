@@ -1,16 +1,21 @@
 # Test Concept
-I strongly recommend to write a bullet point list of exactly what should be tested for each
-page
-and approximate values of what is expected for each point. 
-This is the only way to have a global overview and not forget
-cases.
-Also, it adds a lot of clarity and provides precious documentation 
-when having to refactor things.  
-It can be quite hard to think about everything in advance 
-though so instead of putting a lot of effort in trying to
-think of all possible cases, I would write down the ones that come to 
-mind and then while implementing more cases
-will come to mind naturally and the list can be extended.
+
+Some sort of test concept is needed to have a clear idea of what should be tested and how.
+
+Depending on the requirements and the complexity of the project, the test concept should be
+more or less detailed.
+
+If there are no clear directives that say otherwise, I find that the easiest and most
+forward way is to make a bullet
+point list of exactly what should be tested for each page and the expected behaviour.  
+If use-cases have similar testing requirements and expected behaviour, 
+they can be grouped together.
+
+Instead of putting a lot of effort in trying to think of all possible cases in advance, 
+I would write down the ones that come to mind and then, while implementing add the 
+new ones that may arise.
+
+An example of such a list for this project can be found in the [testing cheatsheet]().
 
 # Initialization
 
@@ -235,10 +240,10 @@ a specific request method and request body.
 Requests can be created with `HttpTestTrait.php` and `HttpJsonTestTrait.php`. They provide
 the following functions:
 
-* `createRequest()` - Creates a request object and accepts the parameters `$method`, `$uri` and `$serverParams`
-* `createFormRequest()` - Creates a request object, adds the form data to the request body and sets
+*  `HttpTestTrait`: `createRequest()` - Creates a request object and accepts the parameters `$method`, `$uri` and `$serverParams`
+* `HttpTestTrait`: `createFormRequest()` - Creates a request object, adds the form data to the request body and sets
   the `Content-Type` header to `application/x-www-form-urlencoded`
-* `createJsonRequest()` - Creates a request object, adds the JSON data to the request body and sets
+* `HttpJsonTestTrait`: `createJsonRequest()` - Creates a request object, adds the JSON data to the request body and sets
   the `Content-Type` header to `application/json`
 
 The functions above expect the `$uri` which is the full url to the route. 
@@ -426,6 +431,64 @@ It contains the following functions:
   has the given value
 * `findTableRowsWhere()` - Returns an array of rows from the given table with a custom where clause
 * `findLastInsertedTableRow()` - Returns the last inserted row from the given table
-* `assertTableRowsByColumn()` - Asserts that the rows where the given column has the given value
+* `assertTableRowsByColumn()` - Asserts that the rows where the given column has the given value 
   have the expected values
+
+
+## Data Providers
+
+To test a use-case under different conditions, the same test logic can be run with different data.
+Each run comes with a different set of data and possibly a different expected result.
+
+[Data providers](https://phpunit.readthedocs.io/en/9.5/writing-tests-for-phpunit.html#data-providers)
+are static functions in a "Provider" class that return an array of arrays with the different data that
+should be used for the different iterations of the test function.
+
+The `@dataProvider` annotation can be used to specify the function that will
+provide the data in the parameters of the test function.
+
+File: `tests/Provider/Example/ExampleProvider.php`
+
+```php
+<?php
+
+namespace App\Test\Provider\Example;
+
+class ExampleProvider
+{
+    public static function provideExampleData(): array
+    {
+        return [
+            [0, 1],
+            // The data sets can be named with string keys for a more verbose output as
+            // it will contain that name of a dataset that breaks a test.
+            'one' => [1, 2],
+            // The array values can also have string keys, but the order is what matters and will 
+            // correspond to the order of parameters in the test function.
+            'two' => ['input' => 2, 'expected' => 3],
+        ];
+    }
+}
+```
+
+File: `tests/Integration/Example/ExampleTest.php`
+
+```php
+<?php
+
+namespace App\Test\Integration\Example;
+
+use PHPUnit\Framework\TestCase;
+
+class ExampleTest extends TestCase
+{
+    /**
+     * @dataProvider \App\Test\Provider\Example\ExampleProvider::provideExampleData
+     */
+    public function testExample(int $input, int $expected): void
+    {
+        $this->assertSame($expected, $input + 1);
+    }
+}
+```
 
