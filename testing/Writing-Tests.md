@@ -240,11 +240,12 @@ a specific request method and request body.
 Requests can be created with `HttpTestTrait.php` and `HttpJsonTestTrait.php`. They provide
 the following functions:
 
-*  `HttpTestTrait`: `createRequest()` - Creates a request object and accepts the parameters `$method`, `$uri` and `$serverParams`
-* `HttpTestTrait`: `createFormRequest()` - Creates a request object, adds the form data to the request body and sets
+* `createRequest()` - Creates a request object and accepts the parameters `$method`, `$uri` and `$serverParams`
+* `createFormRequest()` - Creates a request object, adds the form data to the request body and sets
   the `Content-Type` header to `application/x-www-form-urlencoded`
 * `HttpJsonTestTrait`: `createJsonRequest()` - Creates a request object, adds the JSON data to the request body and sets
-  the `Content-Type` header to `application/json`
+  the `Content-Type` header to `application/json`.  
+  Note: the `HttpTestTrait` must be included as well to use this function.
 
 The functions above expect the `$uri` which is the full url to the route. 
 To reference routes by their name, the `urlFor()` function from the `RouteTestTrait` can be used.
