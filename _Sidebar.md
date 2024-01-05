@@ -30,7 +30,7 @@
 **Testing**
  * [Testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing)
  * [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)
- * [Testing cheatsheet - (coming soon)]()
+ * [Testing cheatsheet](https://github.com/samuelgfeller/slim-example-project/wiki/Testing-Cheatsheet)
 
 **Frontend**
 * [Template rendering - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
