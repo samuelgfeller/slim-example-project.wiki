@@ -6,6 +6,8 @@
   - [Unauthenticated page load](#unauthenticated-page-load)
 - [Testing Validation](#testing-validation)
 - [Testing Authorization](#testing-authorization)
+- [Testing Emails](#testing-emails)
+- [Testing Logging](#testing-logging)
 
 # Test Concept
 
@@ -242,7 +244,7 @@ class UserUpdateProvider
 }
 ```
 
-## Testing Authorization 
+## Testing Authorization
 Ideally, every different authorization case is tested. 
 The permission checks work with 
 [hierarchical roles](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization#role-based-access-control).
@@ -403,9 +405,7 @@ class UserCreateActionTest extends TestCase
 
 ## Testing Emails
 The [testing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing#testing)
-section of the 
-[mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
-chapter details how to test emails sent with the Symfony Mailer.
+section of the mailing chapter details how to test emails sent with the Symfony Mailer.
 
 ## Testing Logging
 The section 
