@@ -288,3 +288,8 @@ return function (App $app) {
     $app->add(\App\Application\Middleware\ErrorHandlerMiddleware::class);
 };
 ```
+
+## Testing Validation
+An example of a test for the validation of a user update request 
+can be found in the  
+[Test Examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples#testing-validation).

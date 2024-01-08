@@ -491,6 +491,9 @@ noteContainer.insertAdjacentHTML('beforeend',
 );
 ```
 
+## Testing Authorization
+An example of a test for the authorization of a user creation request can be found in the  
+[Test Examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples#testing-authorization).
 
 ## Defining Permissions
 
