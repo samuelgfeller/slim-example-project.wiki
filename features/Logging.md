@@ -145,8 +145,14 @@ The monolog
 [`Monolog\Handler\TestHandler`](https://github.com/Seldaek/monolog/blob/main/src/Monolog/Handler/TestHandler.php)
 can be used to assert the logged messages during testing.
 
-It stores the logged messages in memory and provides methods to assert the logged messages 
-such as `hasRecordThatContains()`, `hasRecordThatMatches()`, `hasRecord()`, `getRecords()`, etc.
+It stores the logged messages in memory and provides the following methods 
+to assert the logged messages
+* `hasRecordThatContains()` checks if a message containing a certain string has been logged
+* `hasRecordThatMatches()` checks if a message matching a certain regex pattern has been logged
+* `hasRecordThatPasses()` checks if a message passes a certain callback function
+* `hasRecord()` checks if a certain message has been logged
+* `getRecords()` returns all logged messages
+* `hasRecords()` checks if any messages have been logged
 
 The `TestHandler` can be retrieved from the `Monolog\Logger` instance with the `getHandlers()` method.
 
