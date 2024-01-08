@@ -74,7 +74,7 @@ were complex integration test cases such as authorization of actions with differ
 contexts.   
 This project provides that and also documentation along with it in the
 [testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing) documentation and
-[testing cheatsheet](https://github.com/samuelgfeller/slim-example-project/wiki/Testing-cheatsheet).
+[testing examples](https://github.com/samuelgfeller/slim-example-project/wiki/Testing-Examples).
 It also adresses _what_ should be tested.
 
 Another example is the implementation of a robust security concept. How to protect against brute force

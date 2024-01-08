@@ -1,3 +1,12 @@
+# Table of Contents
+
+- [Test Concept](#test-concept)
+- [Testing Page Actions](#testing-page-actions)
+  - [Authenticated page load](#authenticated-page-load)
+  - [Unauthenticated page load](#unauthenticated-page-load)
+- [Testing Validation](#testing-validation)
+- [Testing Authorization](#testing-authorization)
+
 # Test Concept
 
 This is a very minimal test concept covering the most frequent use case of the project.
@@ -125,7 +134,7 @@ class ClientReadPageActionTest extends TestCase
 allow the same validation test function to be run with every
 possible validation error for each field.
 
-### Test function
+### Validation Test Function
 File: `tests/Integration/User/UserUpdateActionTest.php`
 
 ```php
@@ -170,7 +179,7 @@ File: `tests/Integration/User/UserUpdateActionTest.php`
     // ...
 ```
 
-### Data Provider
+### Validation Data Provider
 
 File: `tests/Provider/User/UserUpdateProvider.php`
 
@@ -232,14 +241,161 @@ class UserUpdateProvider
 }
 ```
 
+## Testing Authorization 
+Ideally, every different authorization case is tested. 
+The permission checks work with 
+[hierarchical roles](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization#role-based-access-control).
+This means that a user with a higher role can do everything a user with a lower role can do.  
+If for each action, the highest non-authorized role and the lowest authorized role are tested, 
+all cases are covered.
 
-## Testing Emails
+Data providers are an excellent way to provide the user roles of the authenticated user
+and possibly other relevant users and data as well as the expected response data.
 
-## Testing Authorization Cases
+For some requests, changing or setting certain columns requires
+a higher privilege than others. 
+These variations should be tested with data providers. 
 
-user linked and authenticated
+The requirements for each action are different, but in the following user creation example,
+the user role of the user to be created is relevant. 
+Depending on this value, it requires a higher or lower privilege from the authenticated user.
 
 ### Provider
+File: `tests/Provider/User/UserCreateProvider.php`
 
-### Insert users
+```php
+<?php
 
+namespace App\Test\Provider\User;
+
+use App\Domain\User\Enum\UserRole;
+use App\Domain\User\Enum\UserStatus;
+use Fig\Http\Message\StatusCodeInterface;
+
+class UserCreateProvider
+{
+    public static function userCreateAuthorizationCases(): array
+    {
+        // Set different user role attributes
+        $managingAdvisorAttr = ['user_role_id' => UserRole::MANAGING_ADVISOR];
+        $adminAttr = ['user_role_id' => UserRole::ADMIN];
+        $advisorAttr = ['user_role_id' => UserRole::ADVISOR];
+        $newcomerAttr = ['user_role_id' => UserRole::NEWCOMER];
+
+        $authorizedResult = [
+            StatusCodeInterface::class => StatusCodeInterface::STATUS_CREATED,
+            'db_changed' => true,
+            'json_response' => [
+                'status' => 'success',
+                'data' => null,
+            ],
+        ];
+        $unauthorizedResult = [
+            StatusCodeInterface::class => StatusCodeInterface::STATUS_FORBIDDEN,
+            'db_changed' => false,
+            'json_response' => [
+                'status' => 'error',
+                'message' => 'Not allowed to create user.',
+            ],
+        ];
+
+        return [
+            // * Advisor is the highest privilege not allowed to create user
+            [ // ? Advisor - create newcomer - not allowed
+                'authenticated_user' => $advisorAttr,
+                'user_role_of_new_user' => UserRole::NEWCOMER,
+                'expected_result' => $unauthorizedResult,
+            ],
+            // * Managing advisor (lowest privilege allowed to create user)
+            [ // ? Managing advisor - create user with role advisor (the highest allowed role) - allowed
+                'authenticated_user' => $managingAdvisorAttr,
+                'user_role_of_new_user' => UserRole::ADVISOR,
+                'expected_result' => $authorizedResult,
+            ],
+            [ // ? Managing advisor - create user with role managing advisor (the lowest not allowed) - not allowed
+                'authenticated_user' => $managingAdvisorAttr,
+                'user_role_of_new_user' => UserRole::MANAGING_ADVISOR,
+                'expected_result' => $unauthorizedResult,
+            ],
+            // * Admin
+            [ // ? Admin - create user with role admin - allowed
+                'authenticated_user' => $adminAttr,
+                'user_role_of_new_user' => UserRole::ADMIN,
+                'expected_result' => $authorizedResult,
+            ],
+        ];
+    }
+    // ...
+}
+```
+
+### Test Function
+File: `tests/Integration/User/UserCreateActionTest.php`
+
+```php
+class UserCreateActionTest extends TestCase
+{
+    use AppTestTrait;
+    use HttpTestTrait;
+    use HttpJsonTestTrait;
+    use RouteTestTrait;
+    use DatabaseTestTrait;
+    use DatabaseExtensionTestTrait;
+    use FixtureTestTrait;
+    use AuthorizationTestTrait;
+    
+        public function testUserSubmitCreateAuthorization(
+        array $authenticatedUserAttr,
+        ?UserRole $newUserRole,
+        array $expectedResult
+    ): void {
+        $userRoleFinderRepository = $this->container->get(UserRoleFinderRepository::class);
+        // Insert authenticated user and user linked to resource with given attributes containing the user role
+        $authenticatedUserRow = $this->insertFixturesWithAttributes(
+            $this->addUserRoleId($authenticatedUserAttr),
+            new UserFixture()
+        );
+
+        $requestData = [
+            'first_name' => 'Danny',
+            'surname' => 'Ric',
+            'email' => 'daniel.riccardo@notmclaren.com',
+            'password' => '12345678',
+            'password2' => '12345678',
+            'user_role_id' => $newUserRole ? $userRoleFinderRepository->findUserRoleIdByName(
+                $newUserRole->value
+            ) : $newUserRole,
+            'status' => 'unverified',
+            'language' => 'en_US',
+        ];
+
+        $request = $this->createJsonRequest(
+            'POST',
+            $this->urlFor('user-create-submit'),
+            $requestData
+        );
+        // Simulate logged-in user by setting the user_id session variable
+        $this->container->get(SessionInterface::class)->set('user_id', $authenticatedUserRow['id']);
+        $response = $this->app->handle($request);
+        // Assert status code
+        self::assertSame($expectedResult[StatusCodeInterface::class], $response->getStatusCode());
+        // Assert database
+        if ($expectedResult['db_changed'] === true) {
+            $userDbRow = $this->findLastInsertedTableRow('user');
+            // Request data can be taken to assert database as keys correspond to database columns after removing passwords
+            unset($requestData['password'], $requestData['password2']);
+            $this->assertTableRowEquals($requestData, 'user', $userDbRow['id']);
+        } else {
+            // Only 1 rows (authenticated user) expected in user table
+            $this->assertTableRowCount(1, 'user');
+            $this->assertTableRowCount(0, 'user_activity');
+        }
+        $this->assertJsonData($expectedResult['json_response'], $response);
+    }
+    
+    // ...
+}
+```
+
+
+## Testing Emails
