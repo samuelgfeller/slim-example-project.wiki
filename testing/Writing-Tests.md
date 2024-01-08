@@ -40,11 +40,11 @@ The `phpunit.xml` file in the root directory contains the configuration for PHPU
 See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Testing#configuration).
 
 The [environment configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
-with test-specific configurations is located 
+with test-specific values is located 
 in `config/env.test.php`: 
 
 ```php
-// Enables ErrorException for notices and warnings
+// Enable ErrorException for notices and warnings
 $settings['error']['display_error_details'] = true;
 
 // ...

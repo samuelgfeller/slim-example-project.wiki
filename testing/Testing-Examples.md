@@ -402,11 +402,12 @@ class UserCreateActionTest extends TestCase
 
 
 ## Testing Emails
-
 The [testing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing#testing)
 section of the 
 [mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
 chapter details how to test emails sent with the Symfony Mailer.
 
 ## Testing Logging
-The 
+The section 
+[asserting logged messages](https://github.com/samuelgfeller/slim-example-project/wiki/Logging#asserting-logged-messages)
+contains a list of methods to assert logged messages with the Monolog TestHandler.

@@ -146,7 +146,7 @@ The monolog
 can be used to assert the logged messages during testing.
 
 It stores the logged messages in memory and provides the following methods 
-to assert the logged messages
+to assert the messages:
 * `hasRecordThatContains()` checks if a message containing a certain string has been logged
 * `hasRecordThatMatches()` checks if a message matching a certain regex pattern has been logged
 * `hasRecordThatPasses()` checks if a message passes a certain callback function
@@ -156,7 +156,7 @@ to assert the logged messages
 
 The `TestHandler` can be retrieved from the `Monolog\Logger` instance with the `getHandlers()` method.
 
-Note that if another PSR-3 logger is used, the `getHandlers()` method and the `TestHandler` class 
+Note: if another PSR-3 logger is used, the `getHandlers()` method and the `TestHandler` class 
 are not available. 
 
 File: `tests/Integration/ExampleClassTest.php`
