@@ -122,13 +122,16 @@ class ExampleClass
 }
 ```
 
-### Testing
-To prevent the logger from writing to the log file during testing, the `env.test.php` file
-enables test mode by setting the config key `'test'` to `true`.
+### Disable logging for testing
+To prevent the logger from writing to the log file during testing, 
+the test mode must be enabled in the testing configuration by setting 
+the config key `'test'` to `true`.
 
 File: `config/env.test.php`
 
 ```php
+// ...
+
 // Enable test mode for the logger
 $settings['logger']['test'] = true;
 ```

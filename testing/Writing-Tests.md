@@ -22,10 +22,11 @@ An example of such a list for this project can be found in the
 
 ## Prerequisites
 
-### Testing Libraries
+### PHPUnit and Test Traits
 The tests are written with the [PHPUnit](https://phpunit.de/) testing framework which
 is the de-facto standard for unit testing in PHP.  
-For mocking, database and request handling, email assertions and more, the helper traits 
+
+For mocking, database handling, http requests, email assertions and more, the helper traits 
 [`selective/test-traits`](https://github.com/selective-php/test-traits)
 are used.
 
@@ -39,10 +40,26 @@ The `phpunit.xml` file in the root directory contains the configuration for PHPU
 See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Testing#configuration).
 
 The [environment configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
-containing the database name and other test-specific configurations is located in `config/env.test.php`.
+with test-specific configurations is located 
+in `config/env.test.php`: 
+
+```php
+// Enables ErrorException for notices and warnings
+$settings['error']['display_error_details'] = true;
+
+// ...
+```
 
 ### Test Database
-Before the tests are run, an empty test database must be created. 
+Before the tests that involve the database are run, 
+an empty test database must be created and the name
+added to the `env.test.php` file:
+```php
+// ... 
+
+// Database for integration testing must include the word "test"
+$settings['db']['database'] = 'slim_example_project_test';
+```
 
 The tables are created during the first `setUp()` call when running the test suite. 
 Once they're created, they are truncated for each further test.

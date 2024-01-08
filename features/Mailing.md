@@ -234,11 +234,33 @@ try {
 ```
 
 ### Testing
-The [mailer assertions](https://symfony.com/doc/current/testing.html#mailer-assertions) Symfony Mailer
-provides are made accessible by the 
-[`selective/test-traits` library](https://github.com/selective-php/test-traits).
 
-The `MailerTestTrait` has to be included to the test class to be able to access the assertions. 
+#### Configuration
+To prevent the mailer from sending emails during testing, the `smtp` adapter
+has to be changed to `null` in the testing environment config file.
+
+File: `config/env.test.php`
+```php
+// ... 
+
+// Using the null adapter to prevent emails from actually being sent
+$settings['smtp']['type'] = 'null';
+```
+
+
+#### Assertions
+
+The Symfony Framework provides a set of
+[mailer assertions](https://symfony.com/doc/current/testing.html#mailer-assertions),
+but they're not available outside the framework.
+
+The [`selective/test-traits`](https://github.com/selective-php/test-traits) 
+`MailerTestTrait` provides the same assertions for the Symfony Mailer.
+
+After adding the library as dev dependency, the `MailerTestTrait` can be used
+in the test class.
+
+The full list of available assertions can be found in the `MailerTestTrait.php` file.
 
 File: `tests/Integration/Authentication/PasswordForgottenEmailSubmitActionTest.php`
 ```php

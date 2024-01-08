@@ -134,7 +134,8 @@ class ClientReadPageActionTest extends TestCase
 allow the same validation test function to be run with every
 possible validation error for each field.
 
-### Validation Test Function
+**Test function**  
+
 File: `tests/Integration/User/UserUpdateActionTest.php`
 
 ```php
@@ -179,7 +180,7 @@ File: `tests/Integration/User/UserUpdateActionTest.php`
     // ...
 ```
 
-### Validation Data Provider
+**Data provider**
 
 File: `tests/Provider/User/UserUpdateProvider.php`
 
@@ -260,7 +261,8 @@ The requirements for each action are different, but in the following user creati
 the user role of the user to be created is relevant. 
 Depending on this value, it requires a higher or lower privilege from the authenticated user.
 
-### Provider
+**Data provider**  
+
 File: `tests/Provider/User/UserCreateProvider.php`
 
 ```php
@@ -329,7 +331,8 @@ class UserCreateProvider
 }
 ```
 
-### Test Function
+**Test function**  
+
 File: `tests/Integration/User/UserCreateActionTest.php`
 
 ```php
@@ -399,3 +402,11 @@ class UserCreateActionTest extends TestCase
 
 
 ## Testing Emails
+
+The [testing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing#testing)
+section of the 
+[mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
+chapter details how to test emails sent with the Symfony Mailer.
+
+## Testing Logging
+The 
