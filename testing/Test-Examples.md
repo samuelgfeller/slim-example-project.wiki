@@ -85,14 +85,15 @@ class ClientReadPageActionTest extends TestCase
 
     public function testClientReadPageActionAuthenticated(): void
     {
-        // Insert linked and authenticated user
-        $userId = $this->insertFixturesWithAttributes([], new UserFixture())['id'];
-        // Insert linked client status
-        $clientStatusId = $this->insertFixturesWithAttributes([], new ClientStatusFixture())['id'];
         // Add required database values to correctly display the page
+        // Insert authenticated user
+        $userId = $this->insertFixturesWithAttributes(new UserFixture())['id'];
+        // Insert linked client status
+        $clientStatusId = $this->insertFixturesWithAttributes(new ClientStatusFixture())['id'];
+        // Insert client linked to user to be sure that the user is permitted to see the client read page
         $clientRow = $this->insertFixturesWithAttributes(
+            new ClientFixture(),
             ['user_id' => $userId, 'client_status_id' => $clientStatusId],
-            new ClientFixture()
         );
         // Create request to client read page
         $request = $this->createRequest('GET', $this->urlFor('client-read-page', ['client_id' => $clientRow['id']]));
@@ -161,8 +162,8 @@ File: `tests/Integration/User/UserUpdateActionTest.php`
         // Insert user that is allowed to change content (advisor owner)
         $userRow = $this->insertFixturesWithAttributes(
             // Replace user_role_id enum case with database id with AuthorizationTestTrait function addUserRoleId()
+            new UserFixture(),
             $this->addUserRoleId(['user_role_id' => UserRole::ADVISOR]),
-            new UserFixture()
         );
 
         $request = $this->createJsonRequest(
@@ -357,8 +358,8 @@ class UserCreateActionTest extends TestCase
         $userRoleFinderRepository = $this->container->get(UserRoleFinderRepository::class);
         // Insert authenticated user and user linked to resource with given attributes containing the user role
         $authenticatedUserRow = $this->insertFixturesWithAttributes(
+            new UserFixture(),
             $this->addUserRoleId($authenticatedUserAttr),
-            new UserFixture()
         );
 
         $requestData = [

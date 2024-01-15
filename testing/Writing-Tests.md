@@ -369,7 +369,7 @@ class ExampleFixture implements FixtureInterface
 Different use cases require different data. 
 To set the value of the data to be inserted, the 
 `FixtureTestTrait` provides the `insertFixturesWithAttributes()` function. 
-It accepts an array of attributes and the instance of the fixture class.   
+Parameters are the instance of the fixture class and optionally an array of attributes.   
 
 The attribute array can either contain fields and values to insert for one row
 (e.g. `['field_name' => 'expected_value', ]`) or an array of such arrays 
@@ -384,19 +384,19 @@ or a 2-dimensional array if more than one row was inserted.
 
 ```php
     // ...
-    use FixtureTestTrait; adsasdfasdfökjsadföljas
+    use FixtureTestTrait;
     
     public function testAction(): void
     {
         // Insert the fixture with the default values
-        $rowData = $this->insertFixturesWithAttributes([], new ExampleFixture());
+        $rowData = $this->insertFixturesWithAttributes(new ExampleFixture());
         
         // Insert the fixture with the given attributes
-        $rowData = $this->insertFixturesWithAttributes(['field_1' => 'value_1', ], new ExampleFixture());
+        $rowData = $this->insertFixturesWithAttributes(new ExampleFixture(), ['field_1' => 'value_1', ]);
         
         // Insert 2 rows with the given attributes 
         $rowsData = $this->insertFixturesWithAttributes(
-            [['field_1' => 'value_1'], ['field_1' => 'value_2']], new ExampleFixture()
+            new ExampleFixture(), [['field_1' => 'value_1'], ['field_1' => 'value_2']]
         );
         
         // ...
