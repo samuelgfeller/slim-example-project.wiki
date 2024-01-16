@@ -325,6 +325,70 @@ The `HttpJsonTestTrait` also provides a function `assertJsonContentType` to asse
 the response content type header.
 
 
+## Data Providers
+
+To test a use-case under different conditions, the same test logic can be run with different data.
+Each run comes with a different set of data and possibly a different expected result.
+
+[Data providers](https://phpunit.readthedocs.io/en/9.5/writing-tests-for-phpunit.html#data-providers)
+are static functions in a "Provider" class that return an array of arrays with the different data that
+should be used for the different iterations of the test function.
+
+The `@dataProvider` annotation can be used to specify the function that will
+provide the data in the parameters of the test function.
+
+File: `tests/Provider/Example/ExampleProvider.php`
+
+```php
+<?php
+
+namespace App\Test\Provider\Example;
+
+class ExampleProvider
+{
+    public static function provideExampleData(): array
+    {
+        return [
+            // Provides 0 in the first parameter and 1 in the second
+            [0, 1],
+            // The data sets can be named with string keys for a more verbose output as
+            // it will contain the name of the dataset that breaks a test
+            'one' => [1, 2],
+            // The array values can also have string keys, but they don't affect 
+            // the test function parameters
+            'two' => ['input' => 2, 'expected' => 3],
+        ];
+    }
+}
+```
+
+The following test function will be run 3 times. 
+In the first iteration, the `$input` parameter will be `0` and `$expected` `1`, 
+in the second `1` and `2` and in the third `2` and `3`.
+
+
+File: `tests/Integration/Example/ExampleTest.php`
+
+```php
+<?php
+
+namespace App\Test\Integration\Example;
+
+use PHPUnit\Framework\TestCase;
+
+class ExampleTest extends TestCase
+{
+    /**
+     * @dataProvider \App\Test\Provider\Example\ExampleProvider::provideExampleData
+     */
+    public function testExample(int $input, int $expected): void
+    {
+        $this->assertSame($expected, $input + 1);
+    }
+}
+```
+
+
 ## Fixtures
 For a lot of requests, pre-existing data is required in the database.  
 For example, to test the modification of a resource, it has to exist prior to making the update request.  
@@ -433,14 +497,15 @@ the corresponding id and returns the same array.
 inserts up to two user fixtures with the given attributes
 replacing the `user_role_id` value if it's an enum case with the corresponding id.
 
-#### Function `insertUserFixturesWithAttributes()` usage
+#### Function `insertUserFixturesWithAttributes()`
 This function is most useful when testing authorization cases that require an authenticated user
-and another user, for e.g. that is linked to the ressource (owner).  
-It might be the authenticated user itself or another one.  
+and another user, e.g. that is linked to the ressource (owner).  
+It might be the authenticated user itself or another one. 
+If the authenticated user attributes are the same as the other user, only one user is inserted.  
+
 For cleaner code, the function accepts the user attribute parameters as
 [`&`references](https://www.php.net/manual/en/language.references.pass.php) which means that the
-attribute array can be modified in the function, and it will change the original variable 
-in the calling function.  
+original variable from the calling function is modified without them having to be returned.   
 The function `insertUserFixturesWithAttributes()` replaces the user attributes from the 
 parameters with the inserted user row data.
 
@@ -468,69 +533,6 @@ parameters with the inserted user row data.
        $authenticatedUserId = $authenticatedUserRow['id'];
        
         // ...
-    }
-}
-```
-
-## Data Providers
-
-To test a use-case under different conditions, the same test logic can be run with different data.
-Each run comes with a different set of data and possibly a different expected result.
-
-[Data providers](https://phpunit.readthedocs.io/en/9.5/writing-tests-for-phpunit.html#data-providers)
-are static functions in a "Provider" class that return an array of arrays with the different data that
-should be used for the different iterations of the test function.
-
-The `@dataProvider` annotation can be used to specify the function that will
-provide the data in the parameters of the test function.
-
-File: `tests/Provider/Example/ExampleProvider.php`
-
-```php
-<?php
-
-namespace App\Test\Provider\Example;
-
-class ExampleProvider
-{
-    public static function provideExampleData(): array
-    {
-        return [
-            // Provides 0 in the first parameter and 1 in the second
-            [0, 1],
-            // The data sets can be named with string keys for a more verbose output as
-            // it will contain the name of the dataset that breaks a test
-            'one' => [1, 2],
-            // The array values can also have string keys, but they don't affect 
-            // the test function parameters
-            'two' => ['input' => 2, 'expected' => 3],
-        ];
-    }
-}
-```
-
-The following test function will be run 3 times. 
-In the first iteration, the `$input` parameter will be `0` and `$expected` `1`, 
-in the second `1` and `2` and in the third `2` and `3`.
-
-
-File: `tests/Integration/Example/ExampleTest.php`
-
-```php
-<?php
-
-namespace App\Test\Integration\Example;
-
-use PHPUnit\Framework\TestCase;
-
-class ExampleTest extends TestCase
-{
-    /**
-     * @dataProvider \App\Test\Provider\Example\ExampleProvider::provideExampleData
-     */
-    public function testExample(int $input, int $expected): void
-    {
-        $this->assertSame($expected, $input + 1);
     }
 }
 ```
