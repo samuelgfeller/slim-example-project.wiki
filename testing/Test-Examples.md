@@ -246,12 +246,26 @@ class UserUpdateProvider
 ```
 
 ## Testing Authorization
-Ideally, every different authorization case is tested. 
+Ideally, every single authorization case is tested.   
 The permission checks work with 
 [hierarchical roles](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization#role-based-access-control).
 This means that a user with a higher role can do everything a user with a lower role can do.  
 If for each action, the highest non-authorized role and the lowest authorized role are tested, 
 all cases are covered.
+
+**Authorization Test Trait**  
+
+User roles are stored in the database and have unique ids that are not known in the data provider.  
+Instead of hard coding the user role id, the value of `user_role_id` is provided as 
+an Enum case.  
+
+`AuthorizationTestTrait` makes it easy to provide user attributes with the Enum cases as user role like
+`['user_role_id' => UserRole::ADMIN]`. In the test function this user role id attribute can be replaced with
+the actual correct id with the function `$this->addUserRoleId($userAttr)`.  
+Most of the time 2 users have to be inserted, one which is the resource owner and the other the authenticated user.
+Both can be inserted with the Enum case as `user_role_id` with the following function:
+
+**Data provider**   
 
 Data providers are an excellent way to provide the user roles of the authenticated user
 and possibly other relevant users and data as well as the expected response data.
@@ -263,8 +277,6 @@ These variations should be tested with data providers.
 The requirements for each action are different, but in the following user creation example,
 the user role of the user to be created is relevant. 
 Depending on this value, it requires a higher or lower privilege from the authenticated user.
-
-**Data provider**  
 
 File: `tests/Provider/User/UserCreateProvider.php`
 
