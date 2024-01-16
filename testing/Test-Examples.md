@@ -256,14 +256,15 @@ all cases are covered.
 **Authorization Test Trait**  
 
 User roles are stored in the database and have unique ids that are not known in the data provider.  
-Instead of hard coding the user role id, the value of `user_role_id` is provided as 
-an Enum case.  
-
-`AuthorizationTestTrait` makes it easy to provide user attributes with the Enum cases as user role like
-`['user_role_id' => UserRole::ADMIN]`. In the test function this user role id attribute can be replaced with
-the actual correct id with the function `$this->addUserRoleId($userAttr)`.  
-Most of the time 2 users have to be inserted, one which is the resource owner and the other the authenticated user.
-Both can be inserted with the Enum case as `user_role_id` with the following function:
+As explained in the section 
+[Inserting Fixtures With User Roles](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#inserting-fixtures-with-user-roles)
+the `user_role_id` can be provided as an Enum case such as `['user_role_id' => UserRole::ADMIN]`.  
+In the test function this user role id attribute can be replaced with
+the actual correct id with the function `$this->addUserRoleId($userAttr)` (first test example below).  
+Or when two users are needed, the function 
+`$this->insertUserFixturesWithAttributes($authenticatedUserAttr, $userAttr)`
+can be used to insert the authenticated user and another user with the correct user role id 
+(second test example below).
 
 **Data provider**   
 
@@ -274,9 +275,21 @@ For some requests, changing or setting certain columns requires
 a higher privilege than others. 
 These variations should be tested with data providers. 
 
+<details>
+<summary><h3>Test Resource Creation Example With One User</h3></summary>
+
 The requirements for each action are different, but in the following user creation example,
-the user role of the user to be created is relevant. 
-Depending on this value, it requires a higher or lower privilege from the authenticated user.
+only the authenticated user needs to be created in advance.  
+The user role of the new user that is created by the tested request is relevant for the
+data provider cases.
+Depending on this role, it requires a higher or lower privilege from the authenticated user.
+
+**Authorization rules**
+* Newcomer and advisor are not allowed to create any user
+* Managing advisor is allowed to create user with role newcomer and advisor but not higher
+* Admin is allowed to create user with role admin
+
+**Data provider**
 
 File: `tests/Provider/User/UserCreateProvider.php`
 
@@ -317,25 +330,28 @@ class UserCreateProvider
         ];
 
         return [
-            // * Advisor is the highest privilege not allowed to create user
-            [ // ? Advisor - create newcomer - not allowed
+            // Advisor is the highest privilege not allowed to create user
+            // Advisor - create newcomer - not allowed
+            'advisor_create_newcomer' => [ 
                 'authenticated_user' => $advisorAttr,
                 'user_role_of_new_user' => UserRole::NEWCOMER,
                 'expected_result' => $unauthorizedResult,
             ],
-            // * Managing advisor (lowest privilege allowed to create user)
-            [ // ? Managing advisor - create user with role advisor (the highest allowed role) - allowed
+            // Managing advisor (lowest privilege allowed to create user)
+            // Managing advisor - create user with role advisor (the highest allowed role) - allowed
+            'managing_advisor_create_advisor' => [ 
                 'authenticated_user' => $managingAdvisorAttr,
                 'user_role_of_new_user' => UserRole::ADVISOR,
                 'expected_result' => $authorizedResult,
             ],
-            [ // ? Managing advisor - create user with role managing advisor (the lowest not allowed) - not allowed
+            // Managing advisor - create user with role managing advisor (the lowest not allowed) - not allowed
+            'managing_advisor_create_managing_advisor' => [ 
                 'authenticated_user' => $managingAdvisorAttr,
                 'user_role_of_new_user' => UserRole::MANAGING_ADVISOR,
                 'expected_result' => $unauthorizedResult,
             ],
-            // * Admin
-            [ // ? Admin - create user with role admin - allowed
+            // Admin - create user with role admin - allowed
+            'admin_create_admin' =>[ 
                 'authenticated_user' => $adminAttr,
                 'user_role_of_new_user' => UserRole::ADMIN,
                 'expected_result' => $authorizedResult,
@@ -347,6 +363,10 @@ class UserCreateProvider
 ```
 
 **Test function**  
+
+As only the authenticated user needs to be created in advance, the test function can insert
+the authenticated user with `insertFixturesWithAttributes()` and `addUserRoleId()`
+to replace the user role enum case with the correct id.
 
 File: `tests/Integration/User/UserCreateActionTest.php`
 
@@ -367,12 +387,13 @@ class UserCreateActionTest extends TestCase
         ?UserRole $newUserRole,
         array $expectedResult
     ): void {
-        $userRoleFinderRepository = $this->container->get(UserRoleFinderRepository::class);
         // Insert authenticated user and user linked to resource with given attributes containing the user role
         $authenticatedUserRow = $this->insertFixturesWithAttributes(
             new UserFixture(),
             $this->addUserRoleId($authenticatedUserAttr),
         );
+        
+        $userRoleFinderRepository = $this->container->get(UserRoleFinderRepository::class);
 
         $requestData = [
             'first_name' => 'Danny',
@@ -415,6 +436,251 @@ class UserCreateActionTest extends TestCase
 }
 ```
 
+</details>
+
+<details>
+<summary><h3>Test Ressource Update Example</h3></summary>
+
+To test the client update authorization cases, the authenticated user,
+the user linked to the resource and the data to be changed are relevant because
+they influence the expected result.
+
+**Authorization rules**
+* Newcomer is not allowed to change any client data
+* Advisor is allowed to change client personal info data from any client
+* Advisor isn't allowed to change client status if client is not assigned
+to them (`user_id` in `client` table)
+* Advisor is never allowed to assign a client to someone else
+* Managing advisor is allowed to change all data of any client
+* Only managing advisor and higher are allowed to undelete a client
+
+**Data provider**  
+
+The data provider contains the different cases with the expected result.
+
+Foreign key values are not known in the data provider, so they are replaced with `'new'` and
+replaced with the correct id in the test function.
+
+File: `tests/Provider/Client/ClientUpdateProvider.php`
+
+```php
+<?php
+
+namespace App\Test\Provider\Client;
+
+use App\Domain\User\Enum\UserRole;
+use Fig\Http\Message\StatusCodeInterface;
+
+class ClientUpdateProvider
+{
+
+    public static function clientUpdateAuthorizationCases(): array
+    {
+        // Set different user role attributes
+        $managingAdvisorAttr = ['user_role_id' => UserRole::MANAGING_ADVISOR];
+        $advisorAttr = ['user_role_id' => UserRole::ADVISOR];
+        $newcomerAttr = ['user_role_id' => UserRole::NEWCOMER];
+
+        $personalInfoChanges = [
+            'first_name' => 'NewFirstName',
+            'last_name' => 'NewLastName',
+            'birthdate' => '1999-10-22',
+            'location' => 'NewLocation',
+            'phone' => '011 111 11 11',
+            'email' => 'new.email@test.ch',
+            'sex' => 'O',
+        ];
+
+        $authorizedResult = [
+            StatusCodeInterface::class => StatusCodeInterface::STATUS_OK,
+            'db_changed' => true,
+            'json_response' => [
+                'status' => 'success',
+                'data' => null, // age added in test function if present in request data
+            ],
+        ];
+        $unauthorizedResult = [
+            StatusCodeInterface::class => StatusCodeInterface::STATUS_FORBIDDEN,
+            'db_changed' => false,
+            'json_response' => [
+                'status' => 'error',
+                'message' => 'Not allowed to update client.',
+            ],
+        ];
+
+        // To avoid testing each column separately for each user role, the most basic change is taken to test.
+        // [foreign_key => 'new'] will be replaced in test function as user has to be added to the database first.
+        return [
+            // Newcomer
+            // "owner" means from the perspective of the authenticated user
+            'newcomer owner personal info' => [ // Newcomer owner - change first name - not allowed
+                'user_linked_to_client' => $newcomerAttr,
+                'authenticated_user' => $newcomerAttr,
+                'data_to_be_changed' => ['first_name' => 'value'],
+                'expected_result' => $unauthorizedResult,
+            ],
+            // Advisor
+            'advisor owner client status' => [ // Advisor owner - change client status - allowed
+                'user_linked_to_client' => $advisorAttr,
+                'authenticated_user' => $advisorAttr,
+                // client_status_id contains a temporary value replaced by the test function
+                'data_to_be_changed' => array_merge(['client_status_id' => 'new'], $personalInfoChanges),
+                'expected_result' => $authorizedResult,
+            ],
+            'advisor owner assigned user' => [ // Advisor owner - change assigned user - not allowed
+                'user_linked_to_client' => $advisorAttr,
+                'authenticated_user' => $advisorAttr,
+                // user_id contains a temporary value replaced by the test function
+                'data_to_be_changed' => ['user_id' => 'new'],
+                'expected_result' => $unauthorizedResult,
+            ],
+            'advisor not owner personal info' => [ // Advisor not owner - change personal info - allowed
+                'user_linked_to_client' => $managingAdvisorAttr,
+                'authenticated_user' => $advisorAttr,
+                'data_to_be_changed' => $personalInfoChanges,
+                'expected_result' => $authorizedResult,
+            ],
+            'advisor not owner client status' => [ // Advisor not owner - change client status - not allowed
+                'user_linked_to_client' => $managingAdvisorAttr,
+                'authenticated_user' => $advisorAttr,
+                'data_to_be_changed' => ['client_status_id' => 'new'],
+                'expected_result' => $unauthorizedResult,
+            ],
+            'advisor owner undelete' => [ // Advisor owner - undelete client - not allowed
+                'user_linked_to_client' => $newcomerAttr,
+                'authenticated_user' => $advisorAttr,
+                'data_to_be_changed' => ['deleted_at' => null],
+                'expected_result' => $unauthorizedResult,
+            ],
+            // Managing advisor
+            'managing advisor not owner all changes' => [ // Managing advisor not owner - change all data - allowed
+                'user_linked_to_client' => $advisorAttr,
+                'authenticated_user' => $managingAdvisorAttr,
+                'data_to_be_changed' => array_merge(
+                    $personalInfoChanges,
+                    ['client_status_id' => 'new', 'user_id' => 'new']
+                ),
+                'expected_result' => $authorizedResult,
+            ],
+            'managing advisor not owner undelete' => [ // Managing advisor not owner - undelete client - allowed
+                'user_linked_to_client' => $advisorAttr,
+                'authenticated_user' => $managingAdvisorAttr,
+                'data_to_be_changed' => ['deleted_at' => null],
+                'expected_result' => $authorizedResult,
+            ],
+        ];
+    }
+    // ...
+}
+```
+
+**Test function**  
+
+The authenticated user and user linked to the client are inserted with the function
+[`insertUserFixturesWithAttributes()`](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#function-insertuserfixtureswithattributes) 
+which also replaces the user attributes with the inserted user data.  
+
+The `client_status_id` and `user_id` foreign key values are replaced with the correct id.
+
+After the request is sent, the database and expected response data are asserted.
+
+File: `tests/Integration/Client/ClientUpdateActionTest.php`
+
+```php
+class ClientUpdateActionTest extends TestCase
+{
+    use AppTestTrait;
+    use HttpTestTrait;
+    use HttpJsonTestTrait;
+    use RouteTestTrait;
+    use DatabaseTestTrait;
+    use DatabaseExtensionTestTrait;
+    use FixtureTestTrait;
+    use AuthorizationTestTrait;
+
+    /**
+     * Test client update with different authenticated and assigned user roles.
+     *
+     * @dataProvider \App\Test\Provider\Client\ClientUpdateProvider::clientUpdateAuthorizationCases()
+     *
+     * @param array $userLinkedToClientRow client owner attributes containing the user_role_id
+     * @param array $authenticatedUserRow authenticated user attributes containing the user_role_id
+     * @param array $requestData data to be changed for the request body
+     * @param array $expectedResult contains HTTP status code, bool if db_changed and json_response
+     *
+     * @return void
+     */
+    public function testClientSubmitUpdateActionAuthorization(
+        array $userLinkedToClientRow,
+        array $authenticatedUserRow,
+        array $requestData,
+        array $expectedResult
+    ): void {
+        // Insert authenticated user and user linked to resource with given attributes containing the user role
+        $this->insertUserFixturesWithAttributes($authenticatedUserRow, $userLinkedToClientRow);
+
+        // Insert client status
+        $clientStatusId = $this->insertFixtureWithAttributes(new ClientStatusFixture())['id'];
+        // Insert client that will be used for this test
+        $clientAttributes = ['client_status_id' => $clientStatusId, 'user_id' => $userLinkedToClientRow['id']];
+        // If deleted at is provided in the request data, it means that client should be undeleted
+        if (array_key_exists('deleted_at', $requestData)) {
+            // Add deleted at to client attributes
+            $clientAttributes = array_merge($clientAttributes, ['deleted_at' => date('Y-m-d H:i:s')]);
+        }
+        $clientRow = $this->insertFixtureWithAttributes(new ClientFixture(), $clientAttributes,);
+
+        // Insert other user and client status used for the modification request if needed.
+        if (isset($requestData['user_id'])) {
+            // Replace the value "new" from the data to be changed array with a new,
+            // different user id (user linked previously + 1)
+            $requestData['user_id'] = $clientRow['user_id'] + 1;
+            $this->insertFixtureWithAttributes(new UserFixture(), ['id' => $requestData['user_id']]);
+        }
+        if (isset($requestData['client_status_id'])) {
+            // Add previously not existing client status to request data (previous client status + 1)
+            $requestData['client_status_id'] = $clientRow['client_status_id'] + 1;
+            $this->insertFixtureWithAttributes(new ClientStatusFixture(), ['id' => $requestData['client_status_id']]);
+        }
+
+        // Simulate logged-in user by setting the user_id session variable
+        $this->container->get(SessionInterface::class)->set('user_id', $authenticatedUserRow['id']);
+
+        $request = $this->createJsonRequest(
+            'PUT',
+            $this->urlFor('client-update-submit', ['client_id' => $clientRow['id']]),
+            $requestData
+        );
+
+        $response = $this->app->handle($request);
+
+        // Assert status code
+        self::assertSame($expectedResult[StatusCodeInterface::class], $response->getStatusCode());
+
+        // Assert database
+        if ($expectedResult['db_changed'] === true) {
+            // HTML form element names are the same as the database columns, the same request array can be taken
+            // to assert the db
+            // Check that changes requested in the request body are reflected in the database
+            $this->assertTableRowEquals($requestData, 'client', $clientRow['id']);
+        } else {
+            // If db is not expected to change, data should remain the same as when it was inserted from the fixture
+            $this->assertTableRowEquals($clientRow, 'client', $clientRow['id']);
+        }
+
+        // If birthdate is in request body, age is returned in response data
+        if (array_key_exists('birthdate', $requestData)) {
+            $expectedResult['json_response']['data'] = [
+                'age' => (new \DateTime())->diff(new \DateTime($requestData['birthdate']))->y,
+            ];
+        }
+
+        $this->assertJsonData($expectedResult['json_response'], $response);
+    }
+    // ...
+}
+```
+</details>
 
 ## Testing Emails
 The [testing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing#testing)
