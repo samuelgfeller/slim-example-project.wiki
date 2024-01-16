@@ -422,26 +422,27 @@ if the `DatabaseTestTrait` is used in a test class.
 
 The ids of the user roles are not known in the data providers or test functions.  
 Instead of hard coding them, the `AuthorizationTestTrait` allows the `user_role_id` to 
-be referenced as an Enum case and converted to their id in the test function with 
+be referenced as an Enum case and converted to its id in the test function with 
 one of the following functions:
 
-* `getUserRoleId()` - returns the id of the given user role enum case
-* `addUserRoleId()` - converts user role enum to the id. It accepts an array of 
+* `getUserRoleId(UserRole $userRole)` - returns the id of the given user role enum case.
+* `addUserRoleId(array $userAttr)` - converts user role enum to the id. It accepts an array of 
 attributes and replaces the `user_role_id` value if it's an enum case with 
 the corresponding id and returns the same array.
-* `insertUserFixturesWithAttributes()` - inserts up to two user fixtures with the given attributes
+* `insertUserFixturesWithAttributes(array &$authenticatedUserAttr, ?array &$userAttr)` - 
+inserts up to two user fixtures with the given attributes
 replacing the `user_role_id` value if it's an enum case with the corresponding id.
 
 #### Function `insertUserFixturesWithAttributes()` usage
 This function is most useful when testing authorization cases that require an authenticated user
-and a user that is linked to the ressource (owner).  
+and another user, for e.g. that is linked to the ressource (owner).  
 It might be the authenticated user itself or another one.  
 For cleaner code, the function accepts the user attribute parameters as
 [`&`references](https://www.php.net/manual/en/language.references.pass.php) which means that the
 attribute array can be modified in the function, and it will change the original variable 
 in the calling function.  
-The function `insertUserFixturesWithAttributes()` replaces the user attributes with the
-inserted user row data.
+The function `insertUserFixturesWithAttributes()` replaces the user attributes from the 
+parameters with the inserted user row data.
 
 ```php
     // ...
