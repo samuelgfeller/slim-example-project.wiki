@@ -88,7 +88,7 @@ for autoloading.
 The key `"psr-4"` specifies the namespace prefix and the directory where the
 classes are located.
 
-The key `"files"` specifies the files that should be loaded.
+The key `"files"` specifies the files that should be loaded for each request.
 
 In this example, the namespace prefix `App` is mapped to the `src` directory
 and the file `functions.php` is always loaded and its functions available globally.

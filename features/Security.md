@@ -54,19 +54,18 @@ sensitive info or clicking on malicious links.
 
 As protection, all output has to be escaped so that it's treated as plain text
 by the browser and not interpreted as HTML or JavaScript.   
-The frontend must not trust any values that are coming from the backend.
+The frontend must not trust **any values** that are coming from the backend.
 
+### Template Renderer Escaping
 Every value rendered with the
-[template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
+[template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-Rendering)
 has to be escaped with the
-[autoloaded](https://github.com/samuelgfeller/slim-example-project/wiki/Composer-Setup#Autoloading)
+[autoloaded](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#Autoloading)
 global function `html()`.
 
-```php
-<?= html($client->firstName) ?>
-```
+**Function declaration**  
 
-File: `functions.php`
+File: `config/functions.php`
 
 ```php
 function html(?string $text = null): string
@@ -75,9 +74,21 @@ function html(?string $text = null): string
 }
 ```
 
-The JavaScript function `escapeHtml()` serves the same purpose.
+**Usage**
 
-File: `functions.js`
+```php
+<?= html($client->firstName) ?>
+```
+
+### JavaScript Escaping
+
+When rendering values in JavaScript, the same escaping has to be applied.
+
+The JavaScript function `escapeHtml()` serves this purpose.
+
+**Function declaration**  
+
+File: `public/assets/general/general-js/functions.js`
 
 ```js
 export function escapeHtml(unsafeString) {
@@ -88,6 +99,12 @@ export function escapeHtml(unsafeString) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
 }
+```
+
+**Usage**  
+
+```js
+let html = `<p>${escapeHtml(client.firstName)}</p>`;
 ```
 
 # Request Throttling
@@ -126,7 +143,7 @@ $settings['security']['login_throttle_rule'] = [4 => 10, 9 => 120, 12 => 'captch
 $settings['security']['login_failure_percentage'] = 20;
 ```
 
-### Individual login requests
+### Individual Login Requests
 
 Login requests that involve one user or are coming from the same IP-address are throttled
 with the setting `$settings['security']['login_throttle_rule']`.
@@ -137,7 +154,7 @@ the user to fill out a captcha form.
 
 The throttling only applies to failed login requests in the past `$settings['security']['timespan']` seconds.
 
-### Global login rules
+### Global Login Rules
 
 Instead of attempting the 1000 most common passwords for a single user, an attacker may opt to try
 the single most common password across 1000 different users.   
@@ -195,7 +212,7 @@ public function verifyLoginAndGetUserId(array $userLoginValues, array $queryPara
 }
 ```
 
-## Email limit
+## Email Limit
 
 To prevent spamming and other malicious activities,
 a limit should be placed on the number of emails that can be sent within a given time period.
@@ -218,7 +235,7 @@ $settings['security']['global_daily_email_threshold'] = 300,
 $settings['security']['global_monthly_email_threshold'] = 900,
 ```
 
-### Individual email requests
+### Individual Email Requests
 Throttling is applied to emails that are sent to the same recipient or sent from the same user.
 
 With the values `$settings['security']['user_email_throttle_rule']`, the threshold and the
@@ -228,7 +245,7 @@ This throttling only applies to emails being sent in the past `$settings['securi
 
 The key `'user_email_throttle_rule'` can be omitted if no individual throttling is desired.
 
-### Global email rules
+### Global Email Rules
 
 A global daily and monthly limit can be defined with the values
 `$settings['security']['global_daily_email_threshold']` and

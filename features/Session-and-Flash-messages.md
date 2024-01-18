@@ -1,4 +1,5 @@
 Sessions provide a way to retain user information throughout a user's interaction with a website.
+
 Unlike stateless protocols such as HTTP, which doesn't inherently retain information between requests, 
 sessions offer a way to associate data with a specific user across multiple page views.
 
