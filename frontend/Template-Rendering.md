@@ -1,12 +1,37 @@
+## Table of Contents
+
+* [Introduction](#introduction)
+* [Single Page Application (SPA) vs Server Side Rendering (SSR)](#single-page-application-spa-vs-server-side-rendering-ssr)
+* [Choosing the Template Renderer](#choosing-the-template-renderer)
+* [Setup](#setup)
+    * [Configuration](#configuration)
+    * [Container Instantiation](#container-instantiation)
+    * [Helper Functions](#helper-functions)
+        * [Output escaping](#output-escaping)
+        * [Translations](#translations)
+* [PHP-View](#php-view)
+    * [Template Files](#template-files)
+    * [Layouts](#layouts)
+    * [Attributes](#attributes)
+    * [Nested Templates](#nested-templates)
+* [Asset Handling](#asset-handling)
+    * [Asset Versioning](#asset-versioning)
+    * [Include JS and CSS files](#include-js-and-css-files)
+    * [JS Import Cache Busting](#js-import-cache-busting)
+    * [Other Assets](#other-assets)
+* [Template Renderer Middleware](#template-renderer-middleware)
+* []
+
+## Introduction
+
 A template renderer fills the placeholders in the template files with data
 and generates the final HTML code displayed in the browser.
 
 There are different approaches to rendering HTML.
-
-One is to generate the HTML on the server and send it to the browser.
+One is to generate the HTML on the server and send it to the browser (SSR).
 
 Another approach is to let the client handle rendering and
-managing the user interface.
+managing the user interface (e.g. SPA).
 
 ### Single Page Application (SPA) vs Server Side Rendering (SSR)
 
@@ -128,6 +153,16 @@ The function `html()` can now be used in the templates to escape HTML entities.
 <?= html($value) ?>
 ```
 
+#### Translations
+
+The `__()` function is used to translate strings which is
+an alias for the `gettext()` function.
+
+How to set up and use translations with PHP templates is described
+in the
+[Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
+page.
+
 ## PHP-View
 
 Before looking at how the template renderer is used in this project, let's look at how
@@ -185,7 +220,10 @@ File: `templates/layout.html.php`
 </html>
 ```
 
-### Render Template With Attributes
+### Attributes
+
+Attributes are variables that are passed to the template renderer.
+These attributes can then be accessed and used within the template files.
 
 The following example shows the simplest way to render a template file with the
 above layout and some attributes.
@@ -266,7 +304,7 @@ The rendered HTML will look like this:
 
 To simplify the structure of layouts or templates, partial code can be extracted into
 separate template files.  
-They can be included in a template with the `fetch()` method.
+They can be included in the template with the `fetch()` method.
 
 ```php
 <?= $this->fetch('header.html.php', ['optionalAttribute' => 'Value']) ?>
@@ -285,9 +323,9 @@ This can be achieved by appending a GET parameter to the asset link (e.g. `?v=1.
 The current version is specified in the config file `config/default.php`
 and has to be updated each time a new version is deployed.
 
-To keep the templates lean, the asset paths are added to the `PhpRenderer` instance
-as attributes and the version is added to the path in the
-template file `templates/layout/assets.html.php`.
+To keep the templates lean, the asset paths are added to the `PhpRenderer`
+as attributes within the template, and the version is appended to the path in
+another template file `templates/layout/assets.html.php`.
 
 ### Include JS and CSS files
 
@@ -410,7 +448,8 @@ $settings['deployment'] = [
     'update_js_imports_version' => true,
 ];
 ```
-`JsImportCacheBuster.php` should be disabled in production. 
+
+`JsImportCacheBuster.php` should be disabled in production.
 
 File: `config/env/env.prod.php`
 
@@ -529,11 +568,11 @@ in all templates.
 
 These are added to the `PhpRenderer` instance by the `PhpRendererMiddleware`.
 
-This middleware also calls the `JsImportCacheBuster` if it's enabled to update the version 
+This [middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware#middleware)
+also calls the `JsImportCacheBuster` if it's enabled to update the version
 GET parameters in the import statements of the JS files.
 
-<details>
-<summary>File: <code>src/Application/Middleware/PhpRendererMiddleware.php</code></summary>
+File: `src/Application/Middleware/PhpRendererMiddleware.php`
 
 ```php
 <?php
@@ -564,7 +603,6 @@ final class PhpRendererMiddleware implements MiddlewareInterface
         private readonly SessionInterface $session,
         private readonly JsImportCacheBuster $jsImportCacheBuster,
         Settings $settings,
-        private readonly UserPermissionVerifier $userPermissionVerifier,
         private readonly RouteParserInterface $routeParser
     ) {
         $this->publicSettings = $settings->get('public');
@@ -598,9 +636,8 @@ final class PhpRendererMiddleware implements MiddlewareInterface
     }
 }
 ```
-</details>
 
-## Renderer Usage
+## Handling Various Response Formats
 
 The backend does not only respond with rendered PHP templates.  
 Ajax calls, for instance, expect JSON responses.  
@@ -614,12 +651,162 @@ The folder `src/Application/Renderer` contains classes that handle the different
 
 ### Template Renderer
 
-The `TemplateRenderer` class is a wrapper around the `PhpRenderer` providing a `render()` method
-as well as function to render specific use-cases such as when a form validation error was caught
-or when
-[throttling](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling)
-is in place.
+The `TemplateRenderer` class is a wrapper around the `PhpRenderer` used by the
+[Actions](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
+to render the templates.  
+
+It contains the `render()` method as well as functions which take an Exception object
+and add the required attributes to the `PhpRenderer` instance before rendering the error page
+with the right status code.
+
+The `TemplateRenderer` below can handle form validation exceptions or security exceptions with
+[request throttling](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling).
+
+<details>
+<summary>File: <code>src/Application/Renderer/TemplateRenderer.php</code></summary>
+
+```php
+<?php
+
+namespace App\Application\Renderer;
+
+use App\Domain\Security\Exception\SecurityException;
+use App\Domain\Validation\ValidationException;
+use Psr\Http\Message\ResponseInterface;
+use Slim\Views\PhpRenderer;
+
+readonly class TemplateRenderer
+{
+    public function __construct(private PhpRenderer $phpRenderer) 
+    {
+    }
+
+    public function render(ResponseInterface $response, string $template, array $data = []): ResponseInterface
+    {
+        return $this->phpRenderer->render($response, $template, $data);
+    }
+
+    public function addPhpViewAttribute(string $key, mixed $value): void
+    {
+        $this->phpRenderer->addAttribute($key, $value);
+    }
+
+    public function renderOnValidationError(
+        ResponseInterface $response,
+        string $template,
+        ValidationException $validationException,
+        array $queryParams = [],
+        ?array $preloadValues = null,
+    ): ResponseInterface {
+        $this->phpRenderer->addAttribute('preloadValues', $preloadValues);
+
+        // Add the validation errors to phpRender attributes
+        $this->phpRenderer->addAttribute('validation', $validationException->validationErrors);
+        $this->phpRenderer->addAttribute('formError', true);
+        // Provide same query params passed to page to be added again after validation error (e.g. redirect)
+        $this->phpRenderer->addAttribute('queryParams', $queryParams);
+
+        // Render template with status code
+        return $this->render($response->withStatus(422), $template);
+    }
+
+    public function respondWithFormThrottle(
+        ResponseInterface $response,
+        string $template,
+        SecurityException $securityException,
+        array $queryParams = [],
+        ?array $preloadValues = null,
+    ): ResponseInterface {
+        $this->phpRenderer->addAttribute('throttleDelay', $securityException->getRemainingDelay());
+        $this->phpRenderer->addAttribute('formErrorMessage', $securityException->getPublicMessage());
+        $this->phpRenderer->addAttribute('preloadValues', $preloadValues);
+        $this->phpRenderer->addAttribute('formError', true);
+
+        // Provide same query params passed to page to be added again after validation error (e.g. redirect)
+        $this->phpRenderer->addAttribute('queryParams', $queryParams);
+
+        return $this->render($response->withStatus(422), $template);
+    }
+}
+```
+</details>
 
 ### Json Encoder
+When Actions return a JSON response, the `JsonEncoder` is used to encode the data and add it to
+the response.
+
+<details>
+<summary>File: <code>src/Application/Renderer/JsonEncoder.php</code></summary>
+
+```php
+<?php
+
+namespace App\Application\Renderer;
+
+use Psr\Http\Message\ResponseInterface;
+
+readonly class JsonEncoder
+{
+
+    public function encodeAndAddToResponse(
+        ResponseInterface $response,
+        mixed $data = null,
+        int $status = 200
+    ): ResponseInterface {
+        $response->getBody()->write((string)json_encode($data, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
+        $response = $response->withStatus($status);
+
+        return $response->withHeader('Content-Type', 'application/json');
+    }
+}
+```
+</details>
 
 ### Redirect Handler
+
+The `RedirectHandler` class adds the `Location` header to the response with the given URL
+or route name which redirects the client to the given destination.
+
+<details>
+
+<summary>File: <code>src/Application/Renderer/RedirectHandler.php</code></summary>
+
+```php
+<?php
+
+namespace App\Application\Renderer;
+
+use Psr\Http\Message\ResponseInterface;
+use Slim\Interfaces\RouteParserInterface;
+
+readonly class RedirectHandler
+{
+
+    public function __construct(private RouteParserInterface $routeParser)
+    {
+    }
+
+    public function redirectToUrl(
+        ResponseInterface $response,
+        string $destination,
+        array $queryParams = []
+    ): ResponseInterface {
+        if ($queryParams) {
+            $destination = sprintf('%s?%s', $destination, http_build_query($queryParams));
+        }
+
+        return $response->withStatus(302)->withHeader('Location', $destination);
+    }
+
+    public function redirectToRouteName(
+        ResponseInterface $response,
+        string $routeName,
+        array $data = [],
+        array $queryParams = []
+    ): ResponseInterface {
+        return $this->redirectToUrl($response, $this->routeParser->urlFor($routeName, $data, $queryParams));
+    }
+}
+```
+
+</details>

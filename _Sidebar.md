@@ -33,7 +33,7 @@
  * [Test Examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples)
 
 **Frontend**
-* [Template rendering - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
+* [Template rendering](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
 * [Dark mode - (coming soon)]()
 * [JS Modules - (coming soon)]()
 * [Ajax - (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/Ajax)
