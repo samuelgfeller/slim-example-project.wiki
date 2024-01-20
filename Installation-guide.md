@@ -1,7 +1,10 @@
-To install and run this project, you need to have PHP, 
+To install and run this project, you need to have PHP 8, 
 [Composer](https://github.com/samuelgfeller/slim-example-project/wiki/Composer), 
 and a MariaDB or MySQL server 
 installed and running on your machine.
+
+[XAMPP](https://www.apachefriends.org/download.html) is a good option to quickly set up a local
+development environment with all the necessary components.
 
 ### 1. Create project
 
@@ -74,5 +77,7 @@ If you are not using SonarCloud, remove the "SonarCloud Scan" step from the work
 
 ### Done!
 That's it! Your project should now be fully set up and ready to use.  
-You can serve it locally by running `php -S localhost:8080 -t public/` in the project's root 
+If you are using XAMPP and installed the project in the `htdocs` folder, you can access it via
+http://localhost/project-name.  
+Or you can serve it locally by running `php -S localhost:8080 -t public/` in the project's root 
 directory and share it on a version control such as GitHub.

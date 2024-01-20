@@ -80,7 +80,7 @@ Due to their lightweight nature, micro frameworks often result in faster perform
 While micro frameworks may have smaller communities compared to their full-stack 
 counterparts, they often foster innovation and experimentation.
 
-#### Choice
+#### SlimPHP
 I created this project with the goal of making the most simple and lightweight
 template that is scalable for bigger applications and maintainable in the long run.
 
@@ -163,7 +163,7 @@ PHP's superglobals, making it easier to handle incoming HTTP requests in
 a PSR-7 compliant manner.
 
 #### HTTP Message Utilities `fig/http-message-util`
-The `http-message-util` is library is another tiny library that 
+`http-message-util` is a tiny library that 
 provides constants for referring to request methods, response status codes and 
 messages which makes it a bit easier working with HTTP messages.  
 Instead of using the HTTP status code number, it allows using the constant name.
@@ -177,3 +177,34 @@ The following native PHP extensions are used:
 * `ext-intl` for date and time formatting
 
 For them to be enabled, they have to be uncommented in the `php.ini` file.
+
+### Development libraries
+These libraries are only used during development and testing and are not 
+included in the production build.
+
+#### PHPUnit `phpunit/phpunit` and helper traits `selective/test-traits`
+PHPUnit is the de-facto standard for unit testing in PHP.  
+
+The collection of traits
+[selective/test-traits](https://github.com/selective-php/test-traits)
+contains a lot of useful traits to interact with the database, make HTTP requests,
+assert emails, mock classes, and more.
+
+Documentation: [Testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing),
+[Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests) and
+[Test Examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples).
+
+#### Migration generator `odan/phinx-migrations-generator`
+This library generates migration files with the [Phinx](https://phinx.org/) migrator
+from an existing database schema.
+
+Documentation: [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations).
+
+#### PHPStan `phpstan/phpstan`
+[PHPStan](https://phpstan.org/) is a static analysis tool that helps to find bugs in the codebase without
+having to run the application.
+
+#### PHP-CS-Fixer `friendsofphp/php-cs-fixer`
+[PHP-CS-Fixer](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer) is a 
+great tool to automatically fix coding style issues to follow standards.
+
