@@ -68,7 +68,7 @@ similarities, the fact that it's so much more simple to understand and maintain 
 responsibilities are decoupled) easily outweigh those concerns**.
 
 ### The "old" way
-My experience with big frameworks is limited, but I imagine a reason why we created those 
+My experience with big frameworks is limited, but I imagine a reason why we created 
 ORM Entities and big "manager" 
 classes that are used in many different use cases, is to centralize the data structure and make it 
 "more comfortable" to work with those components as we have access to a lot of "pre-made" 
