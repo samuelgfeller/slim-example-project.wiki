@@ -4,23 +4,10 @@
 * [Single Page Application (SPA) vs Server Side Rendering (SSR)](#single-page-application-spa-vs-server-side-rendering-ssr)
 * [Choosing the Template Renderer](#choosing-the-template-renderer)
 * [Setup](#setup)
-    * [Configuration](#configuration)
-    * [Container Instantiation](#container-instantiation)
-    * [Helper Functions](#helper-functions)
-        * [Output escaping](#output-escaping)
-        * [Translations](#translations)
 * [PHP-View](#php-view)
-    * [Template Files](#template-files)
-    * [Layouts](#layouts)
-    * [Attributes](#attributes)
-    * [Nested Templates](#nested-templates)
 * [Asset Handling](#asset-handling)
-    * [Asset Versioning](#asset-versioning)
-    * [Include JS and CSS files](#include-js-and-css-files)
-    * [JS Import Cache Busting](#js-import-cache-busting)
-    * [Other Assets](#other-assets)
 * [Template Renderer Middleware](#template-renderer-middleware)
-* []
+* [Handling Various Response Formats](#handling-various-response-formats)
 
 ## Introduction
 
@@ -158,10 +145,8 @@ The function `html()` can now be used in the templates to escape HTML entities.
 The `__()` function is used to translate strings which is
 an alias for the `gettext()` function.
 
-How to set up and use translations with PHP templates is described
-in the
-[Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
-page.
+The set [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations) 
+page describes how to set up and use translations with PHP templates.
 
 ## PHP-View
 
@@ -307,8 +292,10 @@ separate template files.
 They can be included in the template with the `fetch()` method.
 
 ```php
-<?= $this->fetch('header.html.php', ['optionalAttribute' => 'Value']) ?>
+<?= $this->fetch('header.html.php', ['additionalAttribute' => 'Value']) ?>
 ```
+The attributes available in the template calling the `fetch()` method are also available inside
+the included template.
 
 ## Asset Handling
 
