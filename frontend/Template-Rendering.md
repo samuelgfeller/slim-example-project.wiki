@@ -331,10 +331,10 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js',]);
 $this->addAttribute('jsModules', ['assets/general/dark-mode/dark-mode.js',]);  
 ?>
 
-Page content
+<h1>Page content</h1>
 ```
 
-### Render JS and CSS Asset Paths
+### Render JS and CSS Links
 
 The template file `templates/layout/assets.html.php` renders the asset paths and adds the version
 GET parameter if it is set.

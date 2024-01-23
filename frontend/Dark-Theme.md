@@ -1,5 +1,6 @@
-A dark theme is not hard to implement and is appreciated by many users. 
-It can improve eye comfort by reducing strain on the eyes.
+A dark mode is not hard to implement and can be appreciated by many users. 
+Some people (me included), prefer the look of a dark theme, and it 
+can improve eye comfort by reducing strain on the eyes. 
 
 ## The Switch
 In this example, a switch is used to enable or disable the dark mode, 
@@ -205,8 +206,8 @@ function switchTheme(e) {
 On each page load, the theme data-attribute must be set to the current theme 
 preferably as early as possible to avoid a flash of the wrong theme while the scripts are loading.
 
-The layout template is a good place to do this because it is loaded on every page and inline scripts
-are executed immediately.
+An inline script in the layout template is a good place to do this because it is loaded on 
+every page and inline scripts are executed immediately.
 
 To account for the theme stored in the database, the theme is added to the URL as a GET parameter
 when the user logs in.
@@ -240,7 +241,7 @@ local storage.
 
 
 ### Defining the colors
-The colors of the page elements are defined as css variables in the stylesheets.   
+The colors of the page elements are defined in css variables in the stylesheets.   
 
 Websites usually use the same colors for a lot of elements, to have a consistent look.
 The collection of these colors can be defined in a css file loaded by all pages.  
@@ -251,6 +252,7 @@ Below that, the colors for the dark theme are defined with the data-attribute se
 `[data-theme="dark"]` which overrides the default colors when the dark theme is enabled.
 
 ```css
+/* Light theme color */
 :root {
     --primary-color: #2e3e50;
     /* Background colors */
@@ -264,7 +266,8 @@ Below that, the colors for the dark theme are defined with the data-attribute se
     /* Filters */
     /* Styles the black svg icons to the primary color #2e3e50 */
     --primary-color-filter: invert(20%) sepia(9%) saturate(2106%) hue-rotate(172deg) brightness(93%) contrast(86%);
-
+    
+/* Dark theme colors */
 [data-theme="dark"] {
     --primary-color: #4f6b8a;
     /* Background colors */

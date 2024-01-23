@@ -35,7 +35,7 @@
 **Frontend**
 * [Template rendering](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
 * [JavaScript (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript)
-* [Dark mode](https://github.com/samuelgfeller/slim-example-project/wiki/Dark-Mode)
+* [Dark theme](https://github.com/samuelgfeller/slim-example-project/wiki/Dark-Theme)
 
 **Other**
  * [Directory structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
