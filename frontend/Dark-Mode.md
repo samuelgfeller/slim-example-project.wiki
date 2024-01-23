@@ -8,7 +8,7 @@ but it could also be a dropdown menu or a button. What matters, is catching the
 
 Below is the html and css code for this switch:  
 
-<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/df84784b-e604-4949-9b85-9e40d04e9338" width="320">
+<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/bc7b940e-c91a-4623-a235-8845dc641508" width="320">
 
     
 <details>
