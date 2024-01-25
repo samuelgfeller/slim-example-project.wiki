@@ -89,9 +89,8 @@ break the cache of the imported modules.
 They are loaded by the scripts themselves, and the template renderer has nothing to do 
 with the content of the modules. 
 
-The section [JS Import Cache Busting](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#js-import-cache-busting)
-explains how a little PHP script goes through the JS files and adds a version number
-to the import statements.
+[JS Import Cache Busting](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#js-import-cache-busting)
+explains how a version number can be added to the import statements programmatically.
 
 ## Ajax
 

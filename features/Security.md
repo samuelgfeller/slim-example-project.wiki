@@ -37,7 +37,7 @@ the SQL command, thereby preventing SQL injection.
 Even though the native PDO library supports parameterized queries, a
 QueryBuilder makes it easier to build secure queries.
 
-The [Repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository#database-access-with-the-cakephp-query-builder)
+The [Repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#database-access-with-the-cakephp-query-builder)
 chapter explains how the database is accessed with the library `cakephp/database`.
 
 ## Output Escaping

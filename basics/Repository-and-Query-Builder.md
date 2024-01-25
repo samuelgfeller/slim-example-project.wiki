@@ -1,0 +1,326 @@
+Repository classes mediate between the application's domain/business logic and
+the data access logic, typically a database.  
+They handle all interactions with the data source, such as a database,
+file system, or other external services.    
+The primary purpose of a repository is to encapsulate the logic required to access
+the data and provide a simplified interface to the rest of the application.
+
+## Naming
+
+Just like every component of this project, repositories should follow the
+[Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)).  
+For every service class that needs access to an external data source, a repository
+has to exist.
+
+The repository should be named after the service class that uses it with the suffix "Repository"
+to differentiate it.
+
+For example, if the `ClientCreator` service wants to insert a client into the database, a
+`ClientCreatorRepository` has to exist.
+
+## Content
+
+Every public method of a repository contains a data access query that is prepared and executed.
+
+The result is returned as a single value, as a
+[DTO](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#data-transfer-object-dto)
+or an array.
+
+Business logic should be kept outside the repository.
+
+# Database access with the CakePHP Query Builder
+
+For security reasons, a query builder is used in this project for database access.
+
+CakePHP's `cakephp/database` library offers an efficient query builder with user-friendly interfaces.
+
+The documentation can be found [here](https://book.cakephp.org/5/en/orm/query-builder.html).
+Below is a head-start.
+
+The repositories work with the `QueryFactory` utility class,
+that offers an additional abstraction layer to the query builder library.
+It manages the connection and provides the default CRUD query instances and some custom ones for
+insertion and deletion.
+
+## Basic operations with the Query Builder
+
+### Select query
+
+```php
+$query = $this->queryFactory->selectQuery();
+$results = $query->select(['field1', 'field2'])->from('table')->where(['id' => $id])->execute()->fetchAll('assoc');
+```
+
+### Where condition
+
+The function `where()` accepts an array of AND conditions.
+
+#### OR conditions
+
+For OR conditions, the key `OR` can be used with an array of OR conditions as value.
+
+```php
+$query->where(['id' => $id, 'name' => $name, 'OR' => ['field1' => $value1, 'field2' => $value2]]);
+```
+
+The above example would result in the following SQL query:
+
+```sql
+WHERE id = :id AND name = :name AND (field1 = :value1 OR field2 = :value2)
+```
+
+#### IN clause
+
+To check if a value is in a list of values, the `IN` condition can be used like this:
+
+```php
+$query->where(['id' => $id, 'field IN' => ['value1', 'value2']]);
+```
+
+Documentation: [Creating IN Clauses](https://book.cakephp.org/5/en/orm/query-builder.html#automatically-creating-in-clauses).
+
+#### IS NULL
+
+To check if a value is or is not `NULL`, the `IS NULL` or `IS NOT NULL` conditions can be used:
+
+```php
+$query->where(['field1 IS' => null, 'field2 IS NOT' => null]);
+```
+
+Documentation: [IS NULL Creation](https://book.cakephp.org/5/en/orm/query-builder.html#automatic-is-null-creation).
+
+#### Greater than, less than
+
+To check if a value is greater than or less than another value, the `>` and `<` or `<=` and `>=`
+conditions can be used:
+
+```php
+$query->where(['field1 >' => $value1, 'field2 <' => $value2]);
+```
+
+### Join query
+
+```php
+$results = $query->select(['field1', 'field2'])->from('table')->join(
+        ['table2' => 'table2.id = table.foreign_key']
+    )->execute()->fetchAll('assoc');
+```
+
+#### More complex join query
+
+```php
+$results = $query->select(['field1', 'field2'])->from('table')->join(
+        't2' => ['table' => 'table2', 'type' => 'LEFT', 'conditions' => 't2.id = table.foreign_key'],
+        't3' => ['table' => 'table3', 'type' => 'LEFT', 'conditions' => 't3.id = t2.foreign_key',],
+    )->execute()->fetchAll('assoc');
+```
+
+### Update query
+
+```php
+$query = $this->queryFactory->updateQuery();
+return $query->update('table')->set(['field' => 'new_value'])->where(['id' => $id])->execute()->rowCount();
+```
+
+### Insert query
+
+#### QueryBuilder insert query
+
+To insert a row of data with custom columns, the CakePHP QueryBuilder can be used like this:
+
+```php
+$query = $this->queryFactory->insertQuery();
+return $query->insert(['field1', 'field2'])->values(['value1', 'value2'])->into('table')->execute()->lastInsertId();
+```
+
+#### Custom insert query
+
+The `QueryFactory` class provides two methods to facilitate the insertion of data into a database:
+
+1. Insert a single row of data
+   ```php
+   $insertQuery = $this->queryFactory->insertQueryWithData(['field1' => 'value1', 'field2' => 'value2']);
+   return $insertQuery->into('table')->execute()->lastInsertId();
+   ```
+
+2. Insert multiple rows of data
+   ```php
+   $data = [
+        ['field1' => 'value1', 'field2' => 'value2'],
+        ['field1' => 'value3', 'field2' => 'value4'],
+   ];
+   $insertQuery = $this->queryFactory->insertQueryMultipleRows($data);
+   return $insertQuery->into('table')->execute()->lastInsertId();
+   ```
+
+### Delete query
+
+#### Default delete query
+
+The default QueryBuilder `deleteQuery` can be accessed via the `QueryFactory` with the `hardDeleteQuery()` method:
+
+```php
+$query = $this->queryFactory->hardDeleteQuery()->delete('user')->where(['id' => 1]);
+return $query->execute()->rowCount() > 0;
+```
+
+This deletes the record from the database forever.
+
+#### Soft delete query
+
+The `QueryFactory` class provides a `softDeleteQuery()` method that sets the `deleted_at`
+column to the current datetime marking it as deleted.
+
+```php
+$query = $this->queryFactory->softDeleteQuery('user')->where(['id' => 1]);
+return $query->execute()->rowCount() > 0;
+```
+
+## Crucial additions
+
+Below is a list of things I wish I knew earlier when working with the query builder.
+
+### Debugging
+
+To see the SQL query that is executed, the `sql()` method can be used:
+
+```php
+$query = $this->queryFactory->selectQuery();
+$query->select(['field1', 'field2'])->from('table')->where(['id' => $id]);
+echo $query->sql();
+```
+
+### Using a column as a value
+
+When a table column should be used as a value in a query, we have to tell CakePHP that it's a column
+and not a value.  
+This wouldn't work `->where(['table.field1' => 'table.field2'])` because `table.field2` is
+interpreted as string `"table.field2"` and not the actual value of the column.
+
+The [`identifier()`](https://book.cakephp.org/5/en/orm/query-builder.html#using-identifiers-in-expressions)
+method can be used to reference a column in a query.
+
+```php
+$query->where(['table.field1' => $query->identifier('table.field2')]);
+```
+
+### Functions
+
+CakePHP offers abstraction for some commonly used SQL functions.  
+These can be accessed with the `func()` method followed by the function name.  
+For example, to count the number of rows in a table, the `count()` function can be used like this:
+
+```php
+$query->select(['count' => $query->func()->count('*')]);
+```
+
+Documentation: [Using SQL Functions](https://book.cakephp.org/5/en/orm/query-builder.html#using-sql-functions).
+
+### Function arguments
+
+When providing arguments for SQL functions, there are other ways to reference columns
+or literals than the `identifier()` method.
+
+Citing from the [documentation](https://book.cakephp.org/5/en/orm/query-builder.html#window-only-functions):
+> When providing arguments for SQL functions, there are two kinds of parameters you can use,
+> literal arguments and bound parameters.   
+> Identifier/Literal parameters allow you to reference
+> columns or other SQL literals.   
+> Bound parameters can be used to safely add user data to SQL functions.
+
+Identifiers and literals can be specified by making a key-value pair with the key being the
+identifier or literal and the value `'identifier'` or `'literal'`.  
+Bound parameters are just added as values to the argument array.
+
+In the following example, `' - CAT: '` and `' - Age: '` the bound parameters.
+
+```php
+$concat = $query->func()->concat([
+    'Articles.title' => 'identifier',
+    ' - CAT: ',
+    'Categories.name' => 'identifier',
+    ' - Age: ',
+    $query->func()->dateDiff([
+        'NOW()' => 'literal',
+        'Articles.created' => 'identifier',
+    ])
+]);
+$query->select(['link_title' => $concat]);
+```
+
+> Both `literal` and `identifier` arguments allow you to reference other columns and SQL literals while
+> identifier will be appropriately quoted if auto-quoting is enabled. If not marked as literal or
+> identifier, arguments will be bound parameters allowing you to safely pass user data to the function.
+
+The above example generates something like this in MySQL.
+
+```sql
+SELECT CONCAT(Articles.title,
+              :c0,
+              Categories.name,
+              :c1,
+              (DATEDIFF(NOW(), Articles.created)))
+FROM articles;
+```
+
+### Custom Functions
+
+Citing from [Custom Functions](https://book.cakephp.org/5/en/orm/query-builder.html#custom-functions):
+> If func() does not already wrap the SQL function you need, you can call it directly through func()
+> and still safely pass arguments and user data as described. Make sure you pass the appropriate
+> argument type for custom functions, or they will be treated as bound parameters.
+
+```php
+$customFuncResult = $query->func()->custom_func([
+    'field' => 'identifier',
+    $unsafeUserInput, // This will be treated as a bound parameter
+    'other_field' => 'identifier',
+    'bound_param',
+]);
+$time = $query->func()->date_format([
+    'created' => 'identifier',
+    "'%H:%i'" => 'literal'
+]);
+$query->select([
+    'timeCreated' => $time,
+    'customFuncResult' => $customFuncResult,
+]);
+```
+
+These custom functions would generate something like this in MySql:
+
+```sql
+SELECT (date_format(`created`, '%H:%i'))                       AS `timeCreated`,
+       (custom_func(`field`, :param0, `other_field`, :param1)) AS `customFuncResult`
+FROM `table`
+```
+
+### Raw SQL expressions
+
+Sometimes we need to use a plain SQL expression in a query.  
+This should be used with caution because the QueryBuilder does not escape anything that is passed to
+the `newExpr()` method (unlike `func()`), meaning it's vulnerable to SQL injection.   
+Unsafe values must be [bound]().
+
+```php
+$query->newExpr('DATE_SUB(NOW(), INTERVAL 1 DAY)');
+```
+
+Documentation: [Raw Expressions](https://book.cakephp.org/5/en/orm/query-builder.html#raw-expressions).
+
+### Binding values
+
+When potentially unsafe values from outside are used in a raw expression, they should be
+.  
+This can be done with a named placeholder preceded by a colon `:placeholder` in the expression.
+
+```php
+$query = $this->queryFactory->selectQuery();
+$query->select('*')->from('table')->where([
+        'created_at >' => $query->newExpr('DATE_SUB(NOW(), INTERVAL :days DAY)'),
+    ])->bind(':days', $days, 'integer');
+```
+
+Documentation: [Binding values](https://book.cakephp.org/5/en/orm/query-builder.html#binding-values)
+
+

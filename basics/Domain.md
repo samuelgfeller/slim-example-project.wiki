@@ -2,7 +2,7 @@ As mentioned [here](https://github.com/samuelgfeller/slim-example-project/wiki/A
 the Domain is the center layer that contains the core business logic of the
 application.  
 It makes all the calculation and coordinates with the infrastructure's database
-[repositories](https://github.com/samuelgfeller/slim-example-project/wiki/Repository) or other adapters such as the 
+[repositories](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder) or other adapters such as the 
 [mailer](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing) before returning to the Application layer.
 
 In this project, the Domain mainly contains DTOs and services.

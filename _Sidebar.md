@@ -11,7 +11,7 @@
  * [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP))
  * [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
  * [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain)
- * [Repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository)
+ * [Repository and Query Builder](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder)
 
 **Features**
  * [Logging](https://github.com/samuelgfeller/slim-example-project/wiki/Logging)

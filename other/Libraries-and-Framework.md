@@ -114,7 +114,7 @@ This library provides a simple and flexible way to construct and execute databas
 This allows for safer, more readable, and easily maintainable code. 
 It abstracts the underlying SQL and enables writing database 
 queries using an intuitive and object-oriented syntax that produces secure queries.
-[Documentation](https://github.com/samuelgfeller/slim-example-project/wiki/Repository#database-access-with-the-cakephp-query-builder)
+[Documentation](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#database-access-with-the-cakephp-query-builder)
 Database access with the CakePHP Query Builder.
 
 #### Basepath detector `selective/basepath`
