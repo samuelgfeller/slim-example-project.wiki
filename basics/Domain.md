@@ -1,5 +1,5 @@
-As mentioned [here](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture#domain),
-the Domain is the center layer that contains the core business logic of the
+The [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture#domain) 
+is the center layer that contains the core business logic of the
 application.  
 It makes all the calculation and coordinates with the infrastructure's database
 [repositories](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder) or other adapters such as the 

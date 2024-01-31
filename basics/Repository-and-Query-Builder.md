@@ -55,6 +55,10 @@ $results = $query->select(['field1', 'field2'])->from('table')->where(['id' => $
 
 The function `where()` accepts an array of AND conditions.
 
+```php
+$query->where(['id' => $id, 'name' => $name]);
+```
+
 #### OR conditions
 
 For OR conditions, the key `OR` can be used with an array of OR conditions as value.
@@ -96,6 +100,23 @@ conditions can be used:
 
 ```php
 $query->where(['field1 >' => $value1, 'field2 <' => $value2]);
+```
+
+### Advanced where conditions
+
+I recommend reading the documentation page 
+[Advanced Conditions](https://book.cakephp.org/5/en/orm/query-builder.html#advanced-conditions).
+
+Here is an example of a more complex where condition with 
+[bound](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#binding-values) values:
+
+```php
+$query->where([
+        'MATCH (comment) AGAINST (:userData)',
+        'created < NOW() - :moreUserData',
+    ])
+    ->bind(':userData', $userData, 'string')
+    ->bind(':moreUserData', $moreUserData, 'datetime');
 ```
 
 ### Join query
@@ -310,8 +331,8 @@ Documentation: [Raw Expressions](https://book.cakephp.org/5/en/orm/query-builder
 
 ### Binding values
 
-When potentially unsafe values from outside are used in a raw expression, they should be
-.  
+When potentially unsafe values from outside are used somewhere 
+, they should be .  
 This can be done with a named placeholder preceded by a colon `:placeholder` in the expression.
 
 ```php
