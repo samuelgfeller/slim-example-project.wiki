@@ -1,4 +1,5 @@
-* [Introduction](#introduction)
+### Content
+
 * [ES6 Modules](#es6-modules)
 * [Ajax](#ajax)
 * [Contenteditable fields](#contenteditable-fields)
@@ -138,7 +139,7 @@ fetch('url', {
         // Display flash message to user
         await handleFail(response);
         // Throw error so it can be caught in catch block
-        throw new Error('Response status not 2xx. Status: ' + response.status);
+        throw new Error('Response status: ' + response.status);
     }
     // Returns promise which resolves to the response body as JSON
     return response.json();
@@ -147,14 +148,14 @@ fetch('url', {
 
 ## Project Ajax functions
 
-This project has a functions for CRUD operations that send the request to the server
+This project has functions for CRUD operations that send the request to the server
 with the correct headers and return a promise that resolves to the json data.
 
 If the request fails, the `fail-handler.js` displays a flash message to the user
 with the appropriate error message.  
 Then, an exception is thrown so that it can be caught in a catch block.
 
-The catch block is not implemented in the function that makes the Ajax request,
+The catch block is not implemented in the functions that make the Ajax request,
 so that the calling function can implement it
 in case there is some logic to be executed when the request fails.
 
@@ -162,7 +163,7 @@ in case there is some logic to be executed when the request fails.
 
 The fail handler goes through the response and informs the user about the error.
 
-The behaviour of the fail handler and the information inside the flash message differs
+The behaviour of the fail handler and the information in the flash message differs
 depending on the status code.
 Here is a list of common status codes:
 
@@ -195,10 +196,10 @@ fetchData('users?param=1')
     });
 ```
 
-#### Ajax function
-
 <details>
-  <summary>File: <code>public/assets/general/ajax/fetch-data.js</code></summary>
+  <summary><h4>Ajax function</h4></summary>
+
+File: `public/assets/general/ajax/fetch-data.js`
 
 ```js
 /**
@@ -234,7 +235,8 @@ The submit update function sends a `PUT` request to the server with the given fo
 This function is mainly used to submit one value at a time. It only supports the
 validation error placement for one field.
 
-More complex forms in modal boxes use the [`submitModalForm()`]() function.
+More complex forms in modal boxes use the 
+[`submitModalForm()`](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript#submit-modal-form---post---put-request) function.
 
 #### Usage example
 
@@ -254,10 +256,10 @@ select.addEventListener('change', () => {
 });
 ```
 
-#### Ajax function
-
 <details>
-  <summary>File: <code>public/assets/general/ajax/submit-update-data.js</code></summary>
+  <summary><h4>Ajax function</h4></summary>
+
+File: `public/assets/general/ajax/submit-update-data.js`
 
 ```js
 /**
@@ -326,10 +328,10 @@ submitModalForm('create-user-modal-form', 'users', 'POST')
     })
 ```
 
-#### Ajax function
-
 <details>
-  <summary>File: <code>public/assets/general/ajax/submit-modal-form.js</code></summary>
+  <summary><h4>Ajax function</h4></summary>
+
+File: `public/assets/general/ajax/submit-modal-form.js`
 
 ```js
 /**
@@ -405,6 +407,11 @@ document.querySelector('#delete-client-btn')?.addEventListener('click', () => {
 });
 ```
 
+<details>
+  <summary><h4>Ajax function</h4></summary>
+
+File: `public/assets/general/ajax/submit-delete-request.js`
+
 ```js
 /**
  * Send DELETE request.
@@ -428,4 +435,211 @@ export function submitDelete(route) {
 }
 ```
 
-## Contenteditable Fields
+</details>
+
+# Contenteditable Fields
+## Idea
+I asked myself what would be the most user-friendly way to edit a text field that is 
+part of the information of the page such as the name of a user and their email in 
+the user profile page. 
+
+The user should be able to edit the field directly on the page with minimal UI changes.   
+My first thoughts were to display an "edit" icon next to each field that can be edited. 
+When the user clicks on the icon, the text span is replaced by an input field
+and the edit icon is replaced by a save icon.
+
+I liked the idea but disliked the UI change from the span, heading or another HTML element 
+to the input field.  
+The answer seemed to be the 
+[`contenteditable`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/contenteditable)
+attribute.
+
+It makes any HTML element editable keeping exactly the same style.  
+
+The user should still be able to see if a field is currently editable or not, so 
+border and slight background color change are needed, but the text style doesn't change.
+
+The edit button becomes visible when the mouse hovers over the field 
+and a double click anywhere on the field also makes it editable.  
+On mobile, the edit button is always visible as there is no mouse and the user 
+might not know that the field is editable upon tapping on it.
+
+#### Hover over the field
+<img src="https://i.imgur.com/rSor3Mx.png" width="320">
+
+#### Hover over the edit icon
+<img src="https://i.imgur.com/yQfvr0j.png" width="320">
+
+#### Editing a field value
+<img src="https://i.imgur.com/Tst2BhH.png" width="320">
+
+## Usage example
+
+
+### HTML
+The examples below use the [PHP-View](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) 
+template renderer for data population and 
+[authorization checks](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization#check-privilege-in-php-template-renderer)
+but the same principle applies to any other template renderer.
+
+The by default supported editable elements are `span` and `h1`.
+They must be wrapped in a container `div` with the
+class `contenteditable-field-container` and the attribute `data-field-element`
+with the name of the element that should be editable (`"span"` or `"h1"`).
+
+Then, the edit icon (class `contenteditable-edit-icon`) is added before the editable element as its style is changed
+on hover of the edit icon and only next siblings can be styled in CSS (not previous).
+
+The editable element itself has a `data-name` attribute which acts like the `name` 
+or an `input` element. 
+This is the key that is being sent to the server when the field is updated.
+
+It can also have data attributes for frontend validation. 
+Currently supported are `data-required`, `data-minlength` and `data-maxlength`.
+
+When there is no content, the hoverable area to display an edit icon is quite small.
+Therefore, a non-breaking space `&nbsp;` should be added as content if the field is empty.
+
+#### Text field
+```php
+<?php // PHP template ?>
+
+<div class="contenteditable-field-container user-field-value-container" data-field-element="span">
+    <?php // Add edit icon to DOM if user has update privilege for this field
+    if (str_contains($user->generalPrivilege, 'U')) { ?>
+        <!-- Img has to be before title because only the next sibling can be styled in css -->
+        <img src="assets/general/general-img/material-edit-icon.svg"
+             class="contenteditable-edit-icon cursor-pointer"
+             alt="Edit"
+             id="edit-email-btn">
+        <?php
+    } ?>
+    <span spellcheck="false" data-name="email" data-maxlength="254"
+    ><?= !empty($user->email) ? html($user->email) : '&nbsp;' ?></span>
+</div>
+```
+
+#### Heading
+Headings are a bit more complex because they have a bottom margin which doesn't look 
+good when the text is wrapped.  
+Additionally, in the project use-case 2 editable headings are used next to each other
+which needs a little more styling to not mess up hoverable area for the edit icon.
+
+This is why each editable heading is wrapped in a div with class 
+`partial-contenteditable-heading-div`. These divs are then wrapped in a container 
+`outer-contenteditable-heading-container` which contains the bottom margin.
+
+```php
+<?php // PHP template ?>
+
+<div id="outer-contenteditable-heading-container" data-deleted="<?= $clientAggregate->deletedAt ? 1 : 0 ?>">
+    <div class="partial-contenteditable-heading-div contenteditable-field-container" data-field-element="h1">
+        <?php // Add edit icon to DOM if user has update privilege for this field
+        if (str_contains($clientAggregate->generalPrivilege, 'U')) { ?>
+            <!-- Img has to be before title because only the next sibling can be styled in css -->
+            <img src="assets/general/general-img/material-edit-icon.svg"
+                 class="contenteditable-edit-icon cursor-pointer"
+                 alt="Edit"
+                 id="edit-first-name-btn">
+            <?php
+        } ?>
+        <h1 data-name="first_name" data-minlength="2" data-maxlength="100" spellcheck="false"><?=
+            !empty($clientAggregate->firstName) ? html($clientAggregate->firstName) : '&nbsp;' ?></h1>
+    </div>
+    <!-- Other editable heading... -->
+</div>
+```
+
+### JavaScript
+#### Event listeners
+The event listeners for the edit icon and double-click on the editable element 
+are added in a JavaScript file loaded with the page:
+
+```js
+// Null safe operator `?` as edit icon doesn't exist if not privileged
+// Heading
+document.querySelector('#edit-first-name-btn')?.addEventListener('click', makeUserFieldEditable);
+document.querySelector('h1[data-name="first_name"]')?.addEventListener('dblclick', makeUserFieldEditable);
+// Span
+document.querySelector('#edit-email-btn')?.addEventListener('click', makeUserFieldEditable);
+document.querySelector('[data-name="email"]')?.addEventListener('dblclick', makeUserFieldEditable);
+```
+
+#### Make field editable
+This is the event handler for the edit icon and the double click on the editable element.
+
+It calls the general function `makeFieldEditable` and adds the `focusout` event listener
+to save the value. 
+
+```js
+export function makeUserFieldEditable() {
+    // "this" is the edit icon or the field itself
+    let field = this.parentNode.querySelector(this.parentNode.dataset.fieldElement);
+
+    // Make field editable, add save button, add enter key press event listener and focus it
+    makeFieldEditable(field);
+
+    // Save field value on focus out
+    // The save btn event listener is not needed as by clicking on the button the focus 
+    // goes out of the edited field
+    field.addEventListener('focusout', validateContentEditableAndSaveUserValue);
+}
+```
+
+#### Save changes
+Upon pressing the enter key or clicking outside the editable field, the field value
+should be saved.   
+This is done by the `validateContentEditableAndSaveUserValue` and
+`saveUserValueAndDisableContentEditable` functions. 
+
+The first function calls the general function `contentEditableFieldValueIsValid` which 
+validates the field content and displays an error message if it's invalid.
+
+If the contents passed the frontend validation, any error that might have been displayed
+is removed, and the function `saveUserValueAndDisableContentEditable` is called. 
+
+If the frontend-validation fails, the focus is locked on it until the input is valid.
+
+```js
+function validateContentEditableAndSaveUserValue() {
+    // "this" is the field
+    if (contentEditableFieldValueIsValid(this)) {
+        // Remove validation error messages if any
+        removeValidationErrorMessages();
+        // Disable contenteditable and save user value
+        saveUserValueAndDisableContentEditable(this);
+    } else {
+        // Lock the focus on the field until the input is valid
+        this.focus();
+    }
+}
+```
+
+The second function calls the general function `disableEditableField` which sets
+the `contenteditable` attribute to false and saves the value by sending a 
+`PUT` request to the server.
+
+```js
+function saveUserValueAndDisableContentEditable(field) {
+    disableEditableField(field);
+    let userId = document.getElementById('user-id').value;
+    let submitValue = field.textContent.trim();
+
+    submitUpdate(
+        {[field.dataset.name]: submitValue},
+        `users/${userId}`
+    ).then(responseJson => {
+        // Field disabled before save request and re enabled on error
+    }).catch(errorMsg => {
+        // If request not successful, make the field editable again and focus it
+        makeFieldEditable(field);
+    });
+}
+```
+
+## Implementation
+Coming soon
+
+
+
+ 

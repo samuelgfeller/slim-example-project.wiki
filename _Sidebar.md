@@ -34,7 +34,7 @@
 
 **Frontend**
 * [Template rendering](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
-* [JavaScript (coming soon)](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript)
+* [JavaScript frontend](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript-Frontend)
 * [Dark theme](https://github.com/samuelgfeller/slim-example-project/wiki/Dark-Theme)
 
 **Other**
