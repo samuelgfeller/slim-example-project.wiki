@@ -113,7 +113,7 @@ With [Ajax](https://developer.mozilla.org/en-US/docs/Glossary/AJAX), the fronten
 can send and retrieve data from a server asynchronously (in the background) without
 interfering with the behavior of the loaded page.
 
-There are two ways to send an Ajax request: XMLHttpRequest and `fetch()`.
+There are two ways to send an Ajax request: `XMLHttpRequest` and `fetch()`.
 
 > Initially Ajax was implemented using the XMLHttpRequest interface, but the `fetch()`
 > API is more suitable for modern web applications: it is more powerful, more flexible,
@@ -125,7 +125,7 @@ Source: [mdn web docs](https://developer.mozilla.org/en-US/docs/Glossary/AJAX)
 
 Mozilla has an
 [excellent article](https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Client-side_web_APIs/Fetching_data)
-with an example on how fetch data using the `fetch()` API.
+with an example on how to fetch data using the `fetch()` API.
 
 Below is an example of a `fetch()` request that sends a JSON `PUT` request to the server.
 
@@ -133,11 +133,9 @@ Below is an example of a `fetch()` request that sends a JSON `PUT` request to th
 fetch('url', {
     method: 'PUT',
     headers: {"Content-type": "application/json"},
-    body: JSON.stringify(formData)
-}).then(async response => {
+    body: JSON.stringify({key: 'value'})
+}).then(response => {
     if (!response.ok) {
-        // Display flash message to user
-        await handleFail(response);
         // Throw error so it can be caught in catch block
         throw new Error('Response status: ' + response.status);
     }
@@ -474,8 +472,6 @@ might not know that the field is editable upon tapping on it.
 <img src="https://i.imgur.com/Tst2BhH.png" width="320">
 
 ## Usage example
-
-
 ### HTML
 The examples below use the [PHP-View](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) 
 template renderer for data population and 
@@ -637,9 +633,230 @@ function saveUserValueAndDisableContentEditable(field) {
 }
 ```
 
-## Implementation
-Coming soon
+## Link- and select-field
+The "usage example" section above shows a basic example of how these contenteditable 
+functions can be used. 
+A field could also be a button opening a link or a `<select>` field.
+
+The `makeClientFieldEditable` function of the 
+[`public/assets/client/update/client-update-contenteditable.js`](https://github.com/samuelgfeller/slim-example-project/blob/master/public/assets/client/update/client-update-contenteditable.js) 
+file contains an
+example of a span that is an `<a>` tag when not editable. 
+
+And `makeFieldSelectValueEditable` in 
+[`public/assets/client/update/client-update-dropdown.js`](https://github.com/samuelgfeller/slim-example-project/blob/master/public/assets/client/update/client-update-dropdown.js)
+showcases and example of a field value that 
+can be changed via a `<select>` dropdown.
 
 
+## General functions
+The functions to enable, disable and validate field values are the same for all
+the different pages that use `contenteditable` fields.  
 
- 
+<details>
+  <summary><h4>JS file: <code>public/assets/general/page-component/contenteditable/contenteditable-main.js</code></h4></summary>
+
+
+```js
+import {displayValidationErrorMessage} from "../../validation/form-validation.js?v=0.4.0";
+import {fetchTranslations} from "../../ajax/fetch-translation-data.js?v=0.4.0";
+import {__} from "../../general-js/functions.js?v=0.4.0";
+
+/**
+ * Make field value editable, add save button and focus it.
+ */
+export function makeFieldEditable(field) {
+    let editIcon = field.parentNode.querySelector('.contenteditable-edit-icon');
+    let fieldContainer = field.parentNode;
+
+    // Hide edit icon, make field editable, focus it and remove &nbsp; if empty
+    editIcon.style.display = 'none';
+    field.contentEditable = 'true';
+    field.focus();
+    if (field.innerHTML === '&nbsp;') {
+        field.innerHTML = '';
+    }
+
+    // Slick would be to replace the word "edit" of the edit icon with "save" for the save button but that puts a dependency
+    // on the id name that can be avoided when just appending a word
+    let saveBtnId = editIcon.id + '-save';
+    // Add save button if not already existing but hidden until an input is made
+    if (document.querySelector('#' + saveBtnId) === null) {
+        fieldContainer.insertAdjacentHTML('afterbegin', `<img src="assets/general/general-img/checkmark.svg"
+                                                      class="contenteditable-save-icon cursor-pointer" alt="Save"
+                                                      id="${saveBtnId}" style="display: none">`);
+    }
+    let saveBtn = document.getElementById(saveBtnId);
+
+    // Save on enter key press
+    fieldContainer.addEventListener('keypress', function (e) {
+        // Save on enter keypress or ctrl enter / cmd enter
+        if (e.key === 'Enter' || (e.ctrlKey || e.metaKey) && (e.keyCode === 13 || e.keyCode === 10)) {
+            // Prevent new line on enter key press
+            e.preventDefault();
+            // Triggers focusout event that is caught in event listener and saves client value
+            // field.contentEditable = 'false';
+            field.dispatchEvent(new Event('focusout'));
+
+        }
+    });
+    // Display save button after the first input
+    fieldContainer.addEventListener('input', () => {
+        if (saveBtn.style.display === 'none') {
+            saveBtn.style.display = 'inline-block';
+        }
+    });
+}
+
+export function disableEditableField(field) {
+    let fieldContainer = field.parentNode;
+
+    // If empty submit value successfully submitted, and it doesn't have data-hide-if-empty="true",
+    // add a &nbsp; for it to be visible on hover and edited later
+    if (field.textContent.trim() === '' && fieldContainer.dataset.hideIfEmpty !== 'true') {
+        fieldContainer.querySelector(fieldContainer.dataset.fieldElement).innerHTML = '&nbsp;';
+    }
+    field.contentEditable = 'false';
+    fieldContainer.querySelector('.contenteditable-edit-icon').style.display = null; // Default display
+    // I don't know why but the focusout event is triggered multiple times when clicking on the edit icon again
+    let saveIcon = fieldContainer.querySelector('.contenteditable-save-icon');
+
+    // Only remove it if it exists to prevent error in case field was unchanged and save icon not displayed
+    saveIcon?.remove();
+}
+
+// List of words that are used in contenteditable validation that need to be translated
+let wordsToTranslate = [
+    __('Required'),
+    __('Minimum length is'),
+    __('Maximum length is'),
+];
+// Init translated var by populating it with english values as a default so that all keys are existing
+let translated = Object.fromEntries(wordsToTranslate.map(value => [value, value]));
+// Fetch translations and replace translated var
+fetchTranslations(wordsToTranslate).then(response => {
+    // Fill the var with a JSON of the translated words. Key is the original english words and value the translated one
+    translated = response;
+});
+
+/**
+ * Frontend validation of contenteditable field
+ * and request to update value if valid.
+ *
+ * @return boolean
+ */
+export function contentEditableFieldValueIsValid(field) {
+    let textContent = field.textContent.trim();
+    let fieldName = field.dataset.name;
+
+    let required = field.dataset.required;
+    if (required !== undefined && required === 'true' && textContent.length === 0) {
+        displayValidationErrorMessage(fieldName, translated['Required']);
+        return false;
+    }
+
+    // Check that length is either 0 or more than given minlength (0 is checked with required above)
+    let minLength = field.dataset.minlength;
+    if (minLength !== undefined && (textContent.length < parseInt(minLength) && textContent.length !== 0)) {
+        displayValidationErrorMessage(fieldName, translated['Minimum length is'] + ' ' + minLength);
+        return false;
+    }
+
+    // Check that length is either 0 or more than given maxlength
+    let maxLength = field.dataset.maxlength;
+    if (maxLength !== undefined && (textContent.length > parseInt(maxLength) && textContent.length !== 0)) {
+        displayValidationErrorMessage(fieldName, translated['Maximum length is'] + ' ' + maxLength);
+        return false;
+    }
+
+    // If no validation error was found
+    return true;
+}
+```
+
+</details>
+
+<details>
+  <summary><h4>CSS file: <code>public/assets/general/page-component/contenteditable/contenteditable.css</code></h4></summary>
+
+```css
+/* mobile first min-width sets base and content is adapted to computers. */
+@media (min-width: 100px) {
+    #outer-contenteditable-heading-container {
+        margin-bottom: 25px;
+    }
+
+    #outer-contenteditable-heading-container h1 {
+        display: inline-block;
+        /*Remove bottom margin on h1 and put it on h1 container in case first and last name wrap*/
+        margin-bottom: 0;
+        padding: 5px 5px 5px 3px;
+        overflow-wrap: anywhere;
+        white-space: break-spaces;
+    }
+
+    #outer-contenteditable-heading-container[data-deleted="1"] h1 {
+        color: orangered;
+    }
+
+    /*Clear float*/
+    #outer-contenteditable-heading-container::after {
+        content: "";
+        clear: both;
+        display: table;
+    }
+
+    /*Div containing first or last name header*/
+    .partial-contenteditable-heading-div {
+        float: left; /* Prevent not hoverable whitespace between partial header divs*/
+    }
+
+    .contenteditable-field-container {
+        position: relative;
+        display: inline-block;
+        padding-right: 15px;
+    }
+
+
+    .contenteditable-edit-icon, .contenteditable-save-icon {
+        display: none;
+        position: absolute;
+        width: 20px;
+        padding: 2px;
+        border-radius: 99px;
+        border: 1px solid black; /* The actual color is set by the filter*/
+        /* The filter here is so that the background is always correct (even if there is no filter otherwise) */
+        /*filter: invert(20%) sepia(9%) saturate(2106%) hue-rotate(172deg) brightness(93%) contrast(86%);*/
+        filter: var(--primary-color-accent-filter);
+        background: rgba(93, 87, 29, 0.18); /* This is a recreation of this color #d8dee8; with the filter */
+        right: -7px;
+        top: -3px;
+        z-index: 1;
+    }
+
+    .contenteditable-field-container:hover .contenteditable-edit-icon, .always-displayed-icon {
+        display: inline-block;
+    }
+
+    /* Style next sibling https://stackoverflow.com/a/12574836/9013718 (~ works better than + actually as it doesn't
+        have to be immediate next sibling. LanguageTool extension puts a <lt-highlighter> element before h1) */
+    /* Display outline on h1 when hover on edit icon and when contenteditable is true */
+    .contenteditable-edit-icon:hover ~ h1, .partial-contenteditable-heading-div h1[contenteditable="true"] {
+        outline: 3px solid var(--primary-color);
+        border-radius: 10px;
+        background: var(--background-accent-color);
+    }
+
+    /* Display outline on span element */
+    .contenteditable-edit-icon:hover ~ span, .contenteditable-field-container span[contenteditable="true"] {
+        outline: 2px solid var(--primary-color);
+        border-radius: 5px;
+        background: var(--background-accent-color);
+    }
+
+    .contenteditable-placeholder[contenteditable=true]:empty:before {
+        content: attr(data-placeholder);
+        color: gray;
+    }
+}
+```
