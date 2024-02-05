@@ -463,13 +463,13 @@ On mobile, the edit button is always visible as there is no mouse and the user
 might not know that the field is editable upon tapping on it.
 
 #### Hover over the field
-<img src="https://i.imgur.com/rSor3Mx.png" width="320">
+<img src="https://i.imgur.com/rSor3Mx.png" width="280">
 
 #### Hover over the edit icon
 <img src="https://i.imgur.com/yQfvr0j.png" width="320">
 
 #### Editing a field value
-<img src="https://i.imgur.com/Tst2BhH.png" width="320">
+<img src="https://i.imgur.com/Tst2BhH.png" width="280">
 
 ## Usage example
 ### HTML
@@ -658,9 +658,7 @@ the different pages that use `contenteditable` fields.
 
 
 ```js
-import {displayValidationErrorMessage} from "../../validation/form-validation.js?v=0.4.0";
-import {fetchTranslations} from "../../ajax/fetch-translation-data.js?v=0.4.0";
-import {__} from "../../general-js/functions.js?v=0.4.0";
+import {displayValidationErrorMessage} from "../../validation/form-validation.js";
 
 /**
  * Make field value editable, add save button and focus it.
@@ -725,19 +723,6 @@ export function disableEditableField(field) {
     saveIcon?.remove();
 }
 
-// List of words that are used in contenteditable validation that need to be translated
-let wordsToTranslate = [
-    __('Required'),
-    __('Minimum length is'),
-    __('Maximum length is'),
-];
-// Init translated var by populating it with english values as a default so that all keys are existing
-let translated = Object.fromEntries(wordsToTranslate.map(value => [value, value]));
-// Fetch translations and replace translated var
-fetchTranslations(wordsToTranslate).then(response => {
-    // Fill the var with a JSON of the translated words. Key is the original english words and value the translated one
-    translated = response;
-});
 
 /**
  * Frontend validation of contenteditable field
@@ -751,21 +736,21 @@ export function contentEditableFieldValueIsValid(field) {
 
     let required = field.dataset.required;
     if (required !== undefined && required === 'true' && textContent.length === 0) {
-        displayValidationErrorMessage(fieldName, translated['Required']);
+        displayValidationErrorMessage(fieldName, 'Required');
         return false;
     }
 
     // Check that length is either 0 or more than given minlength (0 is checked with required above)
     let minLength = field.dataset.minlength;
     if (minLength !== undefined && (textContent.length < parseInt(minLength) && textContent.length !== 0)) {
-        displayValidationErrorMessage(fieldName, translated['Minimum length is'] + ' ' + minLength);
+        displayValidationErrorMessage(fieldName, 'Minimum length is' + ' ' + minLength);
         return false;
     }
 
     // Check that length is either 0 or more than given maxlength
     let maxLength = field.dataset.maxlength;
     if (maxLength !== undefined && (textContent.length > parseInt(maxLength) && textContent.length !== 0)) {
-        displayValidationErrorMessage(fieldName, translated['Maximum length is'] + ' ' + maxLength);
+        displayValidationErrorMessage(fieldName, 'Maximum length is' + ' ' + maxLength);
         return false;
     }
 
