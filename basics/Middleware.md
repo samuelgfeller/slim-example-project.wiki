@@ -1,3 +1,7 @@
+* [Middleware Stack](#middleware-stack)
+* [Order of Execution](#order-of-execution)
+* [Middleware on a Specific Route](#middleware-on-a-specific-route)
+* [Middleware Class](#middleware-class)
 
 ## Introduction
 Middlewares are classes that can modify the request and response objects.
