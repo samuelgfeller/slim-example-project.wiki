@@ -1,3 +1,13 @@
+* [Introduction](#introduction)
+* [Installation](#installation)
+* [Configuration](#configuration)
+* [Adding Dependencies](#adding-dependencies)
+* [Version of the Dependencies](#version-of-the-dependencies)
+* [Install / Update Dependencies](#install--update-dependencies)
+* [Autoloading](#autoloading)
+* [Scripts](#scripts)
+
+### Introduction
 External dependencies are an essential part and a great help for software development.  
 
 The list and reasoning behind the choice of the framework and libraries that were 

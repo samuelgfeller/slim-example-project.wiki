@@ -1,5 +1,5 @@
-A dark mode is not hard to implement and can be appreciated by many users. 
-Some people (me included), prefer the look of a dark theme, and it 
+A dark mode is not hard to implement and is appreciated by many users. 
+Some people prefer the look of a dark theme, and it 
 can improve eye comfort by reducing strain on the eyes. 
 
 ## The Switch

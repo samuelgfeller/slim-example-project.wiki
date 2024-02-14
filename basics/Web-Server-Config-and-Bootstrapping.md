@@ -1,10 +1,14 @@
+* [Web Server Configuration](#web-server-configuration)
+* [Bootstrapping](#bootstrapping)
+
+## Introduction
 The default entry point for any PHP application is the `public/index.php` file.
-This is our front-controller where the framework is initialized.   
+This is our front controller where the framework is initialized.   
 
 In order for the requests to be directed to the index file in the public directory, 
 the web server needs to be configured. 
 
-## Web server configuration
+## Web Server Configuration
 With Apache, this is done in the `.htaccess` file at the root of the project.  
 The following will redirect all requests to the `public/` directory.  
 

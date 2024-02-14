@@ -80,4 +80,4 @@ That's it! Your project should now be fully set up and ready to use.
 If you are using XAMPP and installed the project in the `htdocs` folder, you can access it via
 http://localhost/project-name.  
 Or you can serve it locally by running `php -S localhost:8080 -t public/` in the project's root 
-directory and share it on a version control such as GitHub.
+directory.

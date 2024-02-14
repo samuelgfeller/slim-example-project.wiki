@@ -656,7 +656,6 @@ the different pages that use `contenteditable` fields.
 <details>
   <summary><h4>JS file: <code>public/assets/general/page-component/contenteditable/contenteditable-main.js</code></h4></summary>
 
-
 ```js
 import {displayValidationErrorMessage} from "../../validation/form-validation.js";
 
