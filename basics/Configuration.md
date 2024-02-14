@@ -1,10 +1,9 @@
-* [Introduction](#introduction)
 * [Default Values](#default-values)
 * [Secret Values](#secret-values)
 * [Environment Specific Non-Secret Values](#environment-specific-non-secret-values)
 * [Setting the Right Environment](#setting-the-right-environment)
 * [How Configuration Values are Loaded](#how-configuration-values-are-loaded)
-* [Access Configuration Values](#access-configuration-values)
+* [Accessing Configuration Values](#accessing-configuration-values)
 
 ### Introduction
 The framework main files are located inside the directory `config/`.   
@@ -97,7 +96,7 @@ They are loaded in this order:
    (if `APP_ENV` is "test", it will load `env.test.php`, if it is "dev" it'll load 
    `env.dev.php` and if it's "prod", it'll load `env.prod.php` etc.).
 
-## Access Configuration Values
+## Accessing Configuration Values
 ### Inside the Container
 The `'settings'` key is defined in the 
 [DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)

@@ -21,23 +21,22 @@ The autoloader allows us to refer to classes via a
 [PSR-4 alias](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#Autoloading) 
  (such as `App` for `src/`) and the declared `namespace` of the class. 
 `App/Namespace/Classname` for example.  
-Instead of using the fully qualified name (which includes the namespace and the class name) in the code,
+Instead of using the fully qualified name in the code (which includes the namespace and the class name),
 the class can be referred to, just by its classname, by declaring it
 at the top of the file with the `use` statement.
 
-With dependency injection, the class instances can be loaded by "injecting"
-them directly as arguments into the constructor of the classes that need them.
+**With dependency injection, the class instances can be loaded by "injecting"
+them directly as arguments into the constructor of the classes that need them.**
 
 If we take the user use-case as example, we can inject the `UserValidator` and the `UserCreatorRepository`
 into the service `UserCreator`.
 
 The reason we can't just create a new instance of the repository like `new UserCreatorRepository()` 
-inside `UserCreator`, is that the repository class needs the `QueryFactory` instance which 
-holds the database connection with the secret database credentials from the configuration 
-which isn't available in the `UserCreator` class.
+inside `UserCreator`, is that the repository needs the database connection with the secret database 
+credentials from the configuration file which isn't practical to access in the `UserCreator` class.
 
-The `UserValidator` and `UserCreatorRepository` instances are injected into the `UserCreator` constructor
-which are then available in the entire `UserCreator` class.
+In the following example, the `UserValidator` and `UserCreatorRepository` instances are injected 
+into the `UserCreator` constructor which are then available in the entire `UserCreator` class.
 
 File: `src/Domain/User/Service/UserCreator.php`
 ```php
@@ -55,8 +54,8 @@ final readonly class UserCreator
 }
 ```
 
-The methods of the injected classes can be accessed in the class with `$this->userValidator` and 
-`$this->userCreatorRepository`. 
+The methods of the injected classes can be accessed in the class with `$this->userValidator->validationMethod()` 
+and `$this->userCreatorRepository->repositoryMethod()`. 
 
 ```php
     /**

@@ -35,7 +35,7 @@ RewriteCond %{REQUEST_FILENAME} !-f
 # and [L] flag to stop further processing
 RewriteRule ^ index.php [QSA,L]
 ```
-More infos and Nginx configuration in the Slim 4 documentation [here](https://www.slimframework.com/docs/v4/start/web-servers.html).
+More info and Nginx configuration in the [Slim 4 documentation](https://www.slimframework.com/docs/v4/start/web-servers.html).
 
 ## Bootstrapping
 In the front-controller `index.php` the bootstrapping file is loaded.
