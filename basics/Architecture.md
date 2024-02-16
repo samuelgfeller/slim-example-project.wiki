@@ -1,3 +1,14 @@
+* [Introduction](#introduction)
+  * [Application](#application)
+  * [Domain](#domain)
+  * [Infrastructure](#infrastructure)
+* [Architecture](#architecture)
+  * [Clean architecture](#clean-architecture)
+  * [Vertical Slice Architecture](#vertical-slice-architecture)
+  * [Flowchart](#flowchart)
+
+
+## Introduction
 In order for big projects to stay maintainable and scalable, it is crucial to isolate specific
 responsibilities into separate layers. That way, each part can be managed and updated 
 independently without causing cascading effects throughout the entire application.  
@@ -41,8 +52,8 @@ The classic approach would be to have three main folders inside the project dire
 to clearly separate the layers Application, Domain and Infrastructure.  
 Everything Domain-related
 would be in the Domain folder, and the repositories for each module / feature would be in the 
-Infrastructure folder.  
-For example:
+Infrastructure parent folder.  
+Example directory structure:
 ```
 ├── Domain
 │   ├── Module 1        # (e.g. Authentication) 
@@ -57,26 +68,28 @@ For example:
 │   │   ├── Repository 
 │   └── etc.
 ```
-In bigger projects with lots of folders and modules, this approach makes it unnecessarily 
-more difficult to maintain and keep an overview. 
+#### The issue with this approach
+Having the layers separated first and then the modules in each layer 
+makes it unnecessarily more difficult to maintain and keep an overview, 
+especially for projects that have lots of folders and modules.
 
 If a new feature or module is added or changed, the developer has to jump between 
-the Domain and Infrastructure folders to make the necessary changes.  
-Scrolling between those different "Layer-folders" with identical module sub-folders is not 
-efficient in the practical world.
+the Domain and Infrastructure folders to make the changes.  
+Scrolling between those different "layer-folders" and searching the right module folders in each layer 
+is not efficient in the practical world.
 
-This is where the vertical slice architecture comes to the rescue.
+There is a clean solution to this, and it's called the vertical slice architecture.
 
 ### Vertical Slice Architecture
-Instead of separating the layers first and then have module folders in each layer, 
+Instead of separating the layers first and then the module folders in each layer, 
 the vertical slice architecture suggests having the module folders in the same parent folder
-(in our case "Domain") and separate the layers inside each module folder.  
+(for example, "Domain") and **separate the layers inside each module folder**.  
 Every module is now a "Slice" containing all the layers by itself.  
 
 To have an even more concise and less cluttered codebase, the "Infrastructure" keyword can be 
 eliminated as long as the devs are aware that its components (e.g. "Repository") inherently belong 
-to a different layer than the Domain, business logic components (e.g. "Service").  
-The directory structure of before could look like this now:  
+to a different layer than the Domain components (e.g. "Service").  
+The directory structure of before would look like this now:  
 ```
 ├── Domain
 │   ├── Module 1        # Slice
@@ -92,12 +105,12 @@ Components of the Application layer such as Actions could also be present in eac
 but I have made the design choice to keep this whole layer separate in its own 
 `src/Application` folder for now.  
 This is to distinguish the components of that layer very clearly.    
-This way of separating the layers of the architecture is still relatively new to me, and I don't
-have a solution yet that makes it clear that every Application component belongs to an own 
-separate layer. See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure) for the entire directory structure.
+
+See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure) for 
+the entire directory structure of this project.
 
 ### Flowchart
-![image](https://github.com/samuelgfeller/slim-example-project/assets/31797204/39488dff-73d8-4a6d-bf38-b340b2a4a604)
+![image](https://github.com/samuelgfeller/slim-example-project/assets/31797204/f88426a8-9ebe-4f52-a32a-2c5d8c012170)
 
 More on this topic: 
 * [Vertical Slice Architecture, not Layers! - Code Opinion - YouTube](https://youtu.be/L2Wnq0ChAIA?si=ka4lFy7GBRA4yjWo)
