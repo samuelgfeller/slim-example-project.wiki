@@ -1,4 +1,3 @@
-* [Introduction](#introduction)
 * [Installation](#installation)
 * [Configuration](#configuration)
 * [Adding Dependencies](#adding-dependencies)

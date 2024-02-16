@@ -1,4 +1,3 @@
-* [Introduction](#introduction)
 * [Single Page Application (SPA) vs Server Side Rendering (SSR)](#single-page-application-spa-vs-server-side-rendering-ssr)
 * [Choosing the Template Renderer](#choosing-the-template-renderer)
 * [Setup](#setup)

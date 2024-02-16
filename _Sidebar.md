@@ -43,4 +43,5 @@
  * [Libraries and Framework](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework)
  * [Dev journal](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal)
  * [Sources of knowledge](https://github.com/samuelgfeller/slim-example-project/wiki/Sources-of-knowledge)
+ * [Donate](https://github.com/samuelgfeller/slim-example-project/wiki/Donate)
 

@@ -13,7 +13,7 @@ is authenticated, figuring out the language of the user, enabling cross-origin r
 api endpoints or catching errors.
 
 #### Flowchart
-![middleware-flowchart](https://github.com/samuelgfeller/slim-example-project/assets/31797204/b56905e1-8401-4e43-94a0-4dc82e105fab)
+![middleware-flowchart](https://github.com/samuelgfeller/slim-example-project/assets/31797204/bc3f0567-c187-4c2f-8128-1313073d3b95)
 
 ## Middleware Stack
 The middlewares are defined in the file `middleware.php` and are loaded
