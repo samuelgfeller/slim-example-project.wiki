@@ -552,7 +552,7 @@ in all templates.
 
 These are added to the `PhpRenderer` instance by the `PhpRendererMiddleware`.
 
-This [middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware#middleware)
+This [middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware)
 also calls the `JsImportCacheBuster` if it's enabled to update the version
 GET parameters in the import statements of the JS files.
 

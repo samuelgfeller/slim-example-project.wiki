@@ -354,7 +354,7 @@ return [
 
 The `ErrorMiddleware` is added at the end of the middleware stack.
 It is important that it is the last middleware because, as explained in the
-[Routing and Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware#order-of-execution)
+[Routing and Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware#order-of-execution)
 chapter, that last middleware of the stack will be the first to be executed.
 
 File: `config/middleware.php`

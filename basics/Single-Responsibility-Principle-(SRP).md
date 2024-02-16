@@ -1,3 +1,10 @@
+* [Introduction](#introduction)
+* [Use case based approach](#use-case-based-approach)
+* [Why do it this way?](#why-do-it-this-way)
+* [The "classic" approach](#the-classic-approach)
+
+### Introduction
+
 This project strives to follow the five 
 [SOLID](https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design) 
 principles, and the first one is the Single Responsibility Principle. 
@@ -33,8 +40,8 @@ These are like "accessory" use cases inside a use case.
 Each of those "side services" should work independently and be potentially reusable.
 
 If we take the above example and say that the resource is a Client, the validation would be done
-in the `ClientValidator` service which may be available and used in other use cases inside the Client module
-such as updating a client. 
+in the `ClientValidator` service which may be available and used in other use cases of the Client module
+such as when updating a client. 
 
 The same goes for the authorization checker and the event logger.
 
@@ -56,7 +63,7 @@ They will be smaller, tailored to exactly one use case and easy to understand an
 I even find such specific classes easier to find (hint `CTRL + N` in PHPStorm) than 
 individual functions in big cluttered classes.
 
-I was the first being sceptical implementing this full-on. 
+At first, I was sceptical about implementing this full-on. 
 For instance, once when two use cases mostly needed the same data structure,
 I returned the same "result" data object from the 
 repository thinking it'd save me time.   
@@ -64,10 +71,10 @@ Documentation on why this was such a bad idea can be found
 in this [practical SRP example with DTOs](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#one-result-dto-per-use-case).
 
 **Instead of being scared to have too many classes or some duplications when use cases share 
-similarities, the fact that it's so much more simple to understand and maintain (because its 
+similarities, the fact that it's so much more simple to understand and maintain (because the 
 responsibilities are decoupled) easily outweigh those concerns**.
 
-### The "old" way
+### The "classic" approach
 My experience with big frameworks is limited, but I imagine a reason why we created 
 ORM Entities and big "manager" 
 classes that are used in many different use cases, is to centralize the data structure and make it 

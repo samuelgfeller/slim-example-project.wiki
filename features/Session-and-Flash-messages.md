@@ -38,7 +38,7 @@ For a full list of options see the [documentation](https://odan.github.io/sessio
 ### Session start middleware
 The library provides the `SessionsStartMiddleware` which should be added to the middleware stack
 right before the routing middleware after every middleware that might depend on session.  
-With the [reversed stack order](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware#order-of-execution) 
+With the [reversed stack order](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware#order-of-execution) 
 (LIFO) this ensures that the session is started before middlewares that need it are invoked.  
 
 File `config/middleware.php`

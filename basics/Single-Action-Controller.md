@@ -1,9 +1,16 @@
-After the [routing](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware)
-is done, a controller or in our case, an action is invoked that responds to the user action.  
+* [Action](#action)
+  * [Responder](#responder)
+  * [Action class example](#action-class-example)
+  * [Catching errors](#catching-errors)
+* [Naming Action Classes](#naming-action-classes)
 
+## Introduction
 Single Action Controller means
 that each action class serves a specific purpose or functionality within the application
-unlike classic controllers that may comprise multiple actions.
+unlike classic controllers that may comprise multiple use-cases.
+
+When the application receives a request, [routing](https://github.com/samuelgfeller/slim-example-project/wiki/Routing) 
+directs the request to the action that should be invoked which then returns the response.
 
 The reason actions are used over controllers is to be in line with the 
 [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP))
@@ -23,15 +30,14 @@ The client may expect different types of responses depending on the request.
 For example, a page request may expect an HTML response, while an Ajax request a
 JSON response or after for instance a login request, a redirect may be expected.
 
-To take this weight off the action, different responders take over the job of building 
+To take this weight off the action, different responders take over the job of building the
 HTTP Response in the desired format. This project currently implements three responders:
 * `JsonResponder.php`  for Ajax requests
 * `RedirectHandler.php` for redirects
 * `TemplateRenderer.php` for page requests where PHP-View templates are rendered 
 
-They can be added to the action via 
-[Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-injection) 
-and used to build the response.
+They can be [injected](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-injection) 
+into to the action and used to build the response like in the example below.
 
 ### Action class example
 All action classes have the same `__invoke` method with `$request` and `$response` parameters.  
@@ -82,10 +88,10 @@ catch this error and return a tailored response. Example can be found in
 the `LoginSubmitAction.php`.
 
 For generic errors that may be thrown in different actions and always require a similar 
-response (e.g. validation or authorization errors), 
-[middlewares](https://github.com/samuelgfeller/slim-example-project/wiki/Routing-and-middleware#middleware) 
-can be used to catch the errors and format the response accordingly to take this out of the actions.  
-Example: `ClientCreateAction.php`.
+response, 
+[middlewares](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware) 
+can be used to catch the errors and format the response accordingly
+(e.g. `ValidationExceptionMiddleware.php` or `ForbiddenExceptionMiddleware`).
 
 ## Naming Action Classes
 Actions are organized into "Page" and "Ajax" folders based on whether they 
@@ -95,7 +101,7 @@ The structure looks like this:
 ```
 ├── Application
 │   ├── Action
-│   │    ├── Module 1       # (e.g. Client)
+│   │    ├── Module       # (e.g. Client)
 │   │    │   ├── Ajax       # Actions for ajax requests with a json response
 │   │    │   ├── Page       # Actions that render pages
 │   │    └── etc.
@@ -103,13 +109,12 @@ The structure looks like this:
 
 The following rules should be taken into consideration when naming action classes:
 1. **Use Case Specific**: The action name should clearly indicate the use case it handles.
-The name of the resource should be the first word and in singular form (first word to be able to
-find it better on a project wide search).  
+The name of the resource should be the first word and in singular form (this is to be able to
+find them quickly on a project wide search).  
 For example, if an action handles updating a client, it could be named `ClientUpdateAction.php`.
 2. **Request Type Specific**: The action name should also indicate the type of request it handles.    
 For example, for fetch requests, `Fetch` could be used in the action name like `ClientFetchAction.php`.   
 For actions that display a page, the word `Page` should be in the action name like `LoginPageAction.php`.   
-Alternatively the word "Show" can also be used as it makes clear that a page is rendered `ShowUserProfileAction.php`. 
 4. **Suffix with "Action"**: `Action` at the end of the action names indicates that 
 the class is an action.
 5. **Prefix with "Api"**: Only for Api requests add `Api` at the beginning of the action name
@@ -117,7 +122,7 @@ to indicate that the request is made from another application via this interface
 
 Based on these guidelines, here are some examples for different types of requests:
 
-- Show page actions: `LoginPageAction.php`, `UserProfilePageAction.php`, `ShowUserProfileAction.php`
+- Show page actions: `LoginPageAction.php`, `UserProfilePageAction.php`
 - Fetch a collection of data: `ClientFetchListAction.php`, `NoteFetchListAction.php`
 - Read, get a specific set of data: `ClientReadAction.php`, `UserReadAction.php`
 - Submit/Process requests: `LoginSubmitAction.php`, `PasswordForgottenSubmitEmailAction.php`, 
@@ -125,7 +130,7 @@ Based on these guidelines, here are some examples for different types of request
 - Create requests: `ClientCreateAction.php`, `UserCreateAction.php`
 - Update requests: `ClientUpdateAction.php`, `NoteUpdateAction.php`
 - Delete requests: `ClientDeleteAction.php`, `NoteDeleteAction.php`
-- Api requests: `ApiClientCreateAction.php`,
+- Api requests: `ApiClientCreateAction.php`
 
 ## More on this topic
 * [The Beauty of Single Action Controllers - Dries Vints](https://driesvints.com/blog/the-beauty-of-single-action-controllers/).
