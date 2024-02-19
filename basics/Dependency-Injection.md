@@ -1,6 +1,7 @@
 * [What is Dependency Injection](#what-is-dependency-injection)
 * [Autowiring](#autowiring)
 * [Manual Configuration](#manual-configuration)
+* [Dependency Injection Container](#dependency-injection-container)
 
 ### What is Dependency Injection
 When coding, we need a way to access code from other files. For instance, when we want to create

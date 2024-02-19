@@ -1,11 +1,20 @@
+* [Configuration](#configuration)
+* [Usage](#usage)
+* [Asserting Logged Messages](#asserting-logged-messages)
+
+## Introduction
 Logging is the process of recording events or messages that occur while a program is running.
-These events or messages are typically written to a log file can be used for various purposes
-such as debugging, monitoring application performance, security, and auditing.
+These events or messages are typically written to a log file and can be used for various purposes
+including debugging, monitoring application performance, security and auditing.
 
 The [PSR-3](https://www.php-fig.org/psr/psr-3/) standard defines a common interface for logging libraries.
 
 The go-to library for logging in PHP is [Monolog](https://github.com/Seldaek/monolog).
 It is PSR-3 compliant and supports a variety of handlers and formatters.
+
+```bash
+composer require monolog/monolog
+```
 
 ### Log Levels
 The log level is used to determine the severity of the message.  
@@ -20,7 +29,6 @@ Examples: Use of deprecated APIs, undesirable things that are not necessarily wr
 * **Error**: Runtime errors.
 * **Critical**: Critical conditions. Example: Application component unavailable, unexpected exception.
 * **Alert**: Action must be taken immediately. Example: Entire website down, database unavailable, etc.
-This should trigger the SMS alerts and wake you up.
 * **Emergency**: Urgent alert. System is unusable.
 
 
@@ -44,11 +52,31 @@ $settings['logger'] = [
 ];
 ```
 
-### Container setup
+#### Disabling logging for testing
+To prevent the logger from writing to the log file during testing, 
+the test mode must be enabled in the testing configuration by setting 
+the config key `'test'` to `true`.
 
-To use the logger across the application via
-[dependency injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection),
-it has to be instantiated in the container with the configuration. 
+File: `config/env.test.php`
+
+```php
+// ...
+
+// Enable test mode for the logger
+$settings['logger']['test'] = true;
+```
+
+The section [setting the right environment](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#setting-the-right-environment)
+of the [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
+chapter details how the test environment values are loaded during testing.
+
+
+### Container Setup
+
+To use the logger across the application via dependency injection,
+it has to be instantiated in the 
+[container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)
+with the configuration. 
 That way, `LoggerInterface` resolves to the `Monolog\Logger` instance.
 
 The `RotatingFileHandler` is used to create a new log file every day with the date in the filename.
@@ -88,11 +116,12 @@ return [
 ```
 
 ## Usage
-To use the logger in the application, the PSR-3 `LoggerInterface` can be injected into a 
-class constructor.  
+To use the logger in the application, the PSR-3 `LoggerInterface` can be 
+[injected](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection) into 
+the constructor of the class that needs it.  
 
 The interface defines a method for each log level with the name of the level as the method name.
-The first parameter is the message to be logged, and the second one optionally accepts a 
+The first parameter is the message to be logged; the second one optionally accepts a 
 context array.
 
 File: `src/Domain/ExampleClass.php`
@@ -104,9 +133,12 @@ namespace App\Domain;
 
 use Psr\Log\LoggerInterface;
 
-class ExampleClass
+readonly class ExampleClass
 {
-    public function __construct(private readonly LoggerInterface $logger) {}
+    public function __construct(
+        private LoggerInterface $logger
+    ) {
+    }
 
     public function exampleFunction(): void
     {
@@ -122,25 +154,8 @@ class ExampleClass
 }
 ```
 
-### Disable logging for testing
-To prevent the logger from writing to the log file during testing, 
-the test mode must be enabled in the testing configuration by setting 
-the config key `'test'` to `true`.
 
-File: `config/env.test.php`
-
-```php
-// ...
-
-// Enable test mode for the logger
-$settings['logger']['test'] = true;
-```
-
-The section [setting the right environment](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#setting-the-right-environment)
-of the [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
-chapter details how the test environment values are loaded during testing.
-
-### Asserting logged messages
+## Asserting Logged Messages
 The monolog
 [`Monolog\Handler\TestHandler`](https://github.com/Seldaek/monolog/blob/main/src/Monolog/Handler/TestHandler.php)
 can be used to assert the logged messages during testing.
@@ -157,7 +172,7 @@ to assert the messages:
 The `TestHandler` can be retrieved from the `Monolog\Logger` instance with the `getHandlers()` method.
 
 Note: if another PSR-3 logger is used, the `getHandlers()` method and the `TestHandler` class 
-are not available. 
+are not available as they are monolog-specific. 
 
 File: `tests/Integration/ExampleClassTest.php`
 

@@ -10,6 +10,8 @@ The framework main files are located inside the directory `config/`.
 
 The project environment configuration values are inside `config/env/`. 
 
+All configuration files are loaded in the `config/settings.php` file. 
+
 ### Default Values
 The default and non-sensitive config values are inside `config/defaults.php`.  
 This file should contain all keys even the ones that would hold secret values

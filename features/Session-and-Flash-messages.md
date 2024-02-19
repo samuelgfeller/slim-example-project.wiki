@@ -1,26 +1,53 @@
+* [Setup](#setup)
+  * [Session start middleware](#session-start-middleware)
+* [Usage](#usage)
+  * [Store attribute](#store-attribute)
+  * [Get stored attribute](#get-stored-attribute)
+  * [Check if attribute exists](#check-if-attribute-exists)
+  * [Delete attribute](#delete-attribute)
+  * [Modify session itself](#modify-session-itself)
+* [Testing](#testing)
+* [Flash Messages](#flash-messages)
+
+## Introduction
 Sessions provide a way to retain user information throughout a user's interaction with a website.
 
 Unlike stateless protocols such as HTTP, which doesn't inherently retain information between requests, 
 sessions offer a way to associate data with a specific user across multiple page views.
 
-For this project, I've chosen a lightweight session handler that works well with PSR-7 HTTP messages
-and PSR-15 middlewares: [`odan/session`](https://github.com/odan/session).
+For this project, I've chosen the lightweight session handler 
+[odan/session](https://github.com/odan/session) which works well with PSR-7 HTTP messages
+and PSR-15 middlewares.
+
+```bash
+composer require odan/session
+```
 
 ## Setup
-There are two interfaces to handle sessions. `SessionManagerInterface` contains the methods to 
-handle the session itself and `SessionInterface` the methods to handle the session data.
+The library provides two interfaces to define session handling:
 
-Both have to be setup in the 
-[DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
-in the `config/container.php` file.
+* `SessionManagerInterface` contains the methods to handle the session itself 
+* `SessionInterface` the methods to handle the session data
+
+Both are added to the 
+[DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container) 
+in the `config/container.php` file to resolve to the `PhpSession` class.
 ```php
-SessionManagerInterface::class => function (ContainerInterface $container) {
-    return $container->get(SessionInterface::class);
-},
-SessionInterface::class => function (ContainerInterface $container) {
-    $options = $container->get('settings')['session'];
-    return new PhpSession($options);
-},
+use Odan\Session\SessionInterface;
+use Odan\Session\SessionManagerInterface;
+use Odan\Session\PhpSession;
+
+return [
+    // ...
+    SessionManagerInterface::class => function (ContainerInterface $container) {
+        return $container->get(SessionInterface::class);
+    },
+    SessionInterface::class => function (ContainerInterface $container) {
+        $options = $container->get('settings')['session'];
+        return new PhpSession($options);
+    },
+    // ...
+];
 ```
 
 These are the settings used in this project:  
@@ -58,15 +85,19 @@ container before can
 be [injected](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
 in the constructor.
 ```php
+namespace App\Application\Action\Example;
+
 use Odan\Session\SessionInterface;
-// ...
+
+readonly class ExampleAction
+{
     public function __construct(
-        // ...
-        private readonly SessionInterface $session,
+        private SessionInterface $session,
     ) {
     }
+}
 ```
-The `SessionInterface` provide methods to store and retrieve the session data: 
+The `SessionInterface` defines methods to store and retrieve the session data.
 
 ### Store attribute
 ```php
@@ -97,16 +128,21 @@ $this->session->delete('key_name');
 $this->session->clear();
 ```
 
-### Modifying session itself
+### Modify session itself
 To modify the session itself, the `SessionManagerInterface` has to be used. 
 ```php
+
+namespace App\Application\Action\Example;
+
 use Odan\Session\SessionManagerInterface;
-// ...
-    __construct(
-        // ...
-        private readonly SessionManagerInterface $sessionManager,
+
+readonly class ExampleAction
+{
+    public function __construct(
+        private SessionManagerInterface $sessionManager,
     ) {
     }
+}
 ```
 This interface contains the following methods among others:
 ```php
@@ -118,7 +154,7 @@ $this->sessionManager->regenerateId();
 $this->sessionManager->destroy();
 ```
 
-### Testing
+## Testing
 For testing, instead of using the `PhpSession` class, the container key `SessionInterface` 
 can be set to return a `MemorySession` instance.
 
@@ -138,14 +174,14 @@ Now the session data can be accessed and handled in the test functions.
 ```php
 public function testFunction(): void
 {
-    // Get user id
-    $this->container->get(SessionInterface::class)->get('user_id'));
     // Set user id
     $this->container->get(SessionInterface::class)->set('user_id', 1));
+    // Get user id
+    $this->container->get(SessionInterface::class)->get('user_id'));
     // ...
 }
 ```
-## Flash messages
+## Flash Messages
 Flash messages are typically used to display temporary messages to users 
 after a specific action has been performed.  
 Flash messages created by the server are displayed on the next page the user visits.
@@ -168,7 +204,7 @@ $flash->all();
 On each page load, the 
 [template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
 loads the `templates/layout.html.php` file which fetches the flash message template that displays
-the flash messages in the page.
+the flash messages on the page.
 
 File `templates/layout/flash-messages.html.php`
 ```php

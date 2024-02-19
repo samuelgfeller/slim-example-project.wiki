@@ -1,10 +1,30 @@
-Every form that users submit should be validated on the server side to make sure that its 
+* [Performing Validation](#performing-validation)
+    * [Validator instantiation](#validator-instantiation)
+    * [Adding validation rules](#adding-validation-rules)
+        * [Require presence](#require-presence)
+        * [Null values](#null-values)
+        * [Create and update mode](#create-and-update-mode)
+        * [Optional fields](#optional-fields)
+        * [Required fields](#required-fields)
+        * [Custom rules](#custom-rules)
+    * [Example](#example)
+    * [Executing the validation](#executing-the-validation)
+* [Validation Error Handling](#validation-error-handling)
+* [Testing Validation](#testing-validation)
+
+## Introduction
+Every form or value that users submit should be validated on the server to make sure that its 
 in the expected format and prevent malicious data from being inserted into the database.
 
-CakePHP's lightweight validation library makes validation quite easy and straightforward.
-It has a flexible rule system that supports a wide range of validation rules out of the box.
+CakePHP's lightweight [validation library](https://github.com/cakephp/validation) 
+makes validation quite easy and straightforward.
+It has a flexible ruling system that supports a wide range of validation rules out of the box.
 
-## Performing validation
+```bash
+composer require cakephp/validation
+```
+
+## Performing Validation
 ### Validator instantiation
 To begin the validation process, a validator object has to be instantiated.
 ```php
@@ -16,30 +36,15 @@ $validator = new Validator();
 ### Adding validation rules
 Validation rules can be added to the validator object with chained method calls that stand for 
 the wanted rules. The first argument is always the field name, and the others vary on the 
-validation rule behind the method.
+validation rule of the method.
 
 #### Require presence
 There is an important distinction to be made between if a field key is required to be present in
-the submitted values or if the field value is required to not be not empty.
+the submitted values or if the field value is required to not be empty.
 
 The `requirePresence()` method is used to check if a field key is present but not if its empty.
-An empty string, for instance, is considered as present.
-
-#### Create and update mode
-
-Required values during a creation request may not be required to be present in the validated array 
-during an update when only the updated key-value is sent to the server.   
-For this distinction, 
-the function that contains the validator and executes the validation has a second bool 
-parameter `isCreateMode` which is added to the `requirePresence` rule as 
-a second argument:   
-```php
-requirePresence('field_name', $isCreateMode, 'Custom error message')  
-```
-If `$isCreateMode` is false, the field presence is not required.
-
-Note: radio buttons and checkboxes and potentially other fields are not sent over by the browser 
-if they don't contain a value, so they should never be required to be present if they're optional.
+An empty string, for instance, is considered as present. 
+Null values are another story.
 
 #### Null values
 If the value is `null` and the only rule is `requirePresence()`, it creates an error 
@@ -52,14 +57,30 @@ with `allowEmpty...()`.
 It's important to be aware of this when dealing with optional values, and sadly, this isn't well
 documented.
 
+#### Create and update mode
+
+Required values during a creation request may not be required to be present in the validated array 
+during an update when only the updated key-value is sent to the server.   
+For this distinction, a bool `isCreateMode` can be added to the `requirePresence` rule as 
+a second argument:   
+```php
+requirePresence('field_name', $isCreateMode, 'Custom error message')  
+```
+If `$isCreateMode` is `false`, the field presence is not required.
+
+Note: when submitting a form, radio buttons, checkboxes and potentially other fields are not 
+sent over by the browser 
+if they don't contain a value, so they should never be required to be present if they're optional.
+
 #### Optional fields
-I would recommend making the backend flexible and accepting `null` and empty strings
+I would recommend making the backend flexible and accepting both `null` and empty strings
 for optional values. 
-Especially because there is no out of the box rule for specifically allowing null values.
+Especially because there is no out-of-the-box rule for specifically allowing null values.
 
 We have to use the `allowEmptyString` method which allows for an empty string, `null`
-and potentially other values such as `false`, `0` and `"0"` but I haven't found that 
-in their [documentation](https://book.cakephp.org/5/en/core-libraries/validation.html#allowing-empty-fields).
+and potentially other values such as `false`, `0` and `"0"` but I haven't found
+[documentation](https://book.cakephp.org/5/en/core-libraries/validation.html#allowing-empty-fields)
+on this.
 
 #### Required fields
 Besides `requirePresence()` that should be used, I recommend using a `notEmpty...()` rule to 
@@ -144,37 +165,38 @@ $validator
 ;
 ```
 
-### Executing the validation 
+### Executing the validation
 To perform the validation and get the result, the `validate()` method must be called on the validator object
 with as argument the data to be validated.  
 The expected data format is an associative array with the field names as keys and the values as values.
 
 It returns an array with the validation errors if it fails or an empty array otherwise.
 ```php
-// Perform values with the client creation values retrieved from the request body
+// Perform validation with the client creation values retrieved from the request body
 $errors = $validator->validate($clientCreationValues);
 ```
 The `$errors` format is like this:
 ```php
 $errors = [
-   // 'field_name' => [
-   //     'validation_rule_name' => 'Validation error message for that field',
-   //     'other_validation_rule_name' => 'Another validation error message for that field',
-   // ],
+   'field_name' => [
+       'validation_rule_name' => 'Validation error message for that field',
+       'other_validation_rule_name' => 'Another validation error message for that field',
+   ],
    'first_name' => [
        'minLength' => 'Minimum length is 3',
    ],
    'email' => [
-       // Key was not present
+       // Key was not present, requirePresence rule failed
        '_required' => 'This field is required',
    ],
 ];
 ```
 
-## Error handling
+## Validation Error Handling
 
 ### Throwing the exception
-Right after the validation is performed a `ValidationException` is thrown if there are any errors.
+Right after the validation is performed a `ValidationException` is thrown if there are any errors
+that can be caught in the middleware and transformed into a JSON response.
 ```php
 if ($errors) {
     throw new ValidationException($errors);
