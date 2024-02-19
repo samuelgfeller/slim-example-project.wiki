@@ -1,4 +1,4 @@
-* [Service](#service)
+* [Service Classes](#service-classes)
   * [Naming service classes](#naming-service-classes)
 * [Data Transfer Object (DTO)](#data-transfer-object-dto)
   * [Serialization](#serialization)
@@ -17,9 +17,9 @@ and other adapters such as the
 [mailer](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing) before returning to the 
 [Application](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture#application) layer.
 
-In this project, the Domain mainly contains DTOs and services.
+In this project, the Domain mainly contains services and DTOs.
 
-## Service
+## Service Classes
 The application logic happens here. Services are "do-er" classes that
 have one specific job to do.  
 

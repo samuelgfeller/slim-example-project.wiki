@@ -1,3 +1,26 @@
+* [Introduction](#introduction)
+* [Naming Repositories](#naming-repositories)
+* [Repository Content](#repository-content)
+* [Database access with the CakePHP Query Builder](#database-access-with-the-cakephp-query-builder)
+  * [Basic operations with the Query Builder](#basic-operations-with-the-query-builder)
+    * [Select query](#select-query)
+    * [Where condition](#where-condition)
+    * [Advanced where conditions](#advanced-where-conditions)
+    * [Join query](#join-query)
+    * [Update query](#update-query)
+    * [Insert query](#insert-query)
+    * [Delete query](#delete-query)
+  * [Crucial additions](#crucial-additions)
+    * [Debugging](#debugging)
+    * [Using a column as a value](#using-a-column-as-a-value)
+    * [Functions](#functions)
+    * [Function arguments](#function-arguments)
+    * [Custom Functions](#custom-functions)
+    * [Raw SQL expressions](#raw-sql-expressions)
+    * [Binding values](#binding-values)
+
+
+## Introduction
 Repository classes mediate between the application's domain/business logic and
 the data access logic, typically a database.  
 They handle all interactions with the data source, such as a database,
@@ -5,7 +28,7 @@ file system, or other external services.
 The primary purpose of a repository is to encapsulate the logic required to access
 the data and provide a simplified interface to the rest of the application.
 
-## Naming
+## Naming Repositories
 
 Just like every component of this project, repositories should follow the
 [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)).  
@@ -18,7 +41,7 @@ to differentiate it.
 For example, if the `ClientCreator` service wants to insert a client into the database, a
 `ClientCreatorRepository` has to exist.
 
-## Content
+## Repository Content
 
 Every public method of a repository contains a data access query that is prepared and executed.
 
@@ -28,7 +51,36 @@ or an array.
 
 Business logic should be kept outside the repository.
 
-# Database access with the CakePHP Query Builder
+### Example
+```php
+<?php
+
+namespace App\Domain\Client\Repository;
+
+use App\Infrastructure\Factory\QueryFactory;
+
+readonly class ClientCreatorRepository
+{
+    public function __construct(
+        private QueryFactory $queryFactory
+    ) {
+    }
+
+    /**
+     * Insert client in database.
+     *
+     * @param array $data keys are the column names
+     * 
+     * @return int lastInsertId
+     */
+    public function insertClient(array $data): int
+    {
+        return (int)$this->queryFactory->insertQueryWithData($data)->into('client')->execute()->lastInsertId();
+    }
+}
+```
+
+# Database Access with the CakePHP Query Builder
 
 For security reasons, a query builder is used in this project for database access.
 
@@ -37,12 +89,12 @@ CakePHP's `cakephp/database` library offers an efficient query builder with user
 The documentation can be found [here](https://book.cakephp.org/5/en/orm/query-builder.html).
 Below is a head-start.
 
-The repositories work with the `QueryFactory` utility class,
-that offers an additional abstraction layer to the query builder library.
+The repositories work with the `src/Infrastructure/Factory/QueryFactory.php` utility class,
+that offers an additional abstraction layer to the query builder library.  
 It manages the connection and provides the default CRUD query instances and some custom ones for
 insertion and deletion.
 
-## Basic operations with the Query Builder
+## Basic Operations with the Query Builder
 
 ### Select query
 
@@ -54,6 +106,8 @@ $results = $query->select(['field1', 'field2'])->from('table')->where(['id' => $
 ### Where condition
 
 The function `where()` accepts an array of AND conditions.
+
+The array values are escaped and bound to the query, but the keys are not.
 
 ```php
 $query->where(['id' => $id, 'name' => $name]);
@@ -105,10 +159,16 @@ $query->where(['field1 >' => $value1, 'field2 <' => $value2]);
 ### Advanced where conditions
 
 I recommend reading the documentation page 
-[Advanced Conditions](https://book.cakephp.org/5/en/orm/query-builder.html#advanced-conditions).
+[Advanced Conditions](https://book.cakephp.org/5/en/orm/query-builder.html#advanced-conditions) 
+and [SQL Injection Prevention](https://book.cakephp.org/5/en/orm/query-builder.html#sql-injection-prevention).
 
-Here is an example of a more complex where condition with 
-[bound](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#binding-values) values:
+The array in the `where()` method also accepts single strings as conditions which
+are inserted into the generated query as-is.   
+This means that they can be used as raw SQL expressions, but it also means that they are
+vulnerable to SQL injection when untrusted values are used.
+
+When using values in such a context, they should be
+[bound](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#binding-values):
 
 ```php
 $query->where([
@@ -122,12 +182,11 @@ $query->where([
 ### Join query
 
 ```php
-$results = $query->select(['field1', 'field2'])->from('table')->join(
-        ['table2' => 'table2.id = table.foreign_key']
-    )->execute()->fetchAll('assoc');
+$results = $query->select(['field1', 'field2'])->from('table')
+    ->join(['table2' => 'table2.id = table.foreign_key'])->execute()->fetchAll('assoc');
 ```
 
-#### More complex join query
+#### Joining multiple tables
 
 ```php
 $results = $query->select(['field1', 'field2'])->from('table')->join(
@@ -156,7 +215,7 @@ return $query->insert(['field1', 'field2'])->values(['value1', 'value2'])->into(
 
 #### Custom insert query
 
-The `QueryFactory` class provides two methods to facilitate the insertion of data into a database:
+The `QueryFactory` class contains two methods to facilitate the insertion of data into a database:
 
 1. Insert a single row of data
    ```php
@@ -228,7 +287,8 @@ $query->where(['table.field1' => $query->identifier('table.field2')]);
 ### Functions
 
 CakePHP offers abstraction for some commonly used SQL functions.  
-These can be accessed with the `func()` method followed by the function name.  
+These can be accessed with the `func()` method followed by the function name.
+
 For example, to count the number of rows in a table, the `count()` function can be used like this:
 
 ```php
@@ -238,9 +298,11 @@ $query->select(['count' => $query->func()->count('*')]);
 Documentation: [Using SQL Functions](https://book.cakephp.org/5/en/orm/query-builder.html#using-sql-functions).
 
 ### Function arguments
+The advantage of using the `func()` method is that it automatically binds 
+the arguments making them safe from SQL injection.
 
-When providing arguments for SQL functions, there are other ways to reference columns
-or literals than the `identifier()` method.
+When the arguments should be interpreted as-is, they have to be specified as 
+literals or identifiers.
 
 Citing from the [documentation](https://book.cakephp.org/5/en/orm/query-builder.html#window-only-functions):
 > When providing arguments for SQL functions, there are two kinds of parameters you can use,
@@ -251,9 +313,14 @@ Citing from the [documentation](https://book.cakephp.org/5/en/orm/query-builder.
 
 Identifiers and literals can be specified by making a key-value pair with the key being the
 identifier or literal and the value `'identifier'` or `'literal'`.  
-Bound parameters are just added as values to the argument array.
 
-In the following example, `' - CAT: '` and `' - Age: '` the bound parameters.
+Bound parameters can just be added as values to the argument array.
+
+> Both `literal` and `identifier` arguments allow you to reference other columns and SQL literals while
+> identifier will be appropriately quoted if auto-quoting is enabled. If not marked as literal or
+> identifier, arguments will be bound parameters allowing you to safely pass user data to the function.
+
+In the following example, `' - CAT: '` and `' - Age: '` are bound parameters.
 
 ```php
 $concat = $query->func()->concat([
@@ -268,10 +335,6 @@ $concat = $query->func()->concat([
 ]);
 $query->select(['link_title' => $concat]);
 ```
-
-> Both `literal` and `identifier` arguments allow you to reference other columns and SQL literals while
-> identifier will be appropriately quoted if auto-quoting is enabled. If not marked as literal or
-> identifier, arguments will be bound parameters allowing you to safely pass user data to the function.
 
 The above example generates something like this in MySQL.
 
@@ -321,7 +384,7 @@ FROM `table`
 Sometimes we need to use a plain SQL expression in a query.  
 This should be used with caution because the QueryBuilder does not escape anything that is passed to
 the `newExpr()` method (unlike `func()`), meaning it's vulnerable to SQL injection.   
-Unsafe values must be [bound]().
+Unsafe values must be [bound](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#binding-values).
 
 ```php
 $query->newExpr('DATE_SUB(NOW(), INTERVAL 1 DAY)');
@@ -331,8 +394,8 @@ Documentation: [Raw Expressions](https://book.cakephp.org/5/en/orm/query-builder
 
 ### Binding values
 
-When potentially unsafe values from outside are used somewhere 
-, they should be .  
+When potentially unsafe values from outside are used in a context where
+SQL is interpreted as-is, they have to be bound.  
 This can be done with a named placeholder preceded by a colon `:placeholder` in the expression.
 
 ```php
