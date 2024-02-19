@@ -25,13 +25,16 @@ Application, Domain and Infrastructure.
 The Application layer is the top-most layer and contains the code that is responsible 
 to deal with everything going out to the client or coming into the application after 
 the front-controller.  
-It contains middlewares, handles HTTP requests, handles errors and returns the HTTP response.  
+It contains [middlewares](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware), 
+handles HTTP requests ([Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)), 
+handles errors and returns the HTTP response.  
 
 The Application layer is responsible for orchestrating the execution of business operations, 
 delegating the actual business logic to the Domain layer.
 
 ### Domain
-The Domain layer is the heart of the application encapsulating the core business logic 
+The [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain) 
+layer is the heart of the application encapsulating the core business logic 
 and rules.  
 Essential concepts and behaviours for the application to run as desired are defined here.
 It contains the service classes, DTOs, value objects, exceptions and is responsible for the
@@ -110,7 +113,7 @@ See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-
 the entire directory structure of this project.
 
 ### Flowchart
-![image](https://github.com/samuelgfeller/slim-example-project/assets/31797204/f88426a8-9ebe-4f52-a32a-2c5d8c012170)
+![image](https://github.com/samuelgfeller/slim-example-project/assets/31797204/f7fa445c-b35c-43b4-914c-b97aff485897)
 
 More on this topic: 
 * [Vertical Slice Architecture, not Layers! - Code Opinion - YouTube](https://youtu.be/L2Wnq0ChAIA?si=ka4lFy7GBRA4yjWo)

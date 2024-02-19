@@ -1,9 +1,21 @@
-The [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture#domain) 
-is the center layer that contains the core business logic of the
-application.  
+* [Service](#service)
+  * [Naming service classes](#naming-service-classes)
+* [Data Transfer Object (DTO)](#data-transfer-object-dto)
+  * [Serialization](#serialization)
+  * [DTO containing an item data](#dto-containing-an-item-data)
+  * [Result DTO containing aggregate data](#result-dto-containing-aggregate-data)
+  * [DTO containing a collection of items](#dto-containing-a-collection-of-items)
+
+## Introduction
+
+The Domain is the 
+[center layer](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture#domain) 
+and contains the core business logic of the application.  
 It makes all the calculation and coordinates with the infrastructure's database
-[repositories](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder) or other adapters such as the 
-[mailer](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing) before returning to the Application layer.
+[repositories](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder) 
+and other adapters such as the 
+[mailer](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing) before returning to the 
+[Application](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture#application) layer.
 
 In this project, the Domain mainly contains DTOs and services.
 
@@ -17,12 +29,15 @@ This means that each service is responsible for only one purpose which often mea
 having only one public method.  
 More than three public methods are a warning sign that SRP is not being followed properly.
 
-For example, the sole task of the `ClientCreator` service is calling 
+For example, the sole task of the `ClientCreator` service, is calling 
 the relevant other necessary services and infrastructure adapters (e.g. repository) 
 to create a new client and a little bit of related logic. 
 This includes calling the `ClientValidator` (whose only responsibility is to validate
 client values), checking if the user that submitted the request has permission
-to create a new client (Authorization), and calling the repository to save the client
+to create a new client (
+[Authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization)), 
+and calling the [repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder) 
+to save the client
 values to the database.
 
 Instead of having big service classes that do everything, methods should
@@ -32,7 +47,7 @@ reusability, is easier to understand and makes the code more maintainable and te
 ### Naming service classes
 Services should be named after the action they perform. Suitable for this are so-called
 "agent nouns". They denote something that performs or is responsible for an action
-and are formed by adding the suffix "-er" or "or" to a verb.  
+and are formed by adding the suffix "-er" or "-or" to a verb.  
 
 The first part of the service name should be the name of the "thing" that it is
 working with, and the second part is a verb that describes what the service does,
@@ -46,14 +61,13 @@ mechanisms.
 They are simple objects that don't contain any business logic.
 As the name suggests, they can be used to transfer data between different layers.
 
-Attributes are public to facilitate the access towards them. Getters and Setters for each value
-would only bloat the class. 
+Attributes are public to facilitate the access to the attributes. 
+Getter and setter methods for each value would unnecessarily bloat the class. 
 
-The constructor accepts an array with all values to populate the object for convenience when 
-receiving data from the database or other sources.  
-This does put the responsibility of filling the object to DTO itself and is a design choice
-I've made for now, but people have [different opinions](https://github.com/odan/slim4-skeleton/commit/7566566771bd6303ea6c435618770eeb1e05d78b#commitcomment-75785285) 
-on this. You have to know for yourself where you want to populate the DTO.
+The constructor accepts an array with the values to populate the object. 
+This is for convenience when receiving data from the database or other sources.  
+It does put the responsibility of filling the object to DTO itself and is a design choice
+I've made for now. 
 
 In this project, different types of DTOs are being used. Examples follow.
 
@@ -65,7 +79,7 @@ This can be done by implementing the `\JsonSerializable` interface and adding a 
 The return value of this method will be used when doing `json_encode()` on the object.
 
 If the Repository wants to insert the Data into the database, it needs to be serialized to an array. 
-In this project, this is done in a `toArrayForDatabase` method ("ForDatabase" suffix to make it clear 
+This is done in a `toArrayForDatabase` method ("ForDatabase" suffix to make it clear 
 that the array keys must be identical with the database table column names). 
 
 ### DTO containing an item data
@@ -74,11 +88,9 @@ be named after it with the suffix "Data".
 
 For example, the `ClientData` DTO contains the values of the `client` table.
 
-This is an example of the "item" client data-object:
+This is an example of the client "item" object:
 ```php
 namespace App\Domain\Client\Data;
-
-use App\Domain\Client\Enum\ClientVigilanceLevel;
 
 /** Simplified Client Item DTO*/
 class ClientData implements \JsonSerializable
@@ -94,10 +106,13 @@ class ClientData implements \JsonSerializable
         $this->birthdate = isset($clientData['birthdate']) ? new \DateTimeImmutable($clientData['birthdate']) : null;
     }
 
+    /**
+     * Serialize DTO to array for database
+     * @return array keys must be identical with the database table column names
+     */
     public function toArrayForDatabase(): array
     {
-        $clientArray = [
-            // id set below
+        return [
             'first_name' => $this->firstName,
             'last_name' => $this->lastName,
             // If birthdate not null, return given format
@@ -105,6 +120,10 @@ class ClientData implements \JsonSerializable
         ];
     }
 
+    /**
+     * Define how json_encode() should serialize the object
+     * @return array in the format expected by the frontend
+     */
     public function jsonSerialize(): array
     {
         return [
@@ -121,8 +140,8 @@ DTOs may also contain other data that is not directly related to the item but ne
 in a specific use case. For instance, when displaying the client read page, privileges are 
 relevant for the renderer to display the correct buttons.
 
-The second type of DTOs is suffixed with "Result" to make it clear that the DTO acts as a
-specific "Result" object. 
+This second type of DTOs is suffixed with "Result" to make it clear that the DTO acts as a
+specific "result" object. 
 
 If it contains the same values as the base item object, it can extend the item DTO so that the 
 attributes don't have to be defined twice. 
@@ -150,8 +169,11 @@ class ClientReadResult extends ClientData
         $this->clientStatusPrivilege = $privileges['client_status'] ?? null;
         $this->assignedUserPrivilege = $privileges['assigned_user'] ?? null;
     }
-    
-        public function jsonSerialize(): array
+    /**
+     * Define how json_encode() should serialize the object
+     * @return array in the format expected by the frontend
+     */
+    public function jsonSerialize(): array
     {
         return array_merge(parent::jsonSerialize(), [
             'mainDataPrivilege' => $this->mainDataPrivilege?->value,
@@ -170,28 +192,29 @@ This makes it hard to maintain because:
  can lead to unexpected side effects if not every use case is meticulously tested. 
 2. There would be multiple reasons (as many as there are use cases using it) for it to change so 
 more things likely to go wrong.
-3. Every use case would probably need its own attributes or workarounds 
+3. Every use case would probably grow into needing its own attributes or workarounds 
 which quickly clutters the Result object and makes it more complex and less flexible for bug-free changes.
 It's a vicious circle.
+4. In the best case, it's more work to maintain properly because a lot more can go wrong. 
+In the worst case, it's a ticking time bomb.
 
 This is why 
 the [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)), 
 and high cohesion is so important.
 
-So in the best case, it's more work to maintain properly because a lot more can go wrong. 
-In the worst case, it's a ticking time bomb.
-
-I was guilty of using the same Result DTO for more than one purpose for "convenience".
+I was guilty of using the same Result DTO for more than one purpose for "convenience"
+because client read result and client list result shared some similarities.
 More on this [here](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal#split-clientresult-into-use-case-specific-dtos).
 
 ### DTO containing a collection of items
-Result DTOs are useful when a single resource is needed.  
-But when the client expects a list of items, a DTO containing a collection of items
-or "result" objects is needed. 
+Result DTOs are useful when a single resource is needed.
+But when the client expects a list of items, a third type of DTO containing a collection of items
+or "result" objects is useful. 
 
-These DTOs should be called after the Result DTO they are carrying suffixed with the word "Collection".
+These DTOs should be called after the main "Result" DTOs they are carrying 
+suffixed with the word "Collection".
 
-Example of a DTO with a collection of ClientListResult objects:
+Example of a DTO with a collection of `ClientListResult` objects:
 ```php
 namespace App\Domain\Client\Data;
 
@@ -200,6 +223,10 @@ class ClientListResultCollection
     // Collection of ClientListResult objects
     /** @var ClientListResult[]|null */
     public ?array $clients = [];
+    
+    // Statuses and a list of users that can be assigned are needed for dropdown options
+    public ?array $statuses;
+    public ?array $users;
 }
 ```
 

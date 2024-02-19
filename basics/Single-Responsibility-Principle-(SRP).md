@@ -1,7 +1,6 @@
-* [Introduction](#introduction)
 * [Use case based approach](#use-case-based-approach)
 * [Why do it this way?](#why-do-it-this-way)
-* [The "classic" approach](#the-classic-approach)
+* [The "classic" approach](#the-classic-way)
 
 ### Introduction
 
@@ -74,7 +73,7 @@ in this [practical SRP example with DTOs](https://github.com/samuelgfeller/slim-
 similarities, the fact that it's so much more simple to understand and maintain (because the 
 responsibilities are decoupled) easily outweigh those concerns**.
 
-### The "classic" approach
+### The "classic" way
 My experience with big frameworks is limited, but I imagine a reason why we created 
 ORM Entities and big "manager" 
 classes that are used in many different use cases, is to centralize the data structure and make it 
