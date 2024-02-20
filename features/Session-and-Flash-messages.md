@@ -52,7 +52,7 @@ return [
 
 These are the settings used in this project:  
 
-File `config/defaults.php`
+File: `config/defaults.php`
 ```php
 $settings['session'] = [
     'name' => 'slim-example-project',
@@ -68,7 +68,7 @@ right before the routing middleware after every middleware that might depend on 
 With the [reversed stack order](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware#order-of-execution) 
 (LIFO) this ensures that the session is started before middlewares that need it are invoked.  
 
-File `config/middleware.php`
+File: `config/middleware.php`
 ```php
 return function (App $app) {
 
@@ -89,7 +89,7 @@ namespace App\Application\Action\Example;
 
 use Odan\Session\SessionInterface;
 
-readonly class ExampleAction
+final readonly class ExampleAction
 {
     public function __construct(
         private SessionInterface $session,
@@ -136,7 +136,7 @@ namespace App\Application\Action\Example;
 
 use Odan\Session\SessionManagerInterface;
 
-readonly class ExampleAction
+final readonly class ExampleAction
 {
     public function __construct(
         private SessionManagerInterface $sessionManager,
@@ -158,7 +158,7 @@ $this->sessionManager->destroy();
 For testing, instead of using the `PhpSession` class, the container key `SessionInterface` 
 can be set to return a `MemorySession` instance.
 
-File `tests/Traits/AppTestTrait.php`
+File: `tests/Traits/AppTestTrait.php`
 ```php
 
 protected function setUp() {
@@ -206,7 +206,7 @@ On each page load, the
 loads the `templates/layout.html.php` file which fetches the flash message template that displays
 the flash messages on the page.
 
-File `templates/layout/flash-messages.html.php`
+File: `templates/layout/flash-messages.html.php`
 ```php
 <?php
 /** @var \Odan\Session\FlashInterface $flash */

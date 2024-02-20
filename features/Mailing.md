@@ -166,15 +166,15 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
 // Test sender score: https://www.mail-tester.com/
-class Mailer
+final readonly class Mailer
 {
     private ?int $loggedInUserId;
 
     public function __construct(
-        private readonly MailerInterface $mailer,
-        private readonly PhpRenderer $phpRenderer,
-        private readonly EmailLoggerRepository $emailLoggerRepository,
-        private readonly UserNetworkSessionData $userNetworkSessionData
+        private MailerInterface $mailer,
+        private PhpRenderer $phpRenderer,
+        private EmailLoggerRepository $emailLoggerRepository,
+        private UserNetworkSessionData $userNetworkSessionData
     ) {
         $this->loggedInUserId = $this->userNetworkSessionData->userId ?? null;
     }

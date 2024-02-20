@@ -213,12 +213,12 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
 
-final class NonFatalErrorHandlerMiddleware implements MiddlewareInterface
+final readonly class NonFatalErrorHandlerMiddleware implements MiddlewareInterface
 {
     private bool $displayErrorDetails;
     private bool $logErrors;
 
-    public function __construct(bool $displayErrorDetails, bool $logErrors, private readonly LoggerInterface $logger)
+    public function __construct(bool $displayErrorDetails, bool $logErrors, private LoggerInterface $logger)
     {
         $this->displayErrorDetails = $displayErrorDetails;
         $this->logErrors = $logErrors;
@@ -464,7 +464,7 @@ use Slim\Exception\HttpException;
 use Slim\Views\PhpRenderer;
 use Throwable;
 
-readonly class DefaultErrorHandler
+final readonly class DefaultErrorHandler
 {
     private string $fileSystemPath;
 

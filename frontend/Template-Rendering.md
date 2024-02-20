@@ -221,10 +221,10 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Slim\Views\PhpRenderer;
 
-final class HomeAction
+final readonly class HomeAction
 {
     public function __construct(
-        private readonly PhpRenderer $renderer,
+        private PhpRenderer $renderer,
     ) {}
 
     public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface 
@@ -575,19 +575,19 @@ use Slim\Interfaces\RouteParserInterface;
 use Slim\Routing\RouteContext;
 use Slim\Views\PhpRenderer;
 
-final class PhpRendererMiddleware implements MiddlewareInterface
+final readonly class PhpRendererMiddleware implements MiddlewareInterface
 {
     private array $publicSettings;
     private bool $devSetting;
     private array $deploymentSettings;
 
     public function __construct(
-        private readonly App $app,
-        private readonly PhpRenderer $phpRenderer,
-        private readonly SessionInterface $session,
-        private readonly JsImportCacheBuster $jsImportCacheBuster,
+        private App $app,
+        private PhpRenderer $phpRenderer,
+        private SessionInterface $session,
+        private JsImportCacheBuster $jsImportCacheBuster,
         Settings $settings,
-        private readonly RouteParserInterface $routeParser
+        private RouteParserInterface $routeParser
     ) {
         $this->publicSettings = $settings->get('public');
         $this->devSetting = $settings->get('dev');
@@ -659,7 +659,7 @@ use App\Domain\Validation\ValidationException;
 use Psr\Http\Message\ResponseInterface;
 use Slim\Views\PhpRenderer;
 
-readonly class TemplateRenderer
+final readonly class TemplateRenderer
 {
     public function __construct(private PhpRenderer $phpRenderer) 
     {
@@ -729,7 +729,7 @@ namespace App\Application\Renderer;
 
 use Psr\Http\Message\ResponseInterface;
 
-readonly class JsonEncoder
+final readonly class JsonEncoder
 {
 
     public function encodeAndAddToResponse(
@@ -763,7 +763,7 @@ namespace App\Application\Renderer;
 use Psr\Http\Message\ResponseInterface;
 use Slim\Interfaces\RouteParserInterface;
 
-readonly class RedirectHandler
+final readonly class RedirectHandler
 {
 
     public function __construct(private RouteParserInterface $routeParser)

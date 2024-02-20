@@ -148,10 +148,10 @@ This is an example of a validation exception middleware that catches any
 `ValidationException` from the
 application and responds with a JSON response: 
 ```php
-class ValidationExceptionMiddleware implements MiddlewareInterface
+final readonly class ValidationExceptionMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private readonly Responder $responder,
+        private Responder $responder,
     ) {
     }
 

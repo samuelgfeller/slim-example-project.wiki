@@ -133,7 +133,7 @@ namespace App\Domain;
 
 use Psr\Log\LoggerInterface;
 
-readonly class ExampleClass
+final readonly class ExampleClass
 {
     public function __construct(
         private LoggerInterface $logger

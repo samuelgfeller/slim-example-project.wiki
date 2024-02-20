@@ -1,24 +1,28 @@
-This application is designed to contain private information that
+
+
+## Introduction
+This application is designed to manage information that
 must be accessible only by authorized users.
 
 The pages are protected by authentication which requires the user to verify
 their identity via credentials (email and password).
 
-The use-case this application is made for doesn't require registration.
-The users are created by an administrator and receive an email with a link
-to activate their account.
+The initial use-case this application was made for doesn't require registration.
+The users are created by an administrator and then receive an email containing 
+an activation link.
 
-### Protect routes
+## Protected Routes
 
 Not strictly every route needs to be protected.
 For instance, the login page should be accessible without authentication otherwise
-the user wouldn't even be able to log in.
-The same goes for the password-forgotten page.
+the users wouldn't be able to log in.
+The same goes for the password-forgotten page etc.
 
-Routes that need authentication can be protected by adding `UserAuthenticationMiddleware` to the
+Routes that require users to be authenticated can be protected by adding 
+`UserAuthenticationMiddleware` to the
 route or route group definition.
 
-File `config/routes.php`
+File: `config/routes.php`
 
 ```php
 use Slim\App;
@@ -31,26 +35,36 @@ return function (App $app) {
     // Unprotected routes
     $app->get('/login', LoginPageAction::class)->setName('login-page');
     $app->post('/login', LoginSubmitAction::class)->setName('login-submit');
+    // Submit email for forgotten request
+    $app->post('/password-forgotten', \App\Application\Action\Authentication\Ajax\PasswordForgottenEmailSubmitAction::class)
+        ->setName('password-forgotten-email-submit');
+    // Set the new password page after clicking on email link with token
+    $app->get('/reset-password', \App\Application\Action\Authentication\Page\PasswordResetPageAction::class)
+        ->setName('password-reset-page');
+    // Submit new password after clicking on email link with token
+    $app->post('/reset-password', \App\Application\Action\Authentication\Ajax\NewPasswordResetSubmitAction::class)
+        ->setName('password-reset-submit');
     
     // Protected group
     $app->group('/users', function (RouteCollectorProxy $group) {
         // Users routes
-    })->add(UserAuthenticationMiddleware::class);
+    })->add(UserAuthenticationMiddleware::class); // Require authentication
     
     // Protected route
     $app->get('/clients/list', ClientListPageAction::class)
-    ->setName('client-list-page')
-    ->add(UserAuthenticationMiddleware::class);
+        ->setName('client-list-page')
+        ->add(UserAuthenticationMiddleware::class); // Require authentication
 };
 ```
+Documentation: [Routing](https://github.com/samuelgfeller/slim-example-project/wiki/Routing).
 
-### Authentication middleware
+### Authentication Middleware
 
 When added to a route or route group, the authentication middleware is
-responsable for checking if the user is authenticated and if not, redirecting
+responsable for checking if the user is logged in and if not, redirecting them
 to the login page.
 
-File `src/Application/Middleware/UserAuthenticationMiddleware.php`
+File: `src/Application/Middleware/UserAuthenticationMiddleware.php`
 
 ```php
 <?php
@@ -70,16 +84,16 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Interfaces\RouteParserInterface;
 
-final class UserAuthenticationMiddleware implements MiddlewareInterface
+final readonly class UserAuthenticationMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private readonly SessionManagerInterface $sessionManager,
-        private readonly SessionInterface $session,
-        private readonly JsonResponder $jsonResponder,
-        private readonly RedirectHandler $redirectHandler,
-        private readonly RouteParserInterface $routeParser,
-        private readonly ResponseFactoryInterface $responseFactory,
-        private readonly UserFinder $userFinder,
+        private  SessionManagerInterface $sessionManager,
+        private SessionInterface $session,
+        private JsonResponder $jsonResponder,
+        private RedirectHandler $redirectHandler,
+        private RouteParserInterface $routeParser,
+        private ResponseFactoryInterface $responseFactory,
+        private UserFinder $userFinder,
     ) {
     }
 
@@ -111,15 +125,11 @@ final class UserAuthenticationMiddleware implements MiddlewareInterface
         // Inform the user that he/she has to log in before accessing the page
         $this->session->getFlash()->add('info', 'Please login to access this page.');
 
-        $queryParams = [];
-        // Handling Redirect-to-route-if-unauthorized header for JSON requests redirect query params
-        // ...
-
         // If it's a JSON request, return 401 with the login url and its possible query params
         if ($request->getHeaderLine('Content-Type') === 'application/json') {
             return $this->jsonResponder->respondWithJson(
                 $response,
-                ['loginUrl' => $this->routeParser->urlFor('login-page', [], $queryParams)],
+                ['loginUrl' => $this->routeParser->urlFor('login-page')],
                 401
             );
         }
@@ -131,36 +141,42 @@ final class UserAuthenticationMiddleware implements MiddlewareInterface
 }
 ````
 
+Documentation: [Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware).
+
 ## Login
 
-### Login action
+### Login Action
 
-Anyone that wants to access the application must go through the login page.  
-When the login form is submitted with credentials, the POST request is
-routed to the `LoginSubmitAction` class.
+Anyone that wants to access a protected area must go through the login page.
+When the login form is submitted with credentials, the POST request is routed
+to the `LoginSubmitAction` class.
 
-This class is responsible for forwarding the login request to the appropriate
+The `LoginSubmitAction` is responsible for forwarding the login request to the appropriate
 service which verifies if the credentials are correct and if they are,
 creating the session for the user.
 
-File `src/Application/Action/LoginSubmitAction.php`
+File: `src/Application/Action/LoginSubmitAction.php`
 
 ```php
+use App\Application\Renderer\RedirectHandler;
 use Odan\Session\SessionInterface;
 use App\Domain\Authentication\Service\LoginVerifier;
 use Odan\Session\SessionManagerInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
-final class LoginSubmitAction
+
+final readonly class LoginSubmitAction
 {
     public function __construct(
-        private readonly SessionManagerInterface $sessionManager, 
-        private readonly SessionInterface $session,
-        private readonly LoginVerifier $loginVerifier,        
-        private readonly RedirectHandler $redirectHandler,
+        private SessionManagerInterface $sessionManager, 
+        private SessionInterface $session,
+        private LoginVerifier $loginVerifier,        
+        private RedirectHandler $redirectHandler,
     ) {
     }
 
-    public function __invoke(Request $request, Response $response): Response
+    public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
           $submitValues = (array)$request->getParsedBody();
           $queryParams = $request->getQueryParams();
@@ -184,9 +200,9 @@ final class LoginSubmitAction
               }
   
               return $this->redirectHandler->redirectToRouteName($response, 'home-page', []);
-          } // When the response is not JSON but rendered, the validation exception has to be caught in action
+          } // The validation exception middleware responds with JSON, and the login page needs to be rendered
           catch (ValidationException $ve) {
-              // Render with validation errors status 422
+              // Render login page with form validation errors status 422
           } catch (InvalidCredentialsException $e) {
               // Render login page with error message status 401
           } catch (SecurityException $securityException) {
@@ -197,28 +213,30 @@ final class LoginSubmitAction
     }
 }
 ```
+Documentation: [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller).
 
-### Login service
+### Login Service
 
 The login service coordinates the different components that are involved in the login process.
 
 Firstly, the submitted values are
 [validated](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
-in the [`UserValidator.php::validateUserLogin()`](.../blob/master/src/Domain/User/Service/UserValidator.php)
+with the `UserValidator` class.
 
 Then, the login [security checker](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
 verifies if the login request is allowed as protection
 against brute force attacks.
 
 After that, the user's existence and password are verified.
-If the password is correct and the user status is active, the user id is returned, which is the sign
-that the verification was successful.  
-If the status is not active, an email is sent to the user with a link to activate the account.
+If the password is correct and the user status is active, the user id is returned to the action, 
+indicating that the verification was successful.  
+If the status is not active, an email is sent to the user with a link to activate the account
+or inform them that the account is locked.
 
 If the password is not correct or the user doesn't exist, the login request is logged and an
 `InvalidCredentialsException` is thrown.
 
-File `src/Domain/Authentication/Service/LoginVerifier.php`
+File: `src/Domain/Authentication/Service/LoginVerifier.php`
 
 ```php
 <?php
@@ -233,19 +251,19 @@ use App\Domain\User\Enum\UserStatus;
 use App\Domain\User\Repository\UserFinderRepository;
 use App\Domain\User\Service\UserValidator;
 
-class LoginVerifier
+final readonly class LoginVerifier
 {
     public function __construct(
-        private readonly UserValidator $userValidator,
-        private readonly SecurityLoginChecker $loginSecurityChecker,
-        private readonly UserFinderRepository $userFinderRepository,
-        private readonly AuthenticationLoggerRepository $authenticationLoggerRepository,
-        private readonly LoginNonActiveUserHandler $loginNonActiveUserHandler,
+        private UserValidator $userValidator,
+        private SecurityLoginChecker $loginSecurityChecker,
+        private UserFinderRepository $userFinderRepository,
+        private AuthenticationLoggerRepository $authenticationLoggerRepository,
+        private LoginNonActiveUserHandler $loginNonActiveUserHandler,
     ) {
     }
 
     /**
-     * Verifies the user's login credentials and returns the user's ID if the login is successful.
+     * Verifies the user's login credentials and returns the user id if the login is successful.
      *
      * @param array $userLoginValues
      * @param array $queryParams
@@ -265,7 +283,7 @@ class LoginVerifier
         $this->loginSecurityChecker->performLoginSecurityCheck($userLoginValues['email'], $captcha);
 
         $dbUser = $this->userFinderRepository->findUserByEmail($userLoginValues['email']);
-        // Check if user exists and verify if the password is correct
+        // Check if the user exists and check if the password is correct
         if (isset($dbUser->email, $dbUser->passwordHash)
             && password_verify($userLoginValues['password'], $dbUser->passwordHash)) {
             // If password correct and status active, log user in by
@@ -283,13 +301,14 @@ class LoginVerifier
             // captcha needed if email security check requires captcha
             $this->loginNonActiveUserHandler->handleLoginAttemptFromNonActiveUser($dbUser, $queryParams, $captcha);
         }
-        // Password is not correct or user not existing - insert login request
+        // Password is not correct or user not existing
+        // Log failed login request
         $this->authenticationLoggerRepository->logLoginRequest(
                 $userLoginValues['email'], $this->userNetworkSessionData->ipAddress, false, $dbUser->id
         );
 
-        // Perform second login request check after additional verification to display the correct error
-        // message to the user if throttle is in place
+        // Perform second login security request check after additional verification to display
+        // the correct error message to the user if throttle is in place
         $this->loginSecurityChecker->performLoginSecurityCheck($userLoginValues['email'], $captcha);
 
         // Throw exception if the user doesn't exist or wrong password
@@ -299,9 +318,9 @@ class LoginVerifier
 }
 ```
 
-## Password forgotten
+## Password Forgotten
 
-### Account email submit action
+### Account Email Submit Action
 
 When users forget their password, they can request a password reset link by entering their
 email address in the password-forgotten form.
@@ -312,30 +331,54 @@ which forwards the request to the service class.
 File: `src/Application/Action/Authentication/Ajax/PasswordForgottenEmailSubmitAction.php`
 
 ```php
-public function __invoke(ServerRequest $request, Response $response): Response
+<?php
+
+namespace App\Application\Action\Authentication\Ajax;
+
+use App\Application\Renderer\RedirectHandler;
+use App\Domain\Authentication\Service\PasswordRecoveryEmailSender;
+use App\Domain\Exception\DomainRecordNotFoundException;
+use App\Domain\Security\Exception\SecurityException;
+use App\Domain\Validation\ValidationException;
+use Odan\Session\SessionInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+
+final readonly class PasswordForgottenEmailSubmitAction
 {
-    $flash = $this->session->getFlash();
-    $userValues = (array)$request->getParsedBody();
-    try {
-        $this->passwordRecoveryEmailSender->sendPasswordRecoveryEmail($userValues);
-    } catch (DomainRecordNotFoundException $domainRecordNotFoundException) {
-        // User was not found, but no error returned
-        // Intentionally not giving any information about the user's existence
-        // Log that user with email tried to reset the password of non-existent user
-    } catch (ValidationException $validationException) {
-        // Render login page with validation error 
-    } catch (SecurityException $securityException) {
-        // Render login page with form throttling and error message
-    } catch (TransportExceptionInterface $transportException) {
-        $flash->add('error', __('There was an error when sending the email.'));
-        // Render login page
+    public function __construct(
+        private RedirectHandler $redirectHandler,
+        private SessionInterface $session,
+        private PasswordRecoveryEmailSender $passwordRecoveryEmailSender,
+    ) {
     }
-    $flash->add('success', __("Password recovery email is being sent to you."));
-    return $this->redirectHandler->redirectToRouteName($response, 'login-page');
+    
+    public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $flash = $this->session->getFlash();
+        $userValues = (array)$request->getParsedBody();
+        try {
+            $this->passwordRecoveryEmailSender->sendPasswordRecoveryEmail($userValues);
+        } catch (DomainRecordNotFoundException $domainRecordNotFoundException) {
+            // User was not found, but no error returned
+            // Intentionally not giving any information about the user's existence
+            // Log that user with email tried to reset the password of non-existent user
+        } catch (ValidationException $validationException) {
+            // Render login page with validation error 
+        } catch (SecurityException $securityException) {
+            // Render login page with form throttling and error message
+        } catch (TransportExceptionInterface $transportException) {
+            $flash->add('error', __('There was an error when sending the email.'));
+            // Render login page
+        }
+        $flash->add('success', __("Password recovery email is being sent to you."));
+        return $this->redirectHandler->redirectToRouteName($response, 'login-page');
+    }
 }
 ```
 
-### Send password recovery email
+### Send Password Recovery Email
 The service class `PasswordRecoveryEmailSender.php` is responsible for the coordination of
 security checks, creating the password recovery token, and sending the email.
 
@@ -354,22 +397,21 @@ use App\Domain\Validation\ValidationException;
 use App\Infrastructure\Service\LocaleConfigurator;
 use App\Infrastructure\Service\Mailer;
 use App\Infrastructure\Utility\Settings;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-class PasswordRecoveryEmailSender
+final readonly class PasswordRecoveryEmailSender
 {
     private Email $email;
 
     public function __construct(
-        private readonly Mailer $mailer,
-        private readonly UserValidator $userValidator,
-        private readonly UserFinderRepository $userFinderRepository,
-        private readonly VerificationTokenCreator $verificationTokenCreator,
+        private Mailer $mailer,
+        private UserValidator $userValidator,
+        private UserFinderRepository $userFinderRepository,
+        private VerificationTokenCreator $verificationTokenCreator,
         Settings $settings,
-        private readonly SecurityEmailChecker $securityEmailChecker,
-        private readonly LocaleConfigurator $localeConfigurator,
+        private SecurityEmailChecker $securityEmailChecker,
+        private LocaleConfigurator $localeConfigurator,
     ) {
         $settings = $settings->get('public')['email'];
         // Create email object
@@ -386,7 +428,7 @@ class PasswordRecoveryEmailSender
      * @param array $userValues
      * @param string|null $captcha
      *
-     * @throws ValidationException|TransportExceptionInterface
+     * @throws ValidationException
      */
     public function sendPasswordRecoveryEmail(array $userValues, ?string $captcha = null): void
     {
@@ -428,10 +470,10 @@ class PasswordRecoveryEmailSender
 }
 ```
 
-### Verification token creator
+### Verification Token Creator
 The `createUserVerification()` function creates a verification token and inserts the hash
 into the database.  
-It returns the query params that should be added to the password reset link.
+It returns the query params that are added to the password reset link.
 
 File: `src/Domain/Authentication/Service/VerificationTokenCreator.php`
 ```php
@@ -460,110 +502,202 @@ public function createUserVerification(int $userId, array $queryParams = []): ar
 }
 ```
 
-## Password reset
+## Reset Password
 
-### Reset password form
+### Password Reset Form
 When the user clicks on the password reset link in the email, the GET request is routed to the
-`PasswordResetPageAction.php` class which renders the password reset form and adds 
+`PasswordResetPageAction.php` which renders the password reset form and adds 
 the token and user id to the form's hidden fields.
 
 File: `src/Application/Action/Authentication/Page/PasswordResetPageAction.php`
 
 ```php
-public function __invoke(ServerRequest $request, Response $response): Response
+<?php
+
+namespace App\Application\Action\Authentication\Page;
+
+use App\Application\Renderer\TemplateRenderer;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
+
+final readonly class PasswordResetPageAction
 {
-    $queryParams = $request->getQueryParams();
-    // There may be other query params, e.g. redirect
-    if (isset($queryParams['id'], $queryParams['token'])) {
+    public function __construct(
+        private TemplateRenderer $templateRenderer,
+        private LoggerInterface $logger,
+    ) {
+    }
+
+    public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $queryParams = $request->getQueryParams();
+
+        // There may be other query params, e.g. redirect
+        if (isset($queryParams['id'], $queryParams['token'])) {
+            return $this->templateRenderer->render($response, 'authentication/reset-password.html.php', [
+                'token' => $queryParams['token'],
+                'id' => $queryParams['id'],
+            ]);
+        }
+
+        $this->logger->error(
+            'GET request malformed: ' . json_encode($queryParams, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR)
+        );
+        // If the user clicks on the link and the token's missing, load page with 400 Bad Request
+        $response = $response->withStatus(400);
+
         return $this->templateRenderer->render($response, 'authentication/reset-password.html.php', [
-            'token' => $queryParams['token'],
-            'id' => $queryParams['id'],
+            'formErrorMessage' => __('Token not found. Please click on the link you received via email.'),
         ]);
     }
-    // If the user clicks on the link and the token's missing, load page with 400 Bad Request
-    $response = $response->withStatus(400);
-    return $this->templateRenderer->render($response, 'authentication/reset-password.html.php', [
-        'formErrorMessage' => __('Token not found. Please click on the link you received via email.'),
-    ]);
 }
 ```
 
-### Submit new password action
+### Submit New Password Action
 When the user submits the new password, `NewPasswordResetSubmitAction.php` handles the POST request.
 It calls the service function `resetPasswordWithToken()`. 
 
 File: `src/Application/Action/Authentication/Ajax/NewPasswordResetSubmitAction.php`
 
 ```php
-public function __invoke(ServerRequest $request, Response $response): Response
+<?php
+
+namespace App\Application\Action\Authentication\Ajax;
+
+use App\Application\Renderer\RedirectHandler;
+use App\Domain\Authentication\Exception\InvalidTokenException;
+use App\Domain\Authentication\Service\PasswordResetterWithToken;
+use App\Domain\Validation\ValidationException;
+use Odan\Session\SessionInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+
+final readonly class NewPasswordResetSubmitAction
 {
-    $parsedBody = (array)$request->getParsedBody();
-    $flash = $this->session->getFlash();
-    try {
-        $this->passwordResetterWithToken->resetPasswordWithToken($parsedBody);
-        $flash->add(
-            'success', sprintf(__('Successfully changed password. <b>%s</b>'), __('Please log in.'))
-        );
-        return $this->redirectHandler->redirectToRouteName($response, 'login-page');
-    } catch (InvalidTokenException $ite) {
-        // Render login page with expired, used or invalid token error message
+    public function __construct(
+        private RedirectHandler $redirectHandler,
+        private SessionInterface $session,
+        private PasswordResetterWithToken $passwordResetterWithToken,
+    ) {
     }
-    catch (ValidationException $validationException) {
-        // Render reset-password form with token, and id so that it can be submitted again
+
+    public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $parsedBody = (array)$request->getParsedBody();
+        $flash = $this->session->getFlash();
+
+        try {
+            $this->passwordResetterWithToken->resetPasswordWithToken($parsedBody);
+
+            $flash->add(
+                'success', __('Successfully changed password. <b>%s</b>', __('Please log in.'))
+            );
+
+            return $this->redirectHandler->redirectToRouteName($response, 'login-page');
+        } catch (InvalidTokenException $ite) {
+             // Render login page with expired, used or invalid token error message            
+        }
+        catch (ValidationException $validationException) {
+            // Render reset-password form with token, and id so that it can be submitted again            
+        }
     }
 }
 ```
 
-### Verify token and reset password
+### Verify Token and Reset Password
 The `resetPasswordWithToken()` function coordinates the token verification, and it's valid, resets the password.
 
 File: `src/Domain/Authentication/Service/PasswordResetterWithToken.php`
 
 ```php
-public function resetPasswordWithToken(array $passwordResetValues): bool
+<?php
+
+namespace App\Domain\Authentication\Service;
+
+use App\Domain\User\Repository\UserUpdaterRepository;
+use App\Domain\User\Service\UserValidator;
+use App\Domain\UserActivity\Service\UserActivityLogger;
+use Psr\Log\LoggerInterface;
+
+final readonly class PasswordResetterWithToken
 {
-    // Validate passwords BEFORE token verification as it would be set to usedAt even if passwords are not valid
-    $this->userValidator->validatePasswordReset($passwordResetValues);
-    // If passwords are valid strings, verify token and set token to used
-    $userId = $this->verificationTokenVerifier->verifyTokenAndGetUserId(
-        $passwordResetValues['id'],
-        $passwordResetValues['token']
-    );
-    // Intentionally NOT logging user in so that he has to confirm the correctness of his credential
-    $passwordHash = password_hash($passwordResetValues['password'], PASSWORD_DEFAULT);
-    $updated = $this->userUpdaterRepository->changeUserPassword($passwordHash, $userId);
-    if ($updated) {
-        $this->logger->info(sprintf('Password was reset for user %s', $userId));
-        return true;
+    public function __construct(
+        private UserUpdaterRepository $userUpdaterRepository,
+        private UserValidator $userValidator,
+        private VerificationTokenVerifier $verificationTokenVerifier,
+        private LoggerInterface $logger,
+    ) {
     }
-    $this->logger->info(sprintf('Password reset failed for user %s', $userId));
-    return false;
+
+    public function resetPasswordWithToken(array $passwordResetValues): bool
+    {
+        // Validate passwords BEFORE token verification as it would be set to usedAt even if passwords are not valid
+        $this->userValidator->validatePasswordReset($passwordResetValues);
+        // If passwords are valid strings, verify token and set token to used
+        $userId = $this->verificationTokenVerifier->verifyTokenAndGetUserId(
+            $passwordResetValues['id'],
+            $passwordResetValues['token']
+        );
+
+        // Intentionally NOT logging user in so that he has to confirm the correctness of his credential
+        $passwordHash = password_hash($passwordResetValues['password'], PASSWORD_DEFAULT);
+        $updated = $this->userUpdaterRepository->changeUserPassword($passwordHash, $userId);
+        
+        if ($updated) {
+            $this->logger->info(sprintf('Password was reset for user %s', $userId));
+            return true;
+        }
+        
+        $this->logger->info(sprintf('Password reset failed for user %s', $userId));
+        return false;
+    }
 }
 ```
 
-### Token verification
+### Token Verification
 The `verifyTokenAndGetUserId()` function verifies the token and returns the user id if the token is valid.
 It checks if the token exists, is correct, not expired, and not already used.
 
 File: `src/Domain/Authentication/Service/VerificationTokenVerifier.php`
 
 ```php
-public function verifyTokenAndGetUserId(int $verificationId, string $token): int
+<?php
+
+namespace App\Domain\Authentication\Service;
+
+use App\Domain\Authentication\Exception\InvalidTokenException;
+use App\Domain\Authentication\Repository\VerificationToken\VerificationTokenFinderRepository;
+
+final readonly class VerificationTokenVerifier
 {
-    $verification = $this->verificationTokenFinderRepository->findUserVerification($verificationId);
-    // Verify given token with token in database
-    if (
-        ($verification->token !== null) && $verification->usedAt === null && $verification->expiresAt > time()
-        && true === password_verify($token, $verification->token)
+    public function __construct(
+        private VerificationTokenFinderRepository $verificationTokenFinderRepository,
+        private VerificationTokenUpdater $verificationTokenUpdater,
     ) {
-        // Mark token as being used if it was correct and not expired
-        $this->verificationTokenUpdater->setVerificationEntryToUsed($verificationId, $verification->userId);
-        return $this->verificationTokenFinderRepository->getUserIdFromVerification($verificationId);
     }
-    $invalidTokenException = new InvalidTokenException('Not existing, invalid, used or expired token.');
-    // Add user details to invalid token exception
-    $invalidTokenException->userData = $this->verificationTokenFinderRepository
-        ->findUserDetailsByVerificationIncludingDeleted($verificationId);
-    throw $invalidTokenException;
+
+    public function verifyTokenAndGetUserId(int $verificationId, string $token): int
+    {
+        $verification = $this->verificationTokenFinderRepository->findUserVerification($verificationId);
+
+        // Verify given token with token in database
+        if (
+            ($verification->token !== null) && $verification->usedAt === null && $verification->expiresAt > time()
+            && true === password_verify($token, $verification->token)
+        ) {
+            // Mark token as being used if it was correct and not expired
+            $this->verificationTokenUpdater->setVerificationEntryToUsed($verificationId, $verification->userId);
+
+            return $this->verificationTokenFinderRepository->getUserIdFromVerification($verificationId);
+        }
+
+        $invalidTokenException = new InvalidTokenException('Not existing, invalid, used or expired token.');
+        // Add user details to invalid token exception
+        $invalidTokenException->userData = $this->verificationTokenFinderRepository
+            ->findUserDetailsByVerificationIncludingDeleted($verificationId);
+
+        throw $invalidTokenException;
+    }
 }
 ```

@@ -41,7 +41,7 @@ call_user_func_array([$objectInstance, $functionName], []);
 If for example the `SqlSchemaGenerator` class is instantiated the container with the key
 `'SqlSchemaGenerator'` like the following:
 
-File `config/container.php`
+File: `config/container.php`
 ```php
 return [
     // ...

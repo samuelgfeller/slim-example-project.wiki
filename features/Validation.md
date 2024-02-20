@@ -209,7 +209,7 @@ and may transform it into another format which is expected
 by the frontend. This has the benefit of adding an abstraction layer between the 
 CakePHP Validation library error output and the frontend.
 
-File `src/Domain/Validation/ValidationException.php`
+File: `src/Domain/Validation/ValidationException.php`
 ```php
 <?php
 
@@ -256,7 +256,7 @@ class ValidationException extends RuntimeException
 The exception is caught in the `ValidationExceptionMiddleware` that transforms 
 the errors into a JSON response with the appropriate status code and response body format.
 
-File `src/Application/Middleware/ValidationExceptionMiddleware.php`
+File: `src/Application/Middleware/ValidationExceptionMiddleware.php`
 ```php
 <?php
 
@@ -270,11 +270,11 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-class ValidationExceptionMiddleware implements MiddlewareInterface
+final readonly class ValidationExceptionMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private readonly ResponseFactoryInterface $responseFactory,
-        private readonly JsonResponder $jsonResponder,
+        private ResponseFactoryInterface $responseFactory,
+        private JsonResponder $jsonResponder,
     ) {
     }
 
@@ -301,7 +301,7 @@ class ValidationExceptionMiddleware implements MiddlewareInterface
 
 This middleware is added at the end of the middleware stack before the `ErrorHandlerMiddleware`.  
 
-File `config/middleware.php`
+File: `config/middleware.php`
 ```php
 return function (App $app) {
     // ...

@@ -126,7 +126,7 @@ accessed with a utility class `Settings.php`.
 It's not part of the domain logic (the core business logic), but rather supports the domain
 which is an infrastructure concern.
 
-File `src/Infrastructure/Utility/Settings.php`
+File: `src/Infrastructure/Utility/Settings.php`
 ```php
 <?php
 

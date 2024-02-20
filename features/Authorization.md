@@ -344,7 +344,7 @@ before it is passed to the template renderer or returned as JSON response.
 The content of the `Privilege` Enum depends on the use cases of the application.
 In this project, the following cases are relevant.
 
-File `src/Domain/Authorization/Privilege.php`
+File: `src/Domain/Authorization/Privilege.php`
 ```php
 namespace App\Domain\Authorization;
 
@@ -390,7 +390,7 @@ If the highest privilege is not granted, the function continues to check for the
 If permissions are not hierarchical, the logic of the function has to be
 adapted to that specific use-case (see `UserPrivilegeDeterminer`).
 
-File `src/Domain/Client/Service/Authorization/ClientPrivilegeDeterminer.php`
+File: `src/Domain/Client/Service/Authorization/ClientPrivilegeDeterminer.php`
 
 ```php
 public function getMutationPrivilege(?int $clientOwnerId, ?string $column = null): string
@@ -438,7 +438,7 @@ The privilege level is transmitted as string corresponding to the letters of a `
 The template can decide if it displays a "delete" button for instance, by checking if the `privilege`
 attribute of the given resource DTO (`$user`) contains the required letter "D" corresponding to the action "Delete".
 
-File `templates/user/user-read.html.php`
+File: `templates/user/user-read.html.php`
 
 ```php
 <?php

@@ -117,7 +117,7 @@ use UnexpectedValueException;
 /**
  * Generates schema.sql with current database.
  */
-readonly class SqlSchemaGenerator
+final readonly class SqlSchemaGenerator
 {
     // Instantiated in DI container
     public function __construct(
