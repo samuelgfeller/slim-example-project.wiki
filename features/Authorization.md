@@ -2,11 +2,19 @@
 * [Which Authorization Method to Use](#Which-Authorization-Method-to-Use)
 * [Role-Based Access Control](#Role-Based-Access-Control)
 * [Authorization with Service Classes](#Authorization-with-Service-Classes)
-* [Permission verifiers](#Permission-verifiers)
+  * [Permission Verifiers](#Permission-Verifiers)
+  * [Permission Verifier Logic](#Permission-Verifier-Logic)
+  * [Update Authorization Cases](#Update-Authorization-Cases)
+    * [Example](#Example)
 * [Get Privilege Level in Anticipation for the Frontend](#Get-Privilege-Level-in-Anticipation-for-the-Frontend)
+  * [Privilege Enum](#Privilege-Enum)
+  * [Set Privilege Level for Resource or Column](#Set-Privilege-Level-for-Resource-or-Column)
 * [Verify Privilege Level in the Frontend](#Verify-Privilege-Level-in-the-Frontend)
+  * [Check Privilege in PHP Templates](#Check-Privilege-in-PHP-Templates)
+  * [Check Privilege in Javascript](#Check-Privilege-in-Javascript)
 * [Testing Authorization](#Testing-Authorization)
 * [Defining Permissions](#Defining-Permissions)
+  * [Configuration for this Project](#Configuration-for-this-Project)
 
 ## Introduction
 Authorization is the process of determining what a user is
@@ -185,7 +193,7 @@ To reduce cyclomatic complexity, they can also be split into smaller functions.
 This project still holds the permission verifier methods for the different CRUD operations 
 in the same class.
 
-### Permission Verifier Methods
+### Permission Verifier Logic
 
 To define the rules, the user role and hierarchy of the currently authenticated user
 is needed as well as all user roles hierarchies mapped by their name.
@@ -550,7 +558,7 @@ If the role is allowed to do the action, the box is checked.
 If not, it is left empty.
 
 <details>
-<summary><h3>Configuration for this Project</h3></summary>
+<summary><h3 id="Configuration-for-this-Project">Configuration for this Project</h3></summary>
 
 The rule configuration for this project is written in the most simple way possible, primarily
 containing rules that vary between user roles and grouping those that change together.  
