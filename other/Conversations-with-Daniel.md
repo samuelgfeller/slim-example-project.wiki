@@ -160,7 +160,7 @@ But if you think that symfony sessions bring a lot of value and is not a library
 I think I'll go with classic PHP sessions for now and if in the future I need something like memcached or redis I'll consider swap to http-fundation sessions.
 Edit: I ended up choosing your session/flash lib odan/session. I think its definitely value added to the project and better than something I would do.
 
-PDO vs QueryBuilder: Thank you, this is what I needed to hear. Naturally I meant the security aspect with my poorly asked question.
+PDO vs QueryBuilder: Thank you, this is what I needed to hear. 
 
 ## Asset Management with PHP Template Renderer
 From blog post [Slim 4 - PHP Templates | Daniel’s Dev Blog](https://odan.github.io/2020/12/09/slim4-php-view.html)
@@ -291,4 +291,3 @@ I still try to stick with final classes as long as there is a good and easy way 
 
 ### Samuel
 Alright! Thank you for your insight, I understand now.
-
