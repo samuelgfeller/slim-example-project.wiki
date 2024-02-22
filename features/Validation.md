@@ -106,6 +106,28 @@ $validator->add('title', 'custom', [
 For more complex custom rules, please check out the 
 [documentation for custom rules](https://book.cakephp.org/5/en/core-libraries/validation.html#using-custom-validation-rules).
 
+#### Executing rule only if the previous one has succeeded
+From [Marking Rules as the Last to Run](https://book.cakephp.org/5/en/core-libraries/validation.html#marking-rules-as-the-last-to-run):
+
+> When fields have multiple rules, each validation rule will be run even if the previous one 
+> has failed. This allows you to collect as many validation errors as you can in a single pass. 
+> If you want to stop execution after a specific rule has failed, you can set the `last` 
+> option to true:
+```php
+$validator
+    ->add('body', [
+        'minLength' => [
+            'rule' => ['minLength', 10],
+            // This rule must succeed before proceeding to the next one
+            'last' => true,
+            'message' => 'Minimum length 10.',
+        ],
+        'maxLength' => [
+            'rule' => ['maxLength', 250],
+            'message' => 'Maximum length 250.',
+        ],      
+    ]);
+```
 
 ### Example
 This is an example of a simplified validator object that validates the 
@@ -137,15 +159,22 @@ $validator
     // Birthdate date field with different formats and custom validation rule checking that it's not in the future
     ->requirePresence('birthdate', $isCreateMode, __('Field is required'))
     ->allowEmptyDate('birthdate') // Not required, allow null and empty string
-    ->date('birthdate', ['ymd', 'mdy', 'dmy'], __('Invalid date value'))
-    ->add('birthdate', 'validateNotInFuture', [
-        'rule' => function ($value, $context) {
-            $today = new \DateTime();
-            $birthdate = new \DateTime($value);
-            // check that birthdate is not in the future
-            return $birthdate <= $today;
-        },
-        'message' => __('Cannot be in the future'),
+    ->add('birthdate', [
+        'date' => [
+            'rule' => ['date', ['ymd', 'mdy', 'dmy']],
+            'message' => __('Invalid date value'),
+            // This rule must succeed before proceeding to the next one
+            'last' => true,
+        ],
+        'validateNotInFuture' => [
+            'rule' => function ($value, $context) {
+                $today = new \DateTime();
+                $birthdate = new \DateTime($value);
+                // Check that birthdate is not in the future
+                return $birthdate <= $today;
+            },
+            'message' => __('Cannot be in the future'),
+        ],
     ])
     // Sex checkbox options
     // Optional checkbox key may not be sent over by the browser if not set, so second param must be false

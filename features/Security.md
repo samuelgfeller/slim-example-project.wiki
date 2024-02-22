@@ -84,14 +84,14 @@ function html(?string $text = null): string
 
 When rendering values in JavaScript, the same escaping has to be applied.
 
-The JavaScript function `escapeHtml()` serves this purpose.
+The JavaScript function `html()` serves this purpose.
 
 **Function declaration**  
 
 File: `public/assets/general/general-js/functions.js`
 
 ```js
-export function escapeHtml(unsafeString) {
+export function html(unsafeString) {
     return unsafeString?.toString()
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")

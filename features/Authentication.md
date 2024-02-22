@@ -599,7 +599,7 @@ final readonly class NewPasswordResetSubmitAction
              // Render login page with expired, used or invalid token error message            
         }
         catch (ValidationException $validationException) {
-            // Render reset-password form with token, and id so that it can be submitted again            
+            // Render reset-password form with token, and id so that it can be submitted again
         }
     }
 }
