@@ -142,7 +142,7 @@ The function `html()` can now be used in the templates to escape HTML entities.
 The `__()` function is used to translate strings which is
 an alias for the `gettext()` function.
 
-The set [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations) 
+The set [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
 page describes how to set up and use translations with PHP templates.
 
 ## PHP-View
@@ -291,6 +291,7 @@ They can be included in the template with the `fetch()` method.
 ```php
 <?= $this->fetch('header.html.php', ['additionalAttribute' => 'Value']) ?>
 ```
+
 The attributes available in the template calling the `fetch()` method are also available inside
 the included template.
 
@@ -317,15 +318,18 @@ At the top of each template file, the list of required stylesheets, JS scripts a
 JS modules are added as attributes to the `PhpRenderer` instance which can be accessed
 via `$this` in the template files.
 
+Libraries can be downloaded and their minified version added like the other js / css assets.
+
+File: `templates/module/template.html.php`
 ```php
 <?php $this->setLayout('layout.php');
 
 // CSS
-$this->addAttribute('css', ['assets/general/page-component/form/form.css',]);  
+$this->addAttribute('css', ['assets/dashboard/dashboard.css', 'assets/lib/bootstrap.min.css',]);  
 // JS
-$this->addAttribute('js', ['assets/error/prod-error-page.js',]);  
+$this->addAttribute('js', ['assets/path/to/file.js', 'assets/lib/library.min.js',]);  
 // JS module
-$this->addAttribute('jsModules', ['assets/general/dark-mode/dark-mode.js',]);  
+$this->addAttribute('jsModules', ['assets/dashboard/dashboard-main.js',]);  
 ?>
 
 <h1>Page content</h1>
@@ -333,8 +337,48 @@ $this->addAttribute('jsModules', ['assets/general/dark-mode/dark-mode.js',]);
 
 ### Render JS and CSS Links
 
-The template file `templates/layout/assets.html.php` renders the asset paths and adds the version
-GET parameter if it is set.
+The assets from the templates are now available via the `$css`, `$js` and `$jsModules` variables.
+
+The layout file fetches the file `templates/layout/assets.html.php`
+which is responsible for rendering the asset paths and adding the version `GET` parameter 
+in the `<head>` section.
+
+If all templates using a certain layout rely on a js or css library, it can be added to the 
+layout file in the `$layoutCss` and `$layoutJs` arrays.
+
+File: `templates/layout.html.php`
+
+```php
+<?php ?>
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- ... -->
+    <?php
+    // Layout assets that are loaded for all templates with this layout
+    $layoutCss = ['assets/general/general-css/layout.css', 'assets/lib/library.min.css'];
+    $layoutJs = ['assets/navbar/navbar.js', 'assets/lib/library.min.js'];
+    $layoutJsModules = ['assets/general/general-js/default.js',];
+
+    // Include template that renders the asset paths
+    echo $this->fetch(
+        'layout/assets.html.php', 
+        [ // Merge layout assets and assets required by templates (added via $this->addAttribute())
+            'stylesheets' => array_merge($layoutCss, $css ?? []),
+            'scripts' => array_merge($layoutJs, $js ?? []),
+            // The type="module" allows the use of import and export inside a JS file.
+            'jsModules' => array_merge($layoutJsModules, $jsModules ?? []),
+        ]
+    );
+    ?>
+</head>
+<body>
+    <!-- ... -->
+</body>
+</html>
+```
+
+File: `templates/layout/assets.html.php`
 
 ```php
 <?php
@@ -359,42 +403,6 @@ foreach ($scripts ?? [] as $script) {
 foreach ($jsModules ?? [] as $modulePath) {
     echo '<script defer type="module" src="' . $modulePath . ($version ? '?v='. $version : '') . '"></script>';
 }
-```
-
-The layout file includes the asset template in the `<head>` section with
-as attribute the paths to the required assets.  
-The assets from the templates are available via the `$css`, `$js` and `$jsModules` variables.
-
-File: `templates/layout.html.php`
-
-```php
-<?php ?>
-<!DOCTYPE html>
-<html>
-<head>
-    <!-- ... -->
-    <?php
-    // Layout assets
-    $layoutCss = ['assets/general/general-css/layout.css'];
-    $layoutJs = ['assets/navbar/navbar.js',];
-    $layoutJsModules = ['assets/general/general-js/default.js',];
-
-    // Include template that renders the asset paths
-    echo $this->fetch(
-        'layout/assets.html.php', 
-        [ // Merge layout assets and assets required by templates (added via $this->addAttribute())
-            'stylesheets' => array_merge($layoutCss, $css ?? []),
-            'scripts' => array_merge($layoutJs, $js ?? []),
-            // The type="module" allows the use of import and export inside a JS file.
-            'jsModules' => array_merge($layoutJsModules, $jsModules ?? []),
-        ]
-    );
-    ?>
-</head>
-<body>
-    <!-- ... -->
-</body>
-</html>
 ```
 
 ### JS Import Cache Busting
@@ -637,7 +645,7 @@ The folder `src/Application/Renderer` contains classes that handle the different
 
 The `TemplateRenderer` class is a wrapper around the `PhpRenderer` used by the
 [Actions](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
-to render the templates.  
+to render the templates.
 
 It contains the `render()` method as well as functions which take an Exception object
 and add the required attributes to the `PhpRenderer` instance before rendering the error page
@@ -713,9 +721,11 @@ final readonly class TemplateRenderer
     }
 }
 ```
+
 </details>
 
 ### Json Encoder
+
 When Actions return a JSON response, the `JsonEncoder` is used to encode the data and add it to
 the response.
 
@@ -744,6 +754,7 @@ final readonly class JsonEncoder
     }
 }
 ```
+
 </details>
 
 ### Redirect Handler

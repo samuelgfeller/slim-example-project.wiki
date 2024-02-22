@@ -1,3 +1,4 @@
+* [Introduction](#introduction)
 * [Service Classes](#service-classes)
   * [Naming service classes](#naming-service-classes)
 * [Data Transfer Object (DTO)](#data-transfer-object-dto)
@@ -146,28 +147,45 @@ specific "result" object.
 If it contains the same values as the base item object, it can extend the item DTO so that the 
 attributes don't have to be defined twice. 
 
-Example of a result data object for the use case client read:
+The following is an example of a result data object for the client read use case.
+
+File: `src/Domain/Client/Data/ClientReadResult.php`
 ```php
 namespace App\Domain\Client\Data;
 
-use App\Domain\Authorization\Privilege;
+use App\Domain\Note\Data\NoteData;
 
-/** Aggregate DTO to store ClientData combined privileges */
+/** Aggregate DTO to store data for client read page */
 class ClientReadResult extends ClientData
 {
-    // If allowed to change the main values i.e. first name, last name, birthdate
-    public ?Privilege $mainDataPrivilege = null;
+    // Amount of notes for the client to know how many content placeholders to display
+    public ?int $notesAmount = null;
+    
+    // Main note data
+    public ?NoteData $mainNoteData = null;
+    
+    // Privileges for the authenticated user on the client
+    // If allowed to change personal client values i.e. first name, last name, birthdate
+    public ?string $generalPrivilege = null;
     // If allowed to change the client status
-    public ?Privilege $clientStatusPrivilege = null;
+    public ?string $clientStatusPrivilege = null;
     // If allowed to change the assigned user
-    public ?Privilege $assignedUserPrivilege = null;
+    public ?string $assignedUserPrivilege = null;
+    // If allowed to create a new note
+    public ?string $noteCreationPrivilege = null;    
     
     public function __construct(?array $clientData = [], ?array $privileges = [])
     {
         parent::__construct($clientData);
-        $this->mainDataPrivilege = $privileges['main_data'] ?? null;
-        $this->clientStatusPrivilege = $privileges['client_status'] ?? null;
-        $this->assignedUserPrivilege = $privileges['assigned_user'] ?? null;
+        
+        // Populate mainNote if set
+        $this->mainNoteData = new NoteData([
+            'id' => $clientResultData['main_note_id'] ?? null,
+            'message' => $clientResultData['note_message'] ?? null,
+            'hidden' => $clientResultData['note_hidden'] ?? null,
+            'user_id' => $clientResultData['note_user_id'] ?? null,
+            'updated_at' => $clientResultData['note_updated_at'] ?? null,
+        ]);
     }
     /**
      * Define how json_encode() should serialize the object
@@ -176,9 +194,13 @@ class ClientReadResult extends ClientData
     public function jsonSerialize(): array
     {
         return array_merge(parent::jsonSerialize(), [
-            'mainDataPrivilege' => $this->mainDataPrivilege?->value,
-            'clientStatusPrivilege' => $this->clientStatusPrivilege?->value,
-            'assignedUserPrivilege' => $this->assignedUserPrivilege?->value,
+            'notesAmount' => $this->notesAmount,
+            'mainNoteData' => $this->mainNoteData,
+
+            'personalInfoPrivilege' => $this->generalPrivilege,
+            'clientStatusPrivilege' => $this->clientStatusPrivilege,
+            'assignedUserPrivilege' => $this->assignedUserPrivilege,
+            'noteCreationPrivilege' => $this->noteCreationPrivilege,
         ]);
     }
 }

@@ -1,4 +1,18 @@
-
+* [Introduction](#introduction)
+* [Protected Routes](#protected-routes)
+  * [Authentication Middleware](#authentication-middleware)
+* [Login](#login)
+  * [Login Action](#login-action)
+  * [Login Service](#login-service)
+* [Password Forgotten](#password-forgotten)
+  * [Account Email Submit Action](#account-email-submit-action)
+  * [Send Password Recovery Email](#send-password-recovery-email)
+  * [Verification Token Creator](#verification-token-creator)
+* [Reset Password](#reset-password)
+  * [Password Reset Form](#password-reset-form)
+  * [Password Reset Submit Action](#password-reset-submit-action)
+  * [Token Verification and Password Reset](#token-verification-and-password-reset)
+  * [Token Verifier](#token-verifier)
 
 ## Introduction
 This application is designed to manage information that
@@ -56,7 +70,7 @@ return function (App $app) {
         ->add(UserAuthenticationMiddleware::class); // Require authentication
 };
 ```
-Documentation: [Routing](https://github.com/samuelgfeller/slim-example-project/wiki/Routing).
+Related documentation: [Routing](https://github.com/samuelgfeller/slim-example-project/wiki/Routing).
 
 ### Authentication Middleware
 
@@ -141,19 +155,18 @@ final readonly class UserAuthenticationMiddleware implements MiddlewareInterface
 }
 ````
 
-Documentation: [Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware).
+Related documentation: [Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware).
 
 ## Login
 
 ### Login Action
 
-Anyone that wants to access a protected area must go through the login page.
+Anyone that wants to access a protected area must first authenticate on the login page.
 When the login form is submitted with credentials, the POST request is routed
 to the `LoginSubmitAction` class.
 
-The `LoginSubmitAction` is responsible for forwarding the login request to the appropriate
-service which verifies if the credentials are correct and if they are,
-creating the session for the user.
+The `LoginSubmitAction` is responsible for checking if the credentials are correct
+with the `LoginVerifier` service and if they are, creating the session for the user.
 
 File: `src/Application/Action/LoginSubmitAction.php`
 
@@ -213,7 +226,7 @@ final readonly class LoginSubmitAction
     }
 }
 ```
-Documentation: [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller).
+Related documentation: [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller).
 
 ### Login Service
 
@@ -223,15 +236,17 @@ Firstly, the submitted values are
 [validated](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
 with the `UserValidator` class.
 
-Then, the login [security checker](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
-verifies if the login request is allowed as protection
+Then, the login [security checker](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling)
+verifies if the user is allowed to make a login request as protection
 against brute force attacks.
 
 After that, the user's existence and password are verified.
 If the password is correct and the user status is active, the user id is returned to the action, 
 indicating that the verification was successful.  
 If the status is not active, an email is sent to the user with a link to activate the account
-or inform them that the account is locked.
+or inform them that the account is locked. 
+The request is treated as if the credentials
+were incorrect to avoid giving away information about the user's existence.
 
 If the password is not correct or the user doesn't exist, the login request is logged and an
 `InvalidCredentialsException` is thrown.
@@ -325,8 +340,8 @@ final readonly class LoginVerifier
 When users forget their password, they can request a password reset link by entering their
 email address in the password-forgotten form.
 
-The form is submitted via POST request to the `PasswordForgottenEmailSubmitAction.php` class
-which forwards the request to the service class.
+The form is submitted via POST request to the `PasswordForgottenEmailSubmitAction`
+which calls the service function to send the password recovery email.
 
 File: `src/Application/Action/Authentication/Ajax/PasswordForgottenEmailSubmitAction.php`
 
@@ -379,8 +394,9 @@ final readonly class PasswordForgottenEmailSubmitAction
 ```
 
 ### Send Password Recovery Email
-The service class `PasswordRecoveryEmailSender.php` is responsible for the coordination of
-security checks, creating the password recovery token, and sending the email.
+The service class `PasswordRecoveryEmailSender` is responsible for the coordination of
+[security checks](https://github.com/samuelgfeller/slim-example-project/wiki/Security#email-limit), 
+creating the password recovery token, and sending the email.
 
 File: `src/Domain/Authentication/Service/PasswordRecoveryEmailSender.php`
 
@@ -422,14 +438,6 @@ final readonly class PasswordRecoveryEmailSender
         )->priority(Email::PRIORITY_HIGH);
     }
 
-    /**
-     * When a user requests a new password for email.
-     *
-     * @param array $userValues
-     * @param string|null $captcha
-     *
-     * @throws ValidationException
-     */
     public function sendPasswordRecoveryEmail(array $userValues, ?string $captcha = null): void
     {
         $this->userValidator->validatePasswordResetEmail($userValues);
@@ -469,36 +477,56 @@ final readonly class PasswordRecoveryEmailSender
     }
 }
 ```
+Related documentation: [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing).
 
 ### Verification Token Creator
-The `createUserVerification()` function creates a verification token and inserts the hash
+The `createUserVerification` function creates a verification token and inserts the hash
 into the database.  
-It returns the query params that are added to the password reset link.
+It returns the query params array which will be added to the password reset link.
 
 File: `src/Domain/Authentication/Service/VerificationTokenCreator.php`
 ```php
-public function createUserVerification(int $userId, array $queryParams = []): array
+<?php
+
+namespace App\Domain\Authentication\Service;
+
+use App\Domain\Authentication\Repository\VerificationToken\VerificationTokenCreatorRepository;
+use App\Domain\Authentication\Repository\VerificationToken\VerificationTokenDeleterRepository;
+use App\Domain\User\Enum\UserActivity;
+use App\Domain\UserActivity\Service\UserActivityLogger;
+
+final readonly class VerificationTokenCreator
 {
-    // Create token
-    $token = bin2hex(random_bytes(50));
-    // Set token expiration datetime
-    $expiresAt = new \DateTime('now');
-    $expiresAt->add(new \DateInterval('PT02H')); // 2 hours
-    // Delete any existing tokens for this user
-    $this->verificationTokenDeleterRepository->deleteVerificationToken($userId);
-    // Insert verification token into database
-    $userVerificationRow = [
-        'user_id' => $userId,
-        'token' => password_hash($token, PASSWORD_DEFAULT),
-        // expiresAt format 'U' is the same as time() so it can be used later to compare easily
-        'expires_at' => $expiresAt->format('U'),
-    ];
-    $tokenId = $this->verificationTokenCreatorRepository->insertUserVerification($userVerificationRow);
-    // Add relevant query params to $queryParams array
-    $queryParams['token'] = $token;
-    $queryParams['id'] = $tokenId;
+    public function __construct(
+        private VerificationTokenDeleterRepository $verificationTokenDeleterRepository,
+        private VerificationTokenCreatorRepository $verificationTokenCreatorRepository,
+        private UserActivityLogger $userActivityLogger,
+    ) {
+    }
     
-    return $queryParams;
+    public function createUserVerification(int $userId, array $queryParams = []): array
+    {
+        // Create token
+        $token = bin2hex(random_bytes(50));
+        // Set token expiration datetime
+        $expiresAt = new \DateTime('now');
+        $expiresAt->add(new \DateInterval('PT02H')); // 2 hours
+        // Delete any existing tokens for this user
+        $this->verificationTokenDeleterRepository->deleteVerificationToken($userId);
+        // Insert verification token into database
+        $userVerificationRow = [
+            'user_id' => $userId,
+            'token' => password_hash($token, PASSWORD_DEFAULT),
+            // expiresAt format 'U' is the same as time() so it can be used later to compare easily
+            'expires_at' => $expiresAt->format('U'),
+        ];
+        $tokenId = $this->verificationTokenCreatorRepository->insertUserVerification($userVerificationRow);
+        // Add relevant query params to $queryParams array
+        $queryParams['token'] = $token;
+        $queryParams['id'] = $tokenId;
+        
+        return $queryParams;
+    }
 }
 ```
 
@@ -507,7 +535,7 @@ public function createUserVerification(int $userId, array $queryParams = []): ar
 ### Password Reset Form
 When the user clicks on the password reset link in the email, the GET request is routed to the
 `PasswordResetPageAction.php` which renders the password reset form and adds 
-the token and user id to the form's hidden fields.
+the token and user id to the form's hidden fields so that they're submitted with the form.
 
 File: `src/Application/Action/Authentication/Page/PasswordResetPageAction.php`
 
@@ -554,9 +582,9 @@ final readonly class PasswordResetPageAction
 }
 ```
 
-### Submit New Password Action
-When the user submits the new password, `NewPasswordResetSubmitAction.php` handles the POST request.
-It calls the service function `resetPasswordWithToken()`. 
+### Password Reset Submit Action
+When the user submits the new password, `NewPasswordResetSubmitAction` handles the POST request
+and calls the service function `resetPasswordWithToken`. 
 
 File: `src/Application/Action/Authentication/Ajax/NewPasswordResetSubmitAction.php`
 
@@ -605,8 +633,8 @@ final readonly class NewPasswordResetSubmitAction
 }
 ```
 
-### Verify Token and Reset Password
-The `resetPasswordWithToken()` function coordinates the token verification, and it's valid, resets the password.
+### Token Verification and Password Reset
+The `resetPasswordWithToken` function coordinates the token verification, and it's valid, resets the password.
 
 File: `src/Domain/Authentication/Service/PasswordResetterWithToken.php`
 
@@ -655,9 +683,9 @@ final readonly class PasswordResetterWithToken
 }
 ```
 
-### Token Verification
-The `verifyTokenAndGetUserId()` function verifies the token and returns the user id if the token is valid.
-It checks if the token exists, is correct, not expired, and not already used.
+### Token Verifier
+The `verifyTokenAndGetUserId` function verifies the token and returns the user id if the token is valid.
+Token verification includes checking if the token exists, is correct, not expired, and not already used.
 
 File: `src/Domain/Authentication/Service/VerificationTokenVerifier.php`
 

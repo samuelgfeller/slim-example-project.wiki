@@ -1,3 +1,4 @@
+* [Introduction](#introduction)
 * [Middleware Stack](#middleware-stack)
 * [Order of Execution](#order-of-execution)
 * [Middleware on a Specific Route](#middleware-on-a-specific-route)

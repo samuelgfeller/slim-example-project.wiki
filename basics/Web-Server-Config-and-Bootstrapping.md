@@ -1,3 +1,4 @@
+* [Introduction](#introduction)
 * [Web Server Configuration](#web-server-configuration)
 * [Bootstrapping](#bootstrapping)
 
@@ -70,5 +71,3 @@ $container = $containerBuilder->addDefinitions(__DIR__ . '/container.php')->buil
 // Create app instance
 return $container->get(App::class);
 ```
-
-What the container is and the way it works is explained in the next section.

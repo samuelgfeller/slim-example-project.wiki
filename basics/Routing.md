@@ -1,3 +1,4 @@
+* [Introduction](#introduction)
 * [Defining Routes](#defining-routes)
 * [Named Placeholders](#named-placeholders)
 * [Route Groups](#route-groups)

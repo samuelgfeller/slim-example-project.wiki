@@ -1,3 +1,4 @@
+* [Introduction](#introduction)
 * [Use case based approach](#use-case-based-approach)
 * [Why do it this way?](#why-do-it-this-way)
 * [The "classic" approach](#the-classic-way)

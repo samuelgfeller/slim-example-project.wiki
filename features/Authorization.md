@@ -1,11 +1,22 @@
-Authorization is a process that determines what a user is
+* [Introduction](#introduction)
+* [Which Authorization Method to Use](#Which-Authorization-Method-to-Use)
+* [Role-Based Access Control](#Role-Based-Access-Control)
+* [Authorization with Service Classes](#Authorization-with-Service-Classes)
+* [Permission verifiers](#Permission-verifiers)
+* [Get Privilege Level in Anticipation for the Frontend](#Get-Privilege-Level-in-Anticipation-for-the-Frontend)
+* [Verify Privilege Level in the Frontend](#Verify-Privilege-Level-in-the-Frontend)
+* [Testing Authorization](#Testing-Authorization)
+* [Defining Permissions](#Defining-Permissions)
+
+## Introduction
+Authorization is the process of determining what a user is
 allowed to do, based on their role and the specific rules that are defined.
 
-It's a crucial part to ensure that users can only perform actions that they are
-permitted to do.
+It is a crucial part to ensure that users can only see the data or perform actions that they are
+permitted to.
 
 <details>
-<summary><h2>Choosing the Authorization Method</h2></summary>
+<summary><h2 id="Which-Authorization-Method-to-Use">Which Authorization Method to Use</h2></summary>
 
 There are different ways of performing authorization, but it always involves:
 
@@ -16,27 +27,28 @@ There are different ways of performing authorization, but it always involves:
 
 User roles are always stored in the database.
 
-The question now is where should the rules that define which roles can do
-which actions be stored and how should they be handled.
+The question now is where should the rules that define what roles are allowed to perform
+which actions be stored and how that should be verified.
 
 The options that I considered were the following.
 
-### 1. Define and handle permissions in service classes
+### 1. Define and Verify Permissions in Service Classes
 
 With this method, each module would have authorization service classes.
 They contain functions for each action with the logic that defines
-what a user role is allowed to do. Or more specifically, if the role of the currently authenticated user is permitted
-to do the action.
+what a user role is allowed to do.   
+Or more specifically, if the role of the currently authenticated user is permitted
+to do a certain action.
 
-This check is done using `if` statements. The conditions inside the `if` statements
-enforce the defined rules.
+This is done using conditional statements in the authorization service classes.   
+The conditions inside the `if` statements enforce the defined rules.
 
-If the action is modifying a user and only admins or the user himself are permitted to do that,
-the core of the authorization function would look like this:
+If the action is modifying a user and only admins or the user itself are permitted to do that,
+the core of the authorization function would roughly look like this:
 
 ```php
 $userRole = $this->userRepository->getUserRoleByUserId($loggedInUserId);
-// Check if the authenticated user is admin or if he's trying to modify himself
+// Check if the authenticated user is admin or if he's trying to modify itself
 if ($userRole === UserRole::ADMIN || $loggedInUserId === $userIdToModify) {
     // Authorized
     return true;
@@ -50,33 +62,34 @@ Highly specific rules can be defined very efficiently and effectively with only 
 necessary logic inside PHP.
 
 But this means that authorization rules are tightly coupled with the source code.
-When the rules change, the application code has to be changed which is not very flexible in production.
+When the rules change, the application code needs to be changed which is not very flexible in production.
 
 The big downside when thinking scalability is that the administrator cannot specify
-the actions that each role is permitted to do in a frontend interface.
+the actions that each role is permitted to do in a frontend interface. 
+It's always the developer's task to modify the rules in the source code.
 
 With this method, a solid testing strategy that tests every action
 with each role is crucial to ensure that the authorization rules are
 enforced correctly and no errors are made when changing the rules.
 
-### 2. Store permission rules in database
+### 2. Store Permission Rules in the Database
 
-In this approach, the authorization rules are stored in the database.  
+In this other approach, the authorization rules are stored in the database.  
 [This article](https://code-boxx.com/php-user-role-management-system/)
 explains the concept and illustrates it like this:
 
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/9c39fddc-768a-4893-92e5-477dd495f60e" width="320">
 
-Every action is described in a table (`Permissions` in the ER model above).
-Actions can be "create user", "update client status", "read client" etc.  
-In another table (`Role_Permissions`), actions are linked to user roles which permit the roles to perform
-the actions.
+Every action is described in a table ("Permissions" in the ER model above).
+Actions can be, for example, "create user", "update client status", "read client" etc.  
+In another table ("Role_Permissions" above), actions are linked to user roles which define
+the actions each role is permitted to do.
 
 The source code would then only contain the logic that checks with the database
 table if the action is permitted for the role of the currently authenticated user.
 
 That way, the authorization rules are decoupled from the source code.
-This would allow having a frontend interface where the administrator can specify
+This would allow having a frontend interface where administrators can specify
 the actions that each role is permitted to do.  
 Also, if there are multiple instances of the same application
 running, they could easily each have their own rules stored in the database.
@@ -89,35 +102,35 @@ It is hard to keep an overview and especially create a concept that keeps things
 neat and maintainable.
 
 Testing is another challenge. 
-If permissions are fluid and can be changed in a frontend, I can't imagine
+If permissions are fluid and can be changed in a frontend, I don't know 
 how each case could be tested. 
 
 ### Decision
 
 When I tried the second method with permissions stored in the database,
-it was quickly very clear that the first option was far better for this use-case
-and my requirements.
+it was quickly very clear that the first option was far better for my use-case
+and requirements.
 
-One frequent case is when a user with an inferior role is not allowed to
+One frequent case authorization case is when a user with an inferior role is not allowed to
 change all columns from a table.   
-E.g. authenticated user with role Managing Advisor is allowed to edit the own profile
-and change other users but only if their role is Advisor or inferior
-and not all roles are available.
+E.g. an authenticated user with role Managing Advisor is allowed to edit their own profile
+and change other users but only if their role is Advisor or inferior.
 
-This would require so many columns in the table with actions and such a well-thought
-through concept.
-I don't think I'd be able to come up with something I'd be
-satisfied with, especially with the testing part.  
-I have the feeling that it's not possible to keep things clean, simple and testable with that method.
+This would require so many columns in the table containing the actions from the second method.
+I don't think I'd be able to come up with a satisfying concept, especially for the testing part.
 
 The first method is much more lightweight and effective as only the strictly
-needed logic has to be implemented, which makes it a lot less complex.  
-With PHPUnit data providers, it is also relatively easy to test the permissions for each role.
+needed logic has to be implemented, which makes it only as complex as it needs to be.    
+With PHPUnit [data providers](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#data-providers),
+it is also relatively easy to 
+[test](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples#testing-authorization)
+the permissions for each role.
 
-If one day, different customers that use the same application code want to have
-different authorization rules, the authorization rule logic has to be extracted
-from the core of the application code and be replaced with interfaces.
-Each application instance can then implement their own authorization methods.
+If different customer instances of the same application need to have
+their own authorization rules, the rule logic can be extracted
+from the application core and be replaced with interfaces.  
+Each application codebase can then implement their own authorization classes, specific 
+to the customer requirements.
 
 </details>
 
@@ -127,11 +140,11 @@ In a role-based authorization system, each user is assigned a role,
 and each role has certain permissions.
 Users inherit the permissions of their assigned role.
 
-The authorization service classes use these roles and permissions to
-determine what actions a user is allowed to perform.
+The authorization service classes implement the permission verification rules and
+determine what actions a user, depending on their role, is allowed to perform.
 
-The roles in this project follow a hierarchical structure, where each role has the
-permissions of the roles below it.  
+The roles in this project follow a hierarchical structure, where each role has at least 
+all the permissions of the role below it.  
 To facilitate authorization verification, they have a hierarchy
 integer value associated.  
 Administrator with the highest privilege has the hierarchy value 1.
@@ -146,7 +159,7 @@ Administrator with the highest privilege has the hierarchy value 1.
 
 ## Authorization with Service Classes
 
-### Permission verifiers
+### Permission Verifiers
 
 Permission verifiers are the service classes that contain the
 logic related to enforcing authorization rules.
@@ -161,64 +174,90 @@ following functions:
 
 Optionally, there may be additional functions for more specific actions.
 
-For the sake of [SRP](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility),
-each function could be extracted into its own class, especially if it
-grows big with sophisticated rules.   
-To reduce cyclomatic complexity, they can also be split into
-smaller functions.
-
-Each of the above-mentioned functions returns a boolean value that indicates
+Each of the above-mentioned functions returns a boolean value to indicate
 if the user is allowed to perform the action or not.
 
-### Permission verifier methods
+For the sake of [SRP](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility),
+each function should be extracted into its own class if it grows big with sophisticated rules.
+
+To reduce cyclomatic complexity, they can also be split into smaller functions.
+
+This project still holds the permission verifier methods for the different CRUD operations 
+in the same class.
+
+### Permission Verifier Methods
 
 To define the rules, the user role and hierarchy of the currently authenticated user
 is needed as well as all user roles hierarchies mapped by their name.
 
-The domain layer should not have access to the session, so the authenticated user id
-is identified in the `UserNetworkSessionDataMiddleware` that populates
+The [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain) 
+layer should not have access to the session, so the authenticated user id
+is retrieved in the `UserNetworkSessionDataMiddleware` and stored in
 the `UserNetworkSessionData` DTO which is
 [injected](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
 into the constructor of the permission verifier class.
 
 With the id of the authenticated user, the user role hierarchy can be retrieved
-from the injected  `UserRoleFinderRepository` class with the method `getRoleHierarchyByUserId()`.
+from the `UserRoleFinderRepository` with the method `getRoleHierarchyByUserId()`.
 
 To get the hierarchy of all user roles, the `getUserRolesHierarchies()`
-function of the same repository class `UserRoleFinderRepository`.
+function of the same repository class can be used.
 
 While defining the rule, the user role name is referenced using a case
 of the Enum `UserRole` for improved readability and easier refactoring.
 `UserRole::MANAGING_ADVISOR->value` returns the name of the role as a string.
 
 A simple authorization case to check if the authenticated user is granted to read the user
-passed in the parameter could look like this:
+in the given parameter could look like this:
 
 ```php
-public function isGrantedToRead(?int $userIdToRead = null, bool $log = true): bool
+<?php
+
+namespace App\Domain\User\Service\Authorization;
+
+use App\Application\Data\UserNetworkSessionData;
+use App\Domain\Authentication\Repository\UserRoleFinderRepository;
+use App\Domain\User\Enum\UserRole;
+use Psr\Log\LoggerInterface;
+
+class UserPermissionVerifier
 {
-    // loggedInUserId retrieved from `UserNetworkSessionData` DTO in the constructor
-    if ($this->loggedInUserId) {
-        $authenticatedUserRoleHierarchy = $this->userRoleFinderRepository->getRoleHierarchyByUserId(
-            $this->loggedInUserId
-        );
-        // Returns array with role name as key and hierarchy as value ['role_name' => hierarchy_int]
-        // !Lower hierarchy number means higher privileged role
-        $userRoleHierarchies = $this->userRoleFinderRepository->getUserRolesHierarchies();
-        
-        // Only managing advisor and higher privileged are allowed to see other users
-        // If the user role hierarchy int of the authenticated user is lower or equal
-        // than the one from the managing advisor -> authorized
-        if ($authenticatedUserRoleHierarchy <= $userRoleHierarchies[UserRole::MANAGING_ADVISOR->value]
-            // or user wants to view his own profile in which case also -> authorized
-            || $this->loggedInUserId === $userIdToRead) {
-            return true;
+    private ?int $loggedInUserId = null;
+
+    public function __construct(
+        private readonly UserNetworkSessionData $userNetworkSessionData,
+        private readonly UserRoleFinderRepository $userRoleFinderRepository,
+        private readonly LoggerInterface $logger,
+    ) {
+        $this->loggedInUserId = $this->userNetworkSessionData->userId ?? null;
+    }
+
+    public function isGrantedToRead(?int $userIdToRead = null, bool $log = true): bool
+    {
+        // loggedInUserId retrieved from `UserNetworkSessionData` DTO in the constructor
+        if ($this->loggedInUserId) {
+            $authenticatedUserRoleHierarchy = $this->userRoleFinderRepository->getRoleHierarchyByUserId(
+                $this->loggedInUserId
+            );
+            // Returns array with role name as key and hierarchy as value ['role_name' => hierarchy_int]
+            // !Lower hierarchy number means higher privileged role
+            $userRoleHierarchies = $this->userRoleFinderRepository->getUserRolesHierarchies();
+            
+            // Only managing advisor and higher privileged are allowed to see other users
+            // If the user role hierarchy int of the authenticated user is lower or equal
+            // than the one from the managing advisor -> authorized
+            if ($authenticatedUserRoleHierarchy <= $userRoleHierarchies[UserRole::MANAGING_ADVISOR->value]
+                // or user wants to view his own profile in which case also -> authorized
+                || $this->loggedInUserId === $userIdToRead) {
+                return true;
+            }
         }
+        if ($log === true) {
+            $this->logger->notice('User ' . $this->loggedInUserId . ' tried to read user but isn\'t allowed.');
+        }
+        return false;
     }
-    if ($log === true) {
-        $this->logger->notice('User ' . $this->loggedInUserId . ' tried to read user but isn\'t allowed.');
-    }
-    return false;
+    // ...
 }
 ```
 
@@ -226,7 +265,7 @@ If the authorization fails, the function returns false and logs the attempt.
 
 Permission checks for creation and deletion work the same way.
 
-### Update authorization cases
+### Update Authorization Cases
 
 When updating a resource, it can be a little bit trickier when different roles
 are permitted to update different values.  
@@ -236,7 +275,7 @@ independently of the other fields.
 This can be done by creating and populating the array
 `$grantedUpdateKeys` with the allowed update columns that the user wants to change.
 
-The array with the values to update is passed in the parameter `$valuesToUpdate`.
+The array with the values to update is given in the parameter `$valuesToUpdate`.
 
 The last part of the permission verification is a loop that checks if all the values
 from `$valuesToUpdate` are in the `$grantedUpdateKeys` array.
@@ -250,11 +289,12 @@ the `UserPermissionVerifier`.
 
 Rules:
 
-* All users are permitted to update the personal info (name, email, etc.) from their own profile.
-* Only Admins and Managing advisors can update other users.
+* All users are permitted to update the personal info (name, email, etc.) from their own profile 
+but not their role or status.
+* Only Admins and Managing Advisors can update other users.
 * Admins can change all values of every user.
-* Managing advisors too can change all values but only if the user role of the
-  user they want to update is Advisor or inferior, and they can't change the 
+* Managing Advisors too can change all values but only if the user role of the
+  user they want to change is Advisor or inferior, and they can't change the 
   role to anything higher than Advisor.
 
 File: `src/Domain/User/Service/Authorization/UserPermissionVerifier.php`
@@ -297,6 +337,7 @@ public function isGrantedToUpdate(array $userDataToUpdate, string|int $userIdToU
             $grantedUpdateKeys[] = 'status';
             // Check if the authenticated user is granted to attribute role if the key is in the data to update
             if (array_key_exists('user_role_id', $userDataToUpdate) 
+            // userRoleIsGranted() checks if the authenticated user is allowed to assign a certain role
             && $this->userRoleIsGranted(
                 $userDataToUpdate['user_role_id'],
                 $userToUpdateRoleData->id,
@@ -338,11 +379,12 @@ The backend has to handle the task of determining permissions, and then relay th
 
 When the permission is linked to a specific ressource, the privilege is added to the
 ["result object"](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#result-dto-containing-aggregate-data)
-in the form a string corresponding to a `Privilege.php` Enum case in the backend,
-before it is passed to the template renderer or returned as JSON response.
+in the form a string corresponding to a `Privilege` Enum case in the backend,
+before it is passed to the template renderer or returned as a JSON response.
 
 The content of the `Privilege` Enum depends on the use cases of the application.
-In this project, the following cases are relevant.
+In the Slim Example Project, the following cases are relevant for the currently implemented 
+functionalities.
 
 File: `src/Domain/Authorization/Privilege.php`
 ```php
@@ -354,7 +396,7 @@ enum Privilege
     // R: Read, C: Create, U: Update, D: Delete
     // They can be combined or used individually depending on the needs of the application.
     // To check if a privilege is allowed, the frontend can check if the letter of the privilege is in the value.
-    // For instance, if update privilege is required, the client can check if privilege value contains "U".
+    // For instance, if update privilege is required, the client can check if privilege value contains the string "U".
 
     // No rights
     case N;
@@ -371,15 +413,15 @@ enum Privilege
 }
 ```
 
-### Set privilege level for resource or column
+### Set Privilege Level for Resource or Column
 
 The classes that are responsible for checking each action and providing the appropriate
-privilege are called `PrivilegeDeterminer`.
+privilege for the frontend are called `PrivilegeDeterminer`.
 
 For the client module, the service class that handles this is called `ClientPrivilegeDeterminer`.  
 It has a function `getMutationPrivilege` which accepts two parameters `$clientOwnerId` and optionally `$column`.
 
-If the column is specified, the update privilege level for the specific column is checked;
+If the `$column` is specified, the update privilege level for the specific column is checked;
 otherwise the privilege for the entire resource is evaluated.
 
 The function checks for the highest required privilege (delete) and if granted, it
@@ -387,8 +429,8 @@ returns early as that means that the user is also allowed to update, create and 
 If the highest privilege is not granted, the function continues to check for the next highest privilege
 (update) and so on.
 
-If permissions are not hierarchical, the logic of the function has to be
-adapted to that specific use-case (see `UserPrivilegeDeterminer`).
+If permissions are not hierarchical like this, the logic of the function has to be
+adapted to the specific use-case (see `UserPrivilegeDeterminer` in the source code).
 
 File: `src/Domain/Client/Service/Authorization/ClientPrivilegeDeterminer.php`
 
@@ -414,37 +456,39 @@ public function getMutationPrivilege(?int $clientOwnerId, ?string $column = null
 The service classes responsible for preparing the data calls `getMutationPrivilege` function 
 to set the privilege level in the result DTO (or elsewhere).   
 
-If privileges vary for different fields and they are used by the frontend, multiple "privilege"
-attributes can be added to the DTO.
-E.g. `UserResultData` has a `$generalPrivilege`, a `$userRolePrivilege` and a `$statusPrivilege` attribute.
+If privileges vary for different fields, and they are used by the frontend, multiple "privilege"
+attributes can be added to the DTO.  
+E.g. `ClientReadResult.php` has a `$generalPrivilege`, `$clientStatusPrivilege`, `$assignedUserPrivilege`, 
+and a `$noteCreatePrivilege` attribute.
 
 The awesome thing with this entire authorization method is that it is highly use-case specific.
 There is no boilerplate code. The logic is only as complex as it needs to be.
 
-## Verify Privilege Level in the frontend
+## Verify Privilege Level in the Frontend
 Resources from the backend may be displayed in the frontend either through the
 [PHP-View](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) 
 template renderer or via JSON Ajax requests.
 
-Previously there was a `hasPrivilege` method and Enums were passed to the PHP templates that
-called `$enum->hasPrivilege(Privilege::Update)`, but
-that didn't work for the fetched JSON data. 
-That meant that there were two separate ways of checking privileges.   
+Previously there was a `hasPrivilege` method and Enums were passed to the PHP templates which
+could use `$enum->hasPrivilege(Privilege::Update)` to check the privilege, but
+that can't work for the fetched JSON data as it's PHP.   
+It meant that there were two separate ways of checking privileges.   
 Simplicity is key, so now both PHP templates and Javascript use the same method which is described below.
 
 The privilege level is transmitted as string corresponding to the letters of a `Privilege` Enum case.
 
-### Check privilege in PHP template renderer
+### Check Privilege in PHP Templates
 The template can decide if it displays a "delete" button for instance, by checking if the `privilege`
-attribute of the given resource DTO (`$user`) contains the required letter "D" corresponding to the action "Delete".
+attribute of the given resource result DTO (e.g. `$clientReadResult`) contains the required 
+letter "D" corresponding to the action "Delete".
 
-File: `templates/user/user-read.html.php`
+File: `templates/client/client-read.html.php`
 
 ```php
 <?php
 // If the string attribute generalPrivilege contains letter "D", display delete button
-if (str_contains($user->generalPrivilege, 'D')) { ?>
-    <button class="btn btn-red" id="delete-user-btn">Delete user</button>
+if (str_contains($clientReadResult->generalPrivilege, 'D')) { ?>
+    <button class="btn btn-red" id="delete-client-btn">Delete client</button>
     <?php
 } ?>
 ```
@@ -455,7 +499,7 @@ to display create buttons.
 Privileges can also be passed to the template renderer in an own `PhpRenderer` attribute
 if they are independent of the resource.
 
-### Check privilege in Javascript
+### Check Privilege in Javascript
 A response from the server may look like this:
 
 ```json
@@ -506,14 +550,14 @@ If the role is allowed to do the action, the box is checked.
 If not, it is left empty.
 
 <details>
-<summary><h3>Configuration for this project</h3></summary>
+<summary><h3>Configuration for this Project</h3></summary>
 
 The rule configuration for this project is written in the most simple way possible, primarily
 containing rules that vary between user roles and grouping those that change together.  
 
 A rule might relate to a single action and a specific field of a resource,
 or cover multiple actions.
-It is as fine-grained as needed for the moment but should be extended if needed.
+It is as fine-grained as needed for the moment but should be refined if needed.
 
 **Newcomer**  
 
