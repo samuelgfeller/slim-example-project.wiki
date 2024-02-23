@@ -1,3 +1,6 @@
+
+
+## Introduction
 To make the application accessible to people who speak different languages, translation
 is an important feature.
 
@@ -7,7 +10,6 @@ It is also rapid and efficient.
 
 For gettext to load, `extension=gettext` must be enabled in the `php.ini` file.
 
-## Summary
 All translatable strings are wrapped in a function called `__()` which is an 
 alias for `gettext()`.
 
@@ -23,7 +25,7 @@ the correct translation based on the locale.
 The `__()` function is defined in `config/functions.php` file.  
 Composer is configured
 to [autoload](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#autoloading)
-this file for every request so that the function is available globally across the project.
+this file for every request so the function is available globally across the project.
 
 File: `config/functions.php`
 ```php
@@ -48,7 +50,7 @@ __('The %s contains %d monkeys and %d birds.', 'tree', 5, 3);
 `%s` is a placeholder for a string and `%d` for a number. 
 See other specifiers [here](https://www.php.net/manual/en/function.vsprintf.php).
 
-## Translation files
+## Translation Files
 The gettext translations are in `.po` and `.mo` files.
 * `.po` files (Portable Object files) are text files that contain the original 
   text and the translated text for each string in the application. They are 
@@ -59,20 +61,21 @@ The gettext translations are in `.po` and `.mo` files.
  and are not meant to be manually edited.
 
 The translation files are located in the `resources/translations/` directory.   
-Inside is a subdirectory for each language e.g. `de_CH`, `fr_CH` and then another subdirectory `LC_MESSAGES` 
-where the `.po` and `.mo` files are located.  
+Inside is a subdirectory for each language e.g. `de_CH`, `fr_CH` and then, inside each language folder
+another directory `LC_MESSAGES` where the `.po` and `.mo` files are located.  
 This is how gettext expects the files to be structured.
- 
-### Creating a new translation file
+
+### Creating a New Translation File
 Download the free [Poedit](https://poedit.net/download) application.
 
-If there is already an existing `.po` or `.pot` file, 
-you can go to `File > New from POT/PO file` and select the `.pot` file or change the filetype to search
-for `.po` files. 
-This will import all the words that must be translated as well as path configurations.
-
 If there is no `.po` file yet, create a new one by going to `File > New...` and select the language.   
+
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/c6f48bd3-80db-459b-b474-e1dce8b6e34a" width="320">
+
+If there is already an existing `.po` or `.pot` file, 
+you can go to `File > New from POT/PO file` and select the `.pot` file or change the filetype
+in the explorer window to search also for `.po` files. 
+This will import all the words that must be translated as well as path configurations.
 
 The default source language is english and doesn't need a translation file.  
 
@@ -94,7 +97,8 @@ To include frontend JS files, PHP templates, and the backend PHP files, the foll
 
 
 
-For Poedit to actually detect the translatable strings, we must tell it that they are in the `__()` function.  
+For Poedit to actually detect the translatable strings, we must tell it that every string inside
+a `__()` function is translatable.  
 This is done by going to `Translations > Properties > Source Keywords` and adding `__` to the list of keywords.  
 
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/497b81e7-627e-4517-98bd-aa9f73be2b23" width="420">
@@ -104,16 +108,16 @@ Now the list of translatable strings can be refreshed using "Update from code" b
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/233a6e97-e426-4d2c-8912-97c3301395ab" width="500">
 
 
-When the file is saved, the `.mo` file are generated automatically.
+Every time the file is saved, the binary `.mo` file is generated automatically.
 
 When translating, I recommend downloading the desktop app [DeepL](https://www.deepl.com/translator) 
 that can automatically translate strings when copying a word twice `CTRL + C + C`.
 
-## Setting the locale in PHP
+## Setting the Locale in PHP
 
 ### Configuration
-The path to the translations, the available languages and default locale are 
-in the `config/defaults.php` file:
+The path to the translations, the available languages and default locale are configured
+in `config/defaults.php`:
 
 ```php
 $settings['locale'] = [
@@ -123,9 +127,11 @@ $settings['locale'] = [
 ];
 ```
 
-### Set the correct language for each request
+### Set the Correct Language for each Request
 The `LocaleMiddleware` is responsible for setting the correct language for each request.  
-It is added at the top of the middleware stack right below the body parser middleware.
+It is added at the top of the 
+[middleware stack](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware#middleware-stack) 
+right below the body parser middleware.
 
 File: `config/middleware.php`
 ```php
@@ -140,7 +146,7 @@ return function (App $app) {
 This middleware sets the language of the application based on the 
 user's preference or the browser's language.
 
-It retrieves the authenticated user's id from the session, and if a user is logged in, 
+It retrieves the authenticated user id from the session, and if a user is logged in, 
 it fetches the user's preferred language from the database. 
 
 If no user is logged in, it retrieves the browser's language from the `Accept-Language` header of the HTTP request.
@@ -149,29 +155,52 @@ Then it sets the language with the `LocaleConfigurator`.
 
 File: `src/Application/Middleware/LocaleMiddleware.php`
 ```php
-public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+<?php
+
+namespace App\Application\Middleware;
+
+use App\Domain\User\Service\UserFinder;
+use App\Infrastructure\Service\LocaleConfigurator;
+use Odan\Session\SessionInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\MiddlewareInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+
+final readonly class LocaleMiddleware implements MiddlewareInterface
 {
-    // Get authenticated user id from session
-    $loggedInUserId = $this->session->get('user_id');
-    // If there is an authenticated user, find their language in the database
-    $locale = $loggedInUserId ? $this->userFinder->findUserById($loggedInUserId)->language : null;
-    // Get browser language if no user language is set
-    if (!$locale) {
-        // Result is something like: en-GB,en;q=0.9,de;q=0.8,de-DE;q=0.7,en-US;q=0.6,pt;q=0.5,fr;q=0.4
-        $browserLang = $request->getHeaderLine('Accept-Language');
-        // Get the first (main) language code with region e.g.: en-GB
-        $locale = explode(',', $browserLang)[0];
+    public function __construct(
+        private SessionInterface $session,
+        private UserFinder $userFinder,
+        private LocaleConfigurator $localeConfigurator,
+    ) {
     }
-    // Set the language to the userLang if available and else to the browser language
-    $this->localeConfigurator->setLanguage($locale);
-    return $handler->handle($request);
+
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+    {
+        // Get authenticated user id from session
+        $loggedInUserId = $this->session->get('user_id');
+        // If there is an authenticated user, find their language in the database
+        $locale = $loggedInUserId ? $this->userFinder->findUserById($loggedInUserId)->language->value : null;
+        // Get browser language if no user language is set
+        if (!$locale) {
+            // Result is something like: en-GB,en;q=0.9,de;q=0.8,de-DE;q=0.7,en-US;q=0.6,pt;q=0.5,fr;q=0.4
+            $browserLang = $request->getHeaderLine('Accept-Language');
+            // Get the first (main) language code with region e.g.: en-GB
+            $locale = explode(',', $browserLang)[0];
+        }
+        // Set the language to the userLang if available and else to the browser language
+        $this->localeConfigurator->setLanguage($locale);
+
+        return $handler->handle($request);
+    }
 }
 ```
 
-### Set the language
+### Set the Language
 The language is set in the `LocaleConfigurator`.  
-The class accesses the configuration via the 
-[`Settings.php` class](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#access-configuration-values).
+The configuration values are accessed via the utility class
+[`Settings.php`](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#access-configuration-values).
 
 The `setLanguage()` method sets up the language for the application based on a provided 
 locale or language code.   
@@ -214,43 +243,53 @@ public function setLanguage(string|null|false $locale, string $domain = 'message
     textdomain($textDomain);
 
     return $setLocaleResult;
+    
+    /** 
+     * Returns the locale if available, if not searches for the same
+     * language with a different region and if not found, 
+     * returns the default locale. 
+     * @param false|string|null $locale
+     * @return string     
+     */
+    private function getAvailableLocale(null|false|string $locale): string
+    {
+        // Full code in slim example project LocaleConfigurator.php
+    }
 }
 ```
 
-
 ## Translation in Javascript
-Javascript runs in the browser of the client and thus has no access to the translation system
+Javascript runs in the browser of the client and thus has no access to the PHP translation system
 which is in the backend.  
-Data fetched from the server can be translated before it's sent to the client and text on a page via
-during rendering.
 
-The place where translation can be useful in the frontend is when visual page elements are dynamically added
-via Javascript. 
-The most common cases are form labels in modal boxes and specific messages coming from 
-the frontend, such as text in confirmation dialoges.
+Data fetched from the server can be translated before it's sent to the client and PHP
+templates also have access to the `__()` function, but
+non-data elements that are dynamically added via Javascript like form labels in modal 
+boxes or specific messages coming from 
+the frontend, such as text in confirmation dialoges cannot be translated with PHP. 
 
 ### Avoiding Javascript Translations
 It is possible to avoid having to translate anything in Javascript by appending the text
-that may be needed in the HTML page when it's rendered by PHP and not make it visible.  
-Javascript can then access the translated words from the DOM.
+that may be needed to the DOM when it's rendered by PHP and not make it visible.  
+Javascript can then access the translated words from the HTML structure.
 
 An appropriate HTML tag for this is `<template>`. 
 It is used to hold client-side content that should not be rendered immediately 
-when the page is loaded but may be instantiated during runtime using Javascript.
+when the page is loaded but may be used during runtime by Javascript.
 
 The `<template>` tag could contain the entire form or just the text that should be translated.  
-Javascript then takes the content of the `<template>` tag and displays it whenever
-needed.
+Javascript then takes the content it requires from the `<template>` tag and displays it in 
+the modal box or wherever it's needed.
 
-This is the most straitforward way.
+This is the most straightforward way.
 
-### Translating in Javascript
-If we still want to translate in Javascript, an Ajax request to the backend has to be made.  
+### Fetching Translations from the Server
+There is another option to get translated strings in Javascript: making an Ajax request to the 
+backend which responds with the translations.   
 For a seamless user experience, the request should be made in the background right after the page 
-has loaded.  
-The translations are then available instantly when needed.
+has loaded, so they are available instantly when needed.
 
-#### Poedit configuration
+#### Creating a `__()` function for Poedit
 Poedit, the application used to translate `.po` files, has to be configured to scan Javascript files
 as well. 
 The `public/` path has to be added in the "Source paths" and the strings that should be translated
@@ -264,7 +303,7 @@ export function __(string) {
 }
 ```
 
-#### Fetching translation helper function
+#### Fetching translation function
 The function `fetchTranslations` in `fetch-translation-data.js` makes an Ajax request to the backend
 with the strings that should be translated as an array.
 
@@ -281,8 +320,8 @@ export function fetchTranslations(wordsToTranslate) {
 }
 ```
 
-The `fetchData` function just makes a GET request to the backend and returns the JSON response.
-More info [here](https://github.com/samuelgfeller/slim-example-project/wiki/Ajax).
+The [`fetchData`](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript-Frontend#ajax-function) 
+function makes a GET request to the backend and returns the JSON response.
 
 #### Example usage
 File: `public/assets/user/update/change-password-modal.html.js `
@@ -304,9 +343,8 @@ fetchTranslations(wordsToTranslate).then(response => {
     // Fill the var with a JSON of the translated words. Key is the original english words and value the translated one
     translated = response;
 });
-```
-The translated words can then be accessed via the `translated` object like this.
-```js
+
+// The translated words can then be accessed via the `translated` object.
 export function displayChangePasswordModal() {
     // Using translated string "Change password"
     let header = `<h2>${translated['Change password']}</h2>`;
@@ -326,18 +364,37 @@ $app->get('/translate', \App\Application\Action\Common\TranslateAction::class)->
 The action receives the array of strings that should be translated and calls the PHP `__()` function
 that makes the gettext translation. The translated strings are returned as JSON.
 ```php
-public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+<?php
+
+namespace App\Application\Action\Common;
+
+use App\Application\Renderer\JsonEncoder;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+
+final readonly class TranslateAction
 {
-    $queryParams = $request->getQueryParams();
-    $translatedStrings = [];
-    if (isset($queryParams['strings']) && is_array($queryParams['strings'])) {
-        foreach ($queryParams['strings'] as $string) {
-            $translatedStrings[$string] = __($string);
-        }
-        return $this->jsonResponder->respondWithJson($response, $translatedStrings);
+    public function __construct(
+        private JsonEncoder $jsonEncoder,
+    ) {
     }
-    return $this->jsonResponder->respondWithJson($response, ['error' => 'Wrong request body format.'], 400);
+
+    public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $queryParams = $request->getQueryParams();
+        $translatedStrings = [];
+        if (isset($queryParams['strings']) && is_array($queryParams['strings'])) {
+            foreach ($queryParams['strings'] as $string) {
+                $translatedStrings[$string] = __($string);
+            }
+
+            return $this->jsonEncoder->encodeAndAddToResponse($response, $translatedStrings);
+        }
+
+        return $this->jsonEncoder->encodeAndAddToResponse($response, ['error' => 'Wrong request body format.'], 400);
+    }
 }
+
 ```
 
 

@@ -1,4 +1,7 @@
+* [Introduction](#introduction)
+  * [Log Levels](#log-levels)
 * [Configuration](#configuration)
+  * [Container Setup](#container-setup)
 * [Usage](#usage)
 * [Asserting Logged Messages](#asserting-logged-messages)
 

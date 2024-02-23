@@ -2,9 +2,8 @@
 * [Which Authorization Method to Use](#Which-Authorization-Method-to-Use)
 * [Role-Based Access Control](#Role-Based-Access-Control)
 * [Authorization with Service Classes](#Authorization-with-Service-Classes)
-  * [Permission Verifiers](#Permission-Verifiers)
-  * [Permission Verifier Logic](#Permission-Verifier-Logic)
-  * [Update Authorization Cases](#Update-Authorization-Cases)
+  * [Permission Verifier](#Permission-Verifier)
+  * [Update Permission Verifier](#Update-Permission-Verifier)
     * [Example](#Example)
 * [Get Privilege Level in Anticipation for the Frontend](#Get-Privilege-Level-in-Anticipation-for-the-Frontend)
   * [Privilege Enum](#Privilege-Enum)
@@ -167,8 +166,6 @@ Administrator with the highest privilege has the hierarchy value 1.
 
 ## Authorization with Service Classes
 
-### Permission Verifiers
-
 Permission verifiers are the service classes that contain the
 logic related to enforcing authorization rules.
 
@@ -193,17 +190,15 @@ To reduce cyclomatic complexity, they can also be split into smaller functions.
 This project still holds the permission verifier methods for the different CRUD operations 
 in the same class.
 
-### Permission Verifier Logic
+### Permission Verifier
 
-To define the rules, the user role and hierarchy of the currently authenticated user
-is needed as well as all user roles hierarchies mapped by their name.
-
-The [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain) 
-layer should not have access to the session, so the authenticated user id
-is retrieved in the `UserNetworkSessionDataMiddleware` and stored in
-the `UserNetworkSessionData` DTO which is
+The permission verifiers are is in the [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain) 
+layer which must not have access to the session, but they need to know the role of 
+the authenticated user.
+It's the task of the `UserNetworkSessionDataMiddleware` to retrieve and store the authenticated user id
+in the `UserNetworkSessionData` DTO which is
 [injected](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
-into the constructor of the permission verifier class.
+into the constructor of the permission verifier classes.
 
 With the id of the authenticated user, the user role hierarchy can be retrieved
 from the `UserRoleFinderRepository` with the method `getRoleHierarchyByUserId()`.
@@ -273,7 +268,7 @@ If the authorization fails, the function returns false and logs the attempt.
 
 Permission checks for creation and deletion work the same way.
 
-### Update Authorization Cases
+### Update Permission Verifier
 
 When updating a resource, it can be a little bit trickier when different roles
 are permitted to update different values.  
