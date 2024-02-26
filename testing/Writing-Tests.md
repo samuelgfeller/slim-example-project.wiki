@@ -73,7 +73,7 @@ via the specific [composer command](https://github.com/samuelgfeller/slim-exampl
 ## Setup
 
 Before each test function, the application must be
-[bootstrapped](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping)
+[bootstrapped](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping#bootstrapping)
 and the database cleared if required.
 This is done with the `setUp()` function which is called automatically by PHPUnit before each
 test function. The setup logic is the same for all tests, which means it can be extracted into a

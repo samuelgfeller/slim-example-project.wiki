@@ -116,7 +116,7 @@ To access the file `src/Example/ExampleClass.php` in the project, the following 
 should be declared at the top of the file: `App\Example` and it can be referenced to
 in other classes with `App\Example\ExampleClass`.
 
-The autoloader is included in the [bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping)
+The autoloader is included in the [bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping#bootstrapping)
 process with `require 'vendor/autoload.php';` which loads it when the app starts up.
 
 #### `autoload-dev`

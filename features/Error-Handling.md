@@ -395,7 +395,7 @@ public function process(ServerRequestInterface $request, RequestHandlerInterface
 ```
 
 If, for instance, an error occurs during
-[bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping),
+[bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping#bootstrapping),
 it falls back to the default error handler from the webserver
 or debugging tool; errors logged in the default `error.log` from the webserver and the messages 
 in the browser will either be the default PHP error message or rendered by the debugging tool.

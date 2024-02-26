@@ -11,7 +11,7 @@ via console commands, a library such as [`symfony/console`](https://symfony.com/
 can be useful.  
 
 But simple use-cases can be covered by a little PHP script that 
-[bootstraps](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping)
+[bootstraps](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping#bootstrapping)
 the application, retrieves the 
 [container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)
 and the required class instance from it and calls the requested function.
@@ -53,7 +53,9 @@ call_user_func_array([$objectInstance, $functionName], []);
 The class to be used for the command line should be defined with a string key and not
 the fully qualified class name to shorten the command line call.
 
-For example, the `SqlSchemaGenerator` class can be defined with the container key
+For example, 
+the [`SqlSchemaGenerator`](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#sql-schema-generation) 
+class can be defined with the container key
 `'SqlSchemaGenerator'` and instantiated like below.
 
 File: `config/container.php`
