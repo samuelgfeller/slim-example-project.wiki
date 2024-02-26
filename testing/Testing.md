@@ -155,6 +155,10 @@ This project also works closely with the collection of traits
 which contains a lot of useful traits to interact with the database, make HTTP requests,
 assert emails, mock classes, and more.
 
+```bash
+composer require --dev selective/test-traits
+```
+
 
 
 

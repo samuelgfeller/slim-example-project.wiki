@@ -1,8 +1,22 @@
+* [Introduction](#introduction)
+* [Choosing the Library](#choosing-the-library)
+* [Symfony Mailer](#symfony-mailer)
+    * [Configuration](#configuration)
+    * [Setup](#setup)
+    * [Creating and Sending Emails](#creating-and-sending-emails)
+        * [Example](#example)
+    * [Mailer Helper Service](#mailer-helper-service)
+    * [Error handling](#error-handling)
+    * [Testing](#testing)
+        * [Configuration](#configuration-1)
+        * [Assertions](#assertions)
+
+## Introduction
 Mailing is the main way the application can communicate with users outside its own interface. 
 It is used to
 send information or sensitive data such as password reset or email confirmation links after registration.
 
-## Choosing the library
+## Choosing the Library
 
 There are many PHP libraries for sending emails. Some of the most popular ones are:
 
@@ -31,7 +45,7 @@ This is why `symfony/mailer` is the choice for this project.
 ### Configuration
 
 Mailers can use different "transports" which are methods or protocols used to send emails.  
-This project uses the most common one "SMTP".
+This project uses the most common one: "SMTP".
 
 File: `config/defaults.php`
 
@@ -59,7 +73,7 @@ $settings['smtp']['password'] = 'password';
 The mailer has to be instantiated with the configuration in the DI container.   
 The [`EventDispatcher`](https://symfony.com/doc/current/components/event_dispatcher.html) is also added
 to the container and passed to the mailer. 
-This allows asserting email content for testing.
+This allows [asserting email content](#testing) for testing.
 
 File: `config/container.php`
 
@@ -104,17 +118,18 @@ return [
 ];
 ```
 
-### Creating and sending emails
+### Creating and Sending Emails
 
-To create a new email, an object of the class `Email` has to be instantiated.
-It is a data object that holds the email's content and metadata as well as methods
+To create a new email, an instance of the class `Symfony\Component\Mime\Email` has to be created.
+It is a data object that holds the email content and metadata as well as methods
 for setting and getting these properties.
 
 The Email body can be plain text or HTML. The
 [PHP template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
 can be used to render the HTML for the email body from a template. 
 
-To get the HTML from a template and to send the email, the `Mailer` helper service class is used.
+To get the HTML from a template and to send the email, the `App\Infrastructure\Service\Mailer` 
+helper service class can be used.
 
 #### Example
 
@@ -148,10 +163,13 @@ $email->to(new Address($userData->email, $userData->getFullName()))
 $this->mailer->send($email);
 ```
 
-### Mailer helper service
-This mailer helper is meant to offer functionalities from the Symfony `Mailer` such as the `send()` function
-but extending it with additional functionalities such as logging the email request and 
-a function to get the rendered HTML from a template.
+### Mailer Helper Service
+This mailer helper provides the `send()` function which can send an email using the Symfony
+mailer and logs the email request.   
+The logging is part of a [security feature](https://github.com/samuelgfeller/slim-example-project/wiki/Security#email-limit)
+that limits the number of emails a user can send within a certain time frame.
+
+The `Mailer` also contains a function to get the rendered HTML from a template.
 
 File: `src/Infrastructure/Service/Mailer.php`
 
@@ -223,7 +241,11 @@ final readonly class Mailer
 ```
 
 ### Error handling
-The `MailerInterface`'s `send()` function throws a `TransportExceptionInterface` if the email could not be sent.
+The `MailerInterface`'s `send()` function throws a `TransportExceptionInterface` if the email 
+could not be sent.  
+If this error should be caught, it can be done so by catching the `TransportExceptionInterface`
+in the [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller) 
+class or service that sends the email.
 ```php
 try {
     // Send email
@@ -257,10 +279,12 @@ but they're not available outside the framework.
 The [`selective/test-traits`](https://github.com/selective-php/test-traits) 
 `MailerTestTrait` provides the same assertions for the Symfony Mailer.
 
-After adding the library as dev dependency, the `MailerTestTrait` can be used
-in the test class.
+After adding the library as 
+[dev dependency](https://github.com/samuelgfeller/slim-example-project/wiki/Testing#helper-traits),
+the `MailerTestTrait` can be used in the test class.
 
-The full list of available assertions can be found in the `MailerTestTrait.php` file.
+The full list of available assertions can be found in the 
+`vendor/selective/test-traits/src/Traits/MailerTestTrait.php` file.
 
 File: `tests/Integration/Authentication/PasswordForgottenEmailSubmitActionTest.php`
 ```php
@@ -276,9 +300,9 @@ class PasswordForgottenEmailSubmitActionTest extends TestCase
     
     public function testPasswordForgottenEmailSubmit(): void
     {
-        // ...
+        // ... Request being sent ...
         
-        // Assert email was sent
+        // Assert that email was sent
         $this->assertEmailCount(1);
         // Get email RawMessage
         $mailerMessage = $this->getMailerMessage();
