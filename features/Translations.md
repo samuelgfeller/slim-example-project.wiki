@@ -1,4 +1,14 @@
-
+* [Introduction](#introduction)
+* [gettext `__()` function](#gettext-__-function)
+* [Translation Files](#translation-files)
+  * [Creating a New Translation File](#creating-a-new-translation-file)
+* [Setting the Locale in PHP](#setting-the-locale-in-php)
+  * [Configuration](#configuration)
+  * [Set the Correct Language for each Request](#set-the-correct-language-for-each-request)
+  * [Set the Language](#set-the-language)
+* [Translation in Javascript](#translation-in-javascript)
+  * [Appending Translated Strings to the DOM](#appending-translated-strings-to-the-dom)
+  * [Fetching Translations from the Server](#fetching-translations-from-the-server)
 
 ## Introduction
 To make the application accessible to people who speak different languages, translation
@@ -268,7 +278,7 @@ non-data elements that are dynamically added via Javascript like form labels in 
 boxes or specific messages coming from 
 the frontend, such as text in confirmation dialoges cannot be translated with PHP. 
 
-### Avoiding Javascript Translations
+### Appending Translated Strings to the DOM
 It is possible to avoid having to translate anything in Javascript by appending the text
 that may be needed to the DOM when it's rendered by PHP and not make it visible.  
 Javascript can then access the translated words from the HTML structure.
