@@ -240,7 +240,7 @@ final readonly class Mailer
 }
 ```
 
-### Error handling
+### Error Handling
 The `MailerInterface`'s `send()` function throws a `TransportExceptionInterface` if the email 
 could not be sent.  
 If this error should be caught, it can be done so by catching the `TransportExceptionInterface`

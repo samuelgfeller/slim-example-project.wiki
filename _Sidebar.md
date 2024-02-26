@@ -1,7 +1,7 @@
 [Home](https://github.com/samuelgfeller/slim-example-project/wiki)  
 [Installation Guide](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
 
-**Basics of this Slim app**
+**Basics of this Slim App**
  * [Composer Setup](https://github.com/samuelgfeller/slim-example-project/wiki/Composer)
  * [Web Server Config and Bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping)
  * [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)

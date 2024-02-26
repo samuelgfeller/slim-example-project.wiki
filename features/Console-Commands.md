@@ -1,12 +1,22 @@
+* [Introduction](#introduction) 
+* [Script Setup](#script-setup)
+* [Usage](#usage)
+  * [Container Definition](#container-definition)
+  * [Command Line Call](#command-line-call)
+* [Composer Script Integration](#composer-script-integration)
+
+## Introduction
 To execute a function of a PHP class that is instantiated by the container
 via console commands, a library such as [`symfony/console`](https://symfony.com/doc/current/components/console.html)
 can be useful.  
 
-Simple use-cases can be covered by a little PHP script that 
+But simple use-cases can be covered by a little PHP script that 
 [bootstraps](https://github.com/samuelgfeller/slim-example-project/wiki/Webserver-config-and-bootstrapping#bootstrapping)
 the application, retrieves the 
 [container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)
 and the required class instance from it and calls the requested function.
+
+## Script Setup
 
 File: `bin/console.php`
 
@@ -37,14 +47,20 @@ $objectInstance = $container->get($containerKey);
 call_user_func_array([$objectInstance, $functionName], []);
 ```
 
-### Usage
-If for example the `SqlSchemaGenerator` class is instantiated the container with the key
-`'SqlSchemaGenerator'` like the following:
+## Usage
+
+### Container Definition
+The class to be used for the command line should be defined with a string key and not
+the fully qualified class name to shorten the command line call.
+
+For example, the `SqlSchemaGenerator` class can be defined with the container key
+`'SqlSchemaGenerator'` and instantiated like below.
 
 File: `config/container.php`
 ```php
 return [
     // ...
+   
     'SqlSchemaGenerator' => function (ContainerInterface $container) {
         return new \App\Infrastructure\Console\SqlSchemaGenerator(
             $container->get(PDO::class),
@@ -54,23 +70,25 @@ return [
 ];
 ```
 
-The `bin/console.php` script can be used to call the `generateSqlSchema` function:
+### Command Line Call
+The `bin/console.php` script can be used to call the `generateSqlSchema()` function
+from the `SqlSchemaGenerator` class like this:
 ```bash
 php bin/console.php SqlSchemaGenerator generateSqlSchema
 ```
 
-### Composer script
-This command could be integrated into the 
-[`composer.json` scripts](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)
+## Composer Script Integration
+For added convenience, this command can be integrated into the 
+[`composer` scripts](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)
 and be executed under an alias.
 
-This script in `composer.json`:
+File: `composer.json`
 ```json
 "scripts": {
     "schema:generate": "php bin/console.php SqlSchemaGenerator generateSqlSchema"
 }
 ```
-Can be executed like this:
+The command can then be executed like this:
 ```bash
 composer schema:generate
 ```
