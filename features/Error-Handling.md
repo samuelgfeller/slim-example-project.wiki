@@ -1,3 +1,22 @@
+* [Introduction](#introduction)
+  * [Fatal Errors](#fatal-errors)
+  * [Warnings and Notices](#warnings-and-notices)
+* [Error Reporting](#error-reporting)
+  * [Development settings](#development-settings)
+  * [Production settings](#production-settings)
+* [Custom Error Handler](#custom-error-handler)
+  * [Configuration](#configuration)
+    * [Options](#options)
+    * [Environment configuration](#environment-configuration)
+  * [Error Middlewares](#error-middlewares)
+    * [Non fatal error handler middleware](#non-fatal-error-handler-middleware)
+    * [Fatal error middleware](#fatal-error-middleware)
+  * [Error Handler](#error-handler)
+    * [Custom `DefaultErrorHandler`](#custom-defaulterrorhandler)
+    * [Error details page](#error-details-page)
+    * [Generic error page](#generic-error-page)
+
+## Introduction
 PHP is an "exception-light" programming language, meaning that it doesn't throw exceptions
 for every little thing that goes wrong unlike other languages such as Python.
 
@@ -5,8 +24,9 @@ The chapter [Errors and Exceptions](https://phptherightway.com/#errors_and_excep
 PHP The Right Way explains in great detail how PHP handles errors.
 
 
-The following does not throw an exception but a warning
-`Warning: Undefined variable $foo` and "Hello world" is still printed.
+The following does not throw an exception but a warning: 
+`Warning: Undefined variable $foo`. 
+"Hello world" is still printed.
 
 ```php
 <?php
@@ -33,11 +53,11 @@ They produce a message and continue processing.
 Notices are advisory messages that occur when PHP encounters something that might be an error,
 and warnings are non-fatal errors.
 
-## Error reporting
+## Error Reporting
 
 Displaying error details to the user exposes information about the structure
 of the application. In development, it's useful to see the errors to debug the application,
-but in production, it would present a security risk.
+but in production, it would present a big security risk.
 
 By default, errors are logged in the webserver `error.log` file.
 
@@ -68,7 +88,7 @@ log_errors = On
 
 This will show the error details to the user either by the default PHP error message,
 the framework default error handler, the debugging tool
-(an xdebug error looks like [this](https://i.stack.imgur.com/v2IPn.png)) or
+(e.g. [xdebug](https://i.stack.imgur.com/v2IPn.png)) or
 a custom error handler.
 
 ### Production settings
@@ -90,7 +110,9 @@ This will take into account the errors, log them and display a generic error pag
 The place where errors are logged, how they're logged, and the form in which development error details
 and production error pages are rendered can be customized with a custom error handler.
 
-Slim already has an own error handler used by default. It logs the errors and displays
+Slim already has an [own error handler](https://www.slimframework.com/docs/v4/middleware/error-handling.html#usage) 
+that can be used by adding `$app->addErrorMiddleware(true, true, true);` to the middleware stack.  
+It logs the errors and displays
 the details in a page designed by the framework.
 
 In my opinion, the slim error handler can be improved in a few ways. Symfony has a [great
@@ -105,9 +127,9 @@ doesn't need to have the same font-size as the file name and the line number. An
 Or in the stack trace, the files located inside the `src` directory should stand out next to those
 in the `vendor` directory.  
 
-Error details page for a warning:
+I imagined something looking like this for an error details page:
 
-![Warning-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/7a1ea472-605e-49ed-8935-9695f702962c)
+![Error-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/d0967047-0c00-4d75-89b6-8dd5828d6f71)
 
 ## Configuration
 
@@ -116,7 +138,8 @@ the error handler is initialized or errors that happen inside the error handler 
 by the server's default error handler.
 
 This is why it is important to configure the `php.ini` file correctly even if the
-custom error handler is configured separately.
+custom error handler is configured separately and overrides the `php.ini` settings 
+with the `display_error_details` config value.
 
 ### Options
 
@@ -128,32 +151,41 @@ File: `config/defaults.php`
 ```php
 // Error handler
 $settings['error'] = [
-    // Should be set to false in production. When set to true, it will throw an ErrorException for notices and warnings.
+    // Should be set to false in production.
+    // When set to true, it will throw an ErrorException for notices and warnings.
     'display_error_details' => false,
     'log_errors' => true,
     'log_error_details' => true,
 ];
 ```
 
-### Environment specific configuration
+### Environment configuration
 
 The [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#setting-the-right-environment)
-chapter details how the different environments are specified loaded.
+chapter details how the different environments are specified and loaded.
 
 #### Development
 
 All errors, warnings and notices should be displayed in the browser while developing.
+Therefore, `display_error_details` should be `true` in the development config file.
 
 File: `config/env/env.dev.php`
 
 ```php
+// Set false to show production error pages
+$settings['dev'] = true;
+
+// For the that the error is not caught by custom error handler (below)
+ini_set('display_errors', $settings['dev'] ? '1' : '0');
+
 // Display error details in browser and throw ErrorException for notices and warnings
-$settings['error']['display_error_details'] = true;
+$settings['error']['display_error_details'] = $settings['dev'];
 ```
 
 #### Production
 
-Errors, warnings and notices should be logged, but details shouldn't be shown to the client in production.
+Errors, warnings and notices should be logged, but details shouldn't be shown to the client 
+in production.
 
 File: `config/env/env.prod.php`
 
@@ -197,7 +229,8 @@ This middleware is also in charge of logging those non-fatal errors, as in produ
 the `ErrorException` is not thrown for notices and warnings which means that
 the `DefaultErrorHandler` will not be called and can't log them.
 
-The PHP function `set_error_handler` enables the custom handling of the non-fatal errors.
+The PHP function [`set_error_handler`](https://www.php.net/manual/en/function.set-error-handler.php) 
+enables the custom handling of the non-fatal errors.
 
 File: `src/Application/Middleware/NonFatalErrorHandlerMiddleware.php`
 
@@ -305,12 +338,10 @@ return function (App $app) {
 The error middleware is in charge of catching fatal errors and
 if there is a `Throwable`, invoke the custom `DefaultErrorHandler.php`.
 
-Slim has an inbuilt `ErrorMiddleware` which is designed call an error handler.
+Slim has an inbuilt `ErrorMiddleware` which is designed to call the error handler
+configured via the `setDefaultErrorHandler` method.
 
-In order for the `ErrorMiddleware` to know that it should use our custom error handler,
-it has to be configured in the container with the `setDefaultErrorHandler` method.
-
-The `ErrorMiddleware` is instantiated with the config values and logger.
+The `ErrorMiddleware` is instantiated in the container with the config values and logger.
 
 File: `config/container.php`
 
@@ -352,9 +383,9 @@ return [
 ];
 ```
 
-The `ErrorMiddleware` is added at the end of the middleware stack.
+The `ErrorMiddleware` must be added at the very end of the middleware stack.
 It is important that it is the last middleware because, as explained in the
-[Routing and Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware#order-of-execution)
+[Middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware)
 chapter, that last middleware of the stack will be the first to be executed.
 
 File: `config/middleware.php`
@@ -378,8 +409,11 @@ with the custom error handler.
 The `process` function of `ErrorMiddleware` contains a `try` `catch` block and if this middleware
 is the last in the stack, meaning the first called, it will catch every error that might happen later.   
 **Everything that happens before the `process` function of `ErrorMiddleware` will not be caught
-and handled by the error handler set with slim**. This is also not the case if there is faulty code in the
-error handler itself.
+and handled by the error handler set with Slim**. See 
+[Order of execution](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware#order-of-execution).
+
+This is also not the case if there is faulty code in the
+error handler itself or before the error handler is initialized.
 
 File: `vendor/slim/slim/Slim/Middleware/ErrorMiddleware.php`
 
@@ -396,8 +430,8 @@ public function process(ServerRequestInterface $request, RequestHandlerInterface
 
 If, for instance, an error occurs during
 [bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping#bootstrapping),
-it falls back to the default error handler from the webserver
-or debugging tool; errors logged in the default `error.log` from the webserver and the messages 
+it falls back to the default error handler from the web server
+or debugging tool; errors logged in the default `error.log` from the web server and the messages 
 in the browser will either be the default PHP error message or rendered by the debugging tool.
 
 ## Error Handler
@@ -407,8 +441,8 @@ The custom error handler is in charge of logging the errors and rendering the er
 [//]: # (<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/8abf20dc-a7f4-4240-aab4-add7cd61bfb4" width="500">)
 
 It is instantiated and then added to the `ErrorMiddleware` in the container
-configuration via the `setDefaultErrorHandler` method.  
-It's called when a `Throwable` is caught in the `ErrorMiddleware`.
+configuration via the `setDefaultErrorHandler` method as seen in the previous section.  
+It's called when a `Throwable` is caught in the Slim `ErrorMiddleware`.
 
 The error handler instance is called like a function in `ErrorMiddleware` with the required arguments.
 This means the `__invoke` [magic method](https://www.php.net/manual/en/language.oop5.magic.php#object.invoke)
@@ -417,17 +451,18 @@ has to be implemented.
 ### Custom `DefaultErrorHandler`
 
 The first thing the `DefaultErrorHandler` does is log the error except if the exception is an
-instance of `ErrorException` because that would mean it's a warning / notice, and they
-were already logged in the `NonFatalErrorHandlerMiddleware`.
+instance of `ErrorException` because that would mean it's a warning / notice, and
+it's already logged in the `NonFatalErrorHandlerMiddleware`.
 
 Then, it checks if the script is called via the command line.
-If that is the case, the script was probably run by the testing framework
-which has its [own error handler](https://docs.phpunit.de/en/10.5/error-handling.html)
+If it's the case, the error probably occurred during testing and PHPUnit
+has its [own error handler](https://docs.phpunit.de/en/10.5/error-handling.html)
 that is more suitable for the console as it supports syntax highlighting and
 a stack trace with hyperlinks.
 Therefore, the exception that's caught is thrown so that the PHPUnit error handler can
 handle it.
-The logger should be disabled in the testing configuration, so the error is not logged.
+The logger should be [disabled](https://github.com/samuelgfeller/slim-example-project/wiki/Logging#disabling-logging-for-testing) 
+in the testing configuration, so the error is not logged.
 
 [//]: # (If the script is not called via the command line, the error should be displayed in the browser.)
 
@@ -440,11 +475,10 @@ This is determined by the `display_error_details` config value passed as an argu
 to the `__invoke` method from the `ErrorMiddleware`.
 
 If `$displayErrorDetails` is `true`, the `DefaultErrorHandler` builds
-the attribute array containing the error details and then renders the page.
+the attribute array containing the error details and then renders the error details template.
 
 If `$displayErrorDetails` is `false`, a generic error page is rendered with the status code
-and the reason phrase (e.g. *500 Internal Error* or *404 Not found* ).
-If the exception is an instance of `HttpException`, the message of the exception is showed to the user.
+and reason phrase (e.g. *500 Internal Error* or *404 Not found* ).
 
 File: `src/Application/ErrorHandler/DefaultErrorHandler.php`
 
@@ -750,14 +784,11 @@ final readonly class DefaultErrorHandler
 
 ### Error details page
 
-The template `error/error-details.html.php` is rendered for the error details page.  
-
-It shows the error message and stack trace in a responsive table.  
+The template `error/error-details.html.php` shows the error message 
+and stack trace in a responsive table.
 
 The function `html()` is used to [escape](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
-the values.
-
-
+the values because we never know.
 
 #### Template
 
@@ -1095,18 +1126,19 @@ function camelWrapUnicode(node) {
 
 </details>
 
-### Production error page
+### Generic error page
 The error page for a production environment displays the status code, the reason phrase, 
 an error message depending on the status code and optionally a server message.  
-There is also a button to report the issue with a partially pre-written email or go back home.
+There is also a button to report the issue with a partially pre-written email and
+another one to go back home.
 
 The navigation bar stays accessible for the user to navigate. 
 
-![error-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/42940901-80df-4e78-9037-aa73b97c133f)
+![error-page](https://github.com/samuelgfeller/slim-example-project/assets/31797204/d3f9b28f-96fc-4521-861d-80547707ee26)
 
 #### Template
-The default `layout.html.php` which contains the main HTML structure is loaded meaning only the relevant
-HTML to this page is required in this template.
+The default layout is loaded to show the navigation bar, footer and potentially other elements.
+
 File: `templates/error/error-page.html.php`
 
 ```php
@@ -1177,7 +1209,9 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js']);
         $emailBody = __('This is what I did before the error happened:');
         ?>
         <h2 id="error-reason-phrase">OOPS! <?= html($title) ?></h2>
-        <p id="error-message"><?= $message /* Not escape with html() because $message is safe and has html tags */ ?></p>
+        <p id="error-message"><?=
+            /* Not escape with html() because $message is safe as it is created above and has html tags */
+            $message ?></p>
         <?= $exceptionMessage !== null ?
             '<p id="server-message">Server message: ' . html($exceptionMessage) . '</p>' : '' ?>
 

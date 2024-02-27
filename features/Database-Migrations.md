@@ -8,7 +8,7 @@
   * [Creating a Migration](#creating-a-migration)
   * [Executing a Migration](#executing-a-migration)
   * [How to Handle Breaking Changes in Phinx Upgrade](#how-to-handle-breaking-changes-in-phinx-upgrade)
-* [When to Execute Which Command Recap](#when-to-execute-which-command-recap)
+* [When to Execute which Command Recap](#when-to-execute-which-command-recap)
 * [Seeding](#seeding)
   * [Seeder Class](#seeder-class)
   * [Running All Seeders](#running-all-seeders)
@@ -297,7 +297,7 @@ If a migration fails after upgrading phinx, a close look at the error message ha
 and the migration files updated accordingly with search and replace. But this should only 
 rarely be required.
 
-## When to Execute Which Command Recap
+## When to Execute which Command Recap
 After every database change, to be able to run tests with the current database, the `schema.sql` 
 can be updated with:
 ```bash

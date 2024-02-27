@@ -1,8 +1,8 @@
-I am deeply committed to sharing and making the knowledge I've acquired accessible 
+I am deeply committed to sharing and making knowledge accessible for free
 through documentation and open source code.   
 
-If it can help at least someone not having to go through the same struggles I had to, to find 
-relevant information and examples, I consider this project as a success. 
+If it can help at least someone not having to go through the same struggles I had,
+I consider this project as a success. 
 
 I have never sought monetary compensation for my work, and this remains my stance.
 
@@ -18,3 +18,6 @@ If you find that this project has been helpful in your learning journey or in yo
 want to give something back, I am very grateful for your support.
 
 [**Donate via ko-fi**](https://ko-fi.com/samuelgfeller)
+
+You can also hire me for consulting and code reviews on your projects.  
+Contact me via email: [contact@samuel-gfeller.ch](mailto:contact@samuel-gfeller.ch)

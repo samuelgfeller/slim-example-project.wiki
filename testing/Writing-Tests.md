@@ -47,19 +47,19 @@ in `config/env.test.php`:
 // Enable ErrorException for notices and warnings
 $settings['error']['display_error_details'] = true;
 
+// Database for integration testing must include the word "test"
+$settings['db']['database'] = 'slim_example_project_test';
+
+// Enable test mode for the logger
+$settings['logger']['test'] = true;
+
 // ...
 ```
 
 ### Test Database
 Before the tests that involve the database are run, 
 an empty test database must be created and the name
-added to the `env.test.php` file:
-```php
-// ... 
-
-// Database for integration testing must include the word "test"
-$settings['db']['database'] = 'slim_example_project_test';
-```
+added to the `env.test.php` file.
 
 The tables are created during the first `setUp()` call when running the test suite. 
 Once they're created, they are truncated for each further test.

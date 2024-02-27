@@ -1,9 +1,9 @@
 [Home](https://github.com/samuelgfeller/slim-example-project/wiki)  
-[Installation Guide](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
+[Installation guide](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
 
 **Basics of this Slim App**
- * [Composer Setup](https://github.com/samuelgfeller/slim-example-project/wiki/Composer)
- * [Web Server Config and Bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping)
+ * [Composer setup](https://github.com/samuelgfeller/slim-example-project/wiki/Composer)
+ * [Web Server config and Bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping)
  * [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
  * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
  * [Routing](https://github.com/samuelgfeller/slim-example-project/wiki/Routing)
@@ -22,16 +22,16 @@
  * [Authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization)
  * [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
  * [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
- * [Console Commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
+ * [Console commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
  * [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations)
- * [Error Handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
+ * [Error handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
  * [Security](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
  * [GitHub Actions](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions)
 
 **Testing**
  * [Testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing)
  * [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)
- * [Test Examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples)
+ * [Test examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples)
 
 **Frontend**
 * [Template rendering](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
@@ -44,5 +44,5 @@
  * [Libraries and Framework](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework)
  * [Dev journal](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal)
  * [Sources of knowledge](https://github.com/samuelgfeller/slim-example-project/wiki/Sources-of-knowledge)
- * [Donate](https://github.com/samuelgfeller/slim-example-project/wiki/Donate)
+ * [Support](https://github.com/samuelgfeller/slim-example-project/wiki/Support)
 
