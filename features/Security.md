@@ -1,3 +1,23 @@
+* [Introduction](#introduction)
+* [Input Validation](#input-validation)
+* [Parameterized Queries](#parameterized-queries)
+* [Output Escaping](#output-escaping)
+  * [Template renderer escaping](#template-renderer-escaping)
+  * [JavaScript escaping](#javascript-escaping)
+* [Request Throttling](#request-throttling)
+  * [Authentication](#authentication)
+    * [Individual login requests](#individual-login-requests)
+    * [Global login rules](#global-login-rules)
+    * [Configuration](#configuration)
+    * [Usage](#usage)
+  * [Email Limit](#email-limit)
+    * [Individual email requests](#individual-email-requests)
+    * [Global email rules](#global-email-rules)
+    * [Configuration](#configuration-1)
+    * [Usage](#usage-1)
+  * [Testing](#testing)
+
+## Introduction
 Web application security is one of the most important aspects of web development
 and is every developer's responsibility.
 
@@ -16,11 +36,11 @@ brute force attacks with request throttling.
 Validation is the outermost layer of defense.
 
 A significant majority of web application vulnerabilities arise from a validation failure,
-so getting this part right is essential.
-Input validation is one of the most fundamental defenses that a web application relies upon.
+so getting this part right is essential. 
+It's one of the most fundamental defenses that a web application relies upon.
 
 Creating an own validation system that is robust and secure is time-consuming and error-prone.  
-Therefore, the task of validating user input done with the help of the `cakephp/validation`
+Therefore, the task of validating user input is done with the help of the `cakephp/validation`
 library.
 
 The [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation) chapter
@@ -38,7 +58,11 @@ Even though the native PDO library supports parameterized queries, a
 QueryBuilder makes it easier to build secure queries.
 
 The [Repository](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#database-access-with-the-cakephp-query-builder)
-chapter explains how the database is accessed with the library `cakephp/database`.
+chapter explains how the database is accessed with the library `cakephp/database` which 
+automatically uses parameterized queries 
+and supports the use of 
+[named parameters](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#binding-values)
+when raw SQL is needed.
 
 ## Output Escaping
 
@@ -53,12 +77,13 @@ the UI via the DOM and disguise components to trick users into entering
 sensitive info or clicking on malicious links.
 
 As protection, all output has to be escaped so that it's treated as plain text
-by the browser and not interpreted as HTML or JavaScript.   
-The frontend must not trust **any values** that are coming from the backend.
+by the browser and not interpreted as HTML or JavaScript.  
 
-### Template Renderer Escaping
-Every value rendered with the
-[template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-Rendering)
+**The frontend must not trust any values that are coming from the backend**.
+
+### Template renderer escaping
+Every value rendered in the
+[template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-Rendering) templates
 has to be escaped with the
 [autoloaded](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#Autoloading)
 global function `html()`.
@@ -80,7 +105,7 @@ function html(?string $text = null): string
 <?= html($client->firstName) ?>
 ```
 
-### JavaScript Escaping
+### JavaScript escaping
 
 When rendering values in JavaScript, the same escaping has to be applied.
 
@@ -104,7 +129,7 @@ export function html(unsafeString) {
 **Usage**  
 
 ```js
-let html = `<p>${escapeHtml(client.firstName)}</p>`;
+let html = `<p>${html(client.firstName)}</p>`;
 ```
 
 # Request Throttling
@@ -128,6 +153,42 @@ requests to a predefined limit per time period.
 
 The throttling is implemented in the `src/Domain/Security` namespace.
 
+### Individual login requests
+
+Login requests that involve one user or are coming from the same IP-address are throttled
+with the setting `$settings['security']['login_throttle_rule']`.
+
+The key is the number of failed login requests, and the value is the delay in seconds.
+As value, a number can be used to define a fixed delay, or the string `'captcha'` to require
+the user to fill out a captcha form.
+
+The throttling only applies to login requests in the past `$settings['security']['timespan']` seconds.
+
+To prevent bots from increasing the total number of login requests to manipulate the global threshold,
+the same limit is enforced for failed and successful login requests.
+
+### Global login rules
+
+Instead of attempting the 1000 most common passwords for a single user, an attacker may opt to try
+the single most common password across 1000 different users.   
+This type of attack is called password spraying.
+
+As a protection for this, a global login failure threshold can be defined with the config value
+`$settings['security']['login_failure_percentage']`.
+
+If the threshold value is set to 20, for example, a CAPTCHA is required for all users in the
+if the ratio of failed login requests exceeds 20% of the total number of login requests
+recorded in the past month.
+
+If there are 200 logged login requests, the threshold is reached at 40 failed login requests.
+
+This rule is only active when there is a significant number of total login requests (when
+the calculated failure threshold is more than 20).
+
+To prevent an attacker from increasing the total login requests with a lot of successful
+requests on accounts they own and thus manipulating the global threshold,
+the individual successful login requests are throttled with the same limit as the failed requests.
+
 ### Configuration
 
 The default configuration values for the throttling are defined in `config/defaults.php`.
@@ -143,48 +204,19 @@ $settings['security']['login_throttle_rule'] = [4 => 10, 9 => 120, 12 => 'captch
 $settings['security']['login_failure_percentage'] = 20;
 ```
 
-### Individual Login Requests
-
-Login requests that involve one user or are coming from the same IP-address are throttled
-with the setting `$settings['security']['login_throttle_rule']`.
-
-The key is the number of failed login requests, and the value is the delay in seconds.
-As value, a number can be used to define a fixed delay, or the string `'captcha'` to require
-the user to fill out a captcha form.
-
-The throttling only applies to failed login requests in the past `$settings['security']['timespan']` seconds.
-
-### Global Login Rules
-
-Instead of attempting the 1000 most common passwords for a single user, an attacker may opt to try
-the single most common password across 1000 different users.   
-This type of attack is called password spraying.
-
-As a protection for this, a global login failure threshold can be defined in
-`$settings['security']['login_failure_percentage']`.
-
-If the threshold value is set to 20, for example, a CAPTCHA is required for all users in the
-if the ratio of failed login requests exceeds 20% of the total number of login requests
-recorded in the past month.
-
-If there were 200 login requests, the threshold is reached when there are more than
-40 failed login requests.
-
-This rule is only active when there is a significant number of total login requests (when
-the calculated failure threshold is more than 20).
-
-To prevent an attacker from increasing the total login requests with a lot of successful
-requests on accounts they own and thus manipulating the global threshold,
-the same limit of login attempts is enforced for individual successful logins.
-
-### Implementation
+### Usage
 
 On a login action, before verifying if the password is correct, the function to perform the login
 security check is called.  
-If it fails, a `SecurityException` is thrown holding the remaining delay.
+If it fails, a `SecurityException` is thrown storing the remaining delay.
 
 Failed and successful authentication requests are logged in the database
 to make the future security checks.
+
+The main login service class (e.g. `LoginVerifier`) is responsible for 
+calling the `performLoginSecurityCheck` function from the 
+`src/Domain/Security/Service/SecurityLoginChecker.php` class and logging 
+the request with the `logLoginRequest` method of the `src/Domain/Authentication/Service/AuthenticationLogger.php`.
 
 File: `src/Domain/Authentication/Service/LoginVerifier.php`
 
@@ -202,7 +234,7 @@ public function verifyLoginAndGetUserId(array $userLoginValues, array $queryPara
     // ...
     // If successful, log request with true as second param
     $this->authenticationLogger->logLoginRequest($userLoginValues['email'], true);
-    //  return the user id
+    // return the user id
     
     // If unsuccessful, log request with false as second param
     $this->loginSecurityChecker->logLoginRequest($userLoginValues['email'], false);
@@ -216,6 +248,26 @@ public function verifyLoginAndGetUserId(array $userLoginValues, array $queryPara
 
 To prevent spamming and other malicious activities,
 a limit should be placed on the number of emails that can be sent within a given time period.
+
+### Individual email requests
+Throttling is applied to emails that are sent to the same recipient or sent from the same user.
+
+With the values `$settings['security']['user_email_throttle_rule']`, the threshold and the
+delay for a next request can be defined for individual email requests.
+
+This throttling only applies to emails being sent in the past `$settings['security']['timespan']` seconds.
+
+The key `'user_email_throttle_rule'` can be omitted if no individual throttling is desired.
+
+### Global email rules
+
+A global daily and monthly limit can be defined with the config values
+`$settings['security']['global_daily_email_threshold']` and
+`$settings['security']['global_monthly_email_threshold']`.
+
+When the threshold is reached, a captcha is required for anyone wanting to send emails.
+
+These rules can also be omitted if no global throttling is desired.
 
 ### Configuration
 
@@ -235,27 +287,7 @@ $settings['security']['global_daily_email_threshold'] = 300,
 $settings['security']['global_monthly_email_threshold'] = 900,
 ```
 
-### Individual Email Requests
-Throttling is applied to emails that are sent to the same recipient or sent from the same user.
-
-With the values `$settings['security']['user_email_throttle_rule']`, the threshold and the
-delay for a next request can be defined for individual email requests.
-
-This throttling only applies to emails being sent in the past `$settings['security']['timespan']` seconds.
-
-The key `'user_email_throttle_rule'` can be omitted if no individual throttling is desired.
-
-### Global Email Rules
-
-A global daily and monthly limit can be defined with the values
-`$settings['security']['global_daily_email_threshold']` and
-`$settings['security']['global_monthly_email_threshold']`.
-
-When the threshold is reached, a captcha is required for anyone wanting to send emails.
-
-These rules can also be omitted if no global throttling is desired.
-
-### Implementation
+### Usage
 In each action that involves sending an email, the function to perform the email 
 security check has to be called before the mail is sent. 
 
@@ -281,7 +313,9 @@ public function sendPasswordRecoveryEmail(array $userValues): void
 }
 ```
 
-The email request is logged to the database in the `Mailer` `send` function.
+The email request is logged to the database in the 
+[mailer helper](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing#mailer-helper-service)
+`send` function.
 
 File: `src/Infrastructure/Service/Mailer.php`
 
@@ -302,7 +336,7 @@ public function send(Email $email): void
 
 The reason the `send` function not also performs the email security check is that if a
 site-wide throttling is applied the captcha response is needed to be able to send the email, 
-and it'd be cumbersome to pass it from the action class all the way to the `send` function.
+and it'd be cumbersome to pass it from the action class all the way to the `send` function each time.
 
 ## Testing
 

@@ -1,9 +1,9 @@
 * [Introduction](#introduction)
 * [Installation](#installation)
 * [Configuration](#configuration)
-* [Adding Dependencies](#adding-dependencies)
-* [Version of the Dependencies](#version-of-the-dependencies)
-* [Install / Update Dependencies](#install--update-dependencies)
+* [Adding dependencies](#adding-dependencies)
+* [Version of the dependencies](#version-of-the-dependencies)
+* [Install / update dependencies](#install--update-dependencies)
 * [Autoloading](#autoloading)
 * [Scripts](#scripts)
 
@@ -33,7 +33,7 @@ Composer is configured in the `composer.json` file in the root directory of the 
 This file contains all the configuration below as well as metadata about the project 
 such as the project name, description, and licence information.
 
-### Adding Dependencies
+### Adding dependencies
 Dependencies can be added in the `composer.json` file in the `"require"` section.
 
 Alternatively, the `require` command can be used to add the dependency 
@@ -46,7 +46,7 @@ Dependencies that are only needed for development and not in production can be
 added in the `"require-dev"` section or installed via the command line.  
 Example: `composer require phpunit/phpunit --dev`
 
-### Version of the Dependencies
+### Version of the dependencies
 In the `composer.json` file, dependencies are added with a version 
 following the semantic versioning scheme. 
 This scheme uses a three-part version number like `MAJOR.MINOR.PATCH`.
@@ -77,7 +77,7 @@ allow a change to the left-most non-zero digit. For example,
 `"monolog/monolog": "^1.0.0"` installs any version of `monolog/monolog` that 
 is greater than or equal to 1.0.0 and less than 2.0.0.
 
-### Install / Update Dependencies
+### Install / update dependencies
 To install or update the dependencies listed in the `composer.json` file,
 run the following in the command line:
 ```
