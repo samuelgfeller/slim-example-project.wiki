@@ -213,7 +213,7 @@ If it fails, a `SecurityException` is thrown storing the remaining delay.
 Failed and successful authentication requests are logged in the database
 to make the future security checks.
 
-The main login service class (e.g. `LoginVerifier`) is responsible for 
+The main login service class (i.e. `LoginVerifier`) is responsible for 
 calling the `performLoginSecurityCheck` function from the 
 `src/Domain/Security/Service/SecurityLoginChecker.php` class and logging 
 the request with the `logLoginRequest` method of the `src/Domain/Authentication/Service/AuthenticationLogger.php`.

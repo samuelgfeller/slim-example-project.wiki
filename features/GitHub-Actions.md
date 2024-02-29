@@ -1,3 +1,11 @@
+* [Introduction](#introduction)
+* [GitHub Actions Workflow](#github-actions-workflow)
+* [GitHub env configuration](#github-env-configuration)
+* [Secret configuration](#secret-configuration)
+* [Build testing](#build-testing)
+* [Deploying to server](#deploying-to-server)
+
+## Introduction
 [GitHub Actions](https://docs.github.com/en/actions) is very practical
 for Continuous Integration.
 It automates tasks such as building the application, running tests and deploying the code.
@@ -13,13 +21,13 @@ This file is typically stored in the `.github/workflows` directory of the reposi
 
 The workflow file contains the following main sections:
 
-* `name`: This is the name of the workflow.
-* `on`: This section specifies the events that trigger the workflow.
-* `jobs`: This section defines the jobs that the workflow will run.
+* `name`: The name of the workflow.
+* `on`: This section specifies the events that trigger the workflow (e.g. push, pull request)
+* `jobs`: Defines the jobs that the workflow will run.
   Each job runs on an operating system (e.g. ubuntu) and contains a sequence of tasks called steps.
   Steps can run commands, run setup tasks, or run an action in your repository.
 
-## GitHub Env Configuration
+## GitHub env configuration
 
 The GitHub Actions environment has its own configuration file `config/env/env.github.php`.
 
@@ -32,8 +40,8 @@ env:
   APP_ENV: github
 ```
 
-Additional to the GitHub Actions configuration values, the test values have to be loaded
-as well since tests are run on the GitHub server.
+In addition to the GitHub Actions configuration values, 
+the test values also need to be loaded since tests are run on the GitHub server.
 
 File: `config/env/env.github.php`
 
@@ -52,10 +60,11 @@ $settings['db']['username'] = 'root';
 $settings['db']['password'] = 'root';
 ```
 
-## Secret configurations
+## Secret configuration
 
 Sensitive values that should be hidden in the workflow file, such as API tokens,
-are stored as [GitHub secrets](https://docs.github.com/en/actions/reference/encrypted-secrets).
+are stored as [GitHub secrets](https://docs.github.com/en/actions/reference/encrypted-secrets)
+accessible in the repository Settings > Security > Secrets and variables > Actions.
 
 They can be accessed in the workflow file with the syntax `${{ secrets.SECRET_NAME }}`.
 
@@ -73,7 +82,7 @@ There are many great services, and most are free for open source projects
 With this project, I'm using [SonarCloud](https://sonarcloud.io/).
 
 The `matrix` section defines the different variables that are used in the workflow.  
-They are accessed with `${{ matrix.variable-name }}`.
+They can be accessed with `${{ matrix.variable-name }}`.
 
 File: `.github/workflows/build.yml`
 
