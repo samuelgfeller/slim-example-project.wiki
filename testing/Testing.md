@@ -1,3 +1,12 @@
+* [Unit and Integration Testing](#unit-and-integration-testing)
+  * [Unit tests](#unit-tests)
+  * [Integration tests](#integration-tests)
+  * [Unit vs. Integration tests](#unit-vs-integration-tests)
+* [Test Environment](#test-environment)
+  * [Configuration](#configuration)
+  * [Test setup with Traits](#test-setup-with-traits)
+    * [Setup and Teardown](#setup-and-teardown)
+    * [Helper Traits](#helper-traits)
 
 Automated testing is essential when developing and maintaining software because
 it allows catching bugs early and greatly increase the confidence that the application
@@ -58,13 +67,6 @@ and robust to changes in the code, meaning they don't have to be re-written all 
 
 ## Test Environment
 
-The tests are written with the [PHPUnit](https://phpunit.de/) testing framework which
-can be added to the project as a development dependency with [Composer](https://getcomposer.org/).
-
-```bash
-composer require --dev phpunit/phpunit
-```
-
 The tests are located in the `tests` directory with the following structure:
 
 ```
@@ -76,51 +78,12 @@ The tests are located in the `tests` directory with the following structure:
     └── Traits               # utility traits (test setup, database connection, helpers)
 ```
 
+Documentation about configuration and test setup can be found
+in [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests).
+
 ### Configuration
 
-The `phpunit.xml` file in the root directory contains the configuration for PHPUnit.
-It defines the directories that contain tests, the ones that are excluded, 
-and the test class suffix.
-The `APP_ENV` environment variable is set to `test`. 
-This tells the application to use the test settings from the `config/env.test.php` file.
 
-
-File: `phpunit.xml`
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" colors="true" backupGlobals="false"
-         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.1/phpunit.xsd" cacheDirectory=".phpunit.cache"
-         backupStaticProperties="false">
-    <coverage/>
-    <testsuites>
-        <testsuite name="Integration">
-            <directory suffix="Test.php">tests/Integration</directory>
-        </testsuite>
-        <testsuite name="Unit">
-            <directory suffix="Test.php">tests/Unit</directory>
-        </testsuite>
-    </testsuites>
-    <php>
-        <!--    APP_ENV has to be "test" for env.test.php (test config values) to load  -->
-        <env name="APP_ENV" value="test"/>
-        <env name="PHPUNIT_TEST_SUITE" value="1"/>
-    </php>
-    <source>
-        <include>
-            <directory suffix=".php">src</directory>
-        </include>
-        <exclude>
-            <directory>bin</directory>
-            <directory>build</directory>
-            <directory>docs</directory>
-            <directory>public</directory>
-            <directory>tmp</directory>
-            <directory>vendor</directory>
-        </exclude>
-    </source>
-</phpunit>
-```
 
 
 
