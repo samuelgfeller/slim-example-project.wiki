@@ -356,7 +356,7 @@ a specific request method and request body that traverses all the layers of the 
 ## Requests
 
 Requests can be created with `Selective\TestTrait\Traits\HttpTestTrait` and 
-`Selective\TestTrait\Traits\HttpJsonTestTrait`. 
+`Selective\TestTrait\Traits\HttpJsonTestTrait`.   
 They provide the following functions:
 
 * `createRequest()` - Creates a request object and accepts the parameters `$method`, `$uri` and `$serverParams`
@@ -364,16 +364,22 @@ They provide the following functions:
   the `Content-Type` header to `application/x-www-form-urlencoded`
 * `HttpJsonTestTrait`: `createJsonRequest()` - Creates a request object, adds the JSON data to the request body and sets
   the `Content-Type` header to `application/json`.  
-  Note: the `HttpTestTrait` must be included as well to use this function.
+  Note: the `HttpTestTrait` must be included as well to use this function as it uses the `createRequest()` function.
 
 The functions above expect the `$uri` which is the full url to the route.
-To reference routes by their name, the `urlFor()` function from the `RouteTestTrait` can be used.
+To reference routes by their name, the `urlFor()` function from the 
+`Selective\TestTrait\Traits\RouteTestTrait` can be used.
 
-To make the request and get the response, `$this->app->handle()` is called with the request as argument.
-`$app` is the instance of the application that is bootstrapped in the `AppTestTrait`.
+To make the request and get the response, `$this->app->handle()` can be called with the request as argument.
+`$app` is the instance of the application bootstrapped in `AppTestTrait`.
 
 ```php
-// ...
+namespace App\Test\Integration;
+
+use PHPUnit\Framework\TestCase;
+use App\Test\Traits\AppTestTrait;
+use Selective\TestTrait\Traits\HttpTestTrait;
+use Selective\TestTrait\Traits\RouteTestTrait;
 
 class TestActionTest extends TestCase
 {
@@ -392,7 +398,7 @@ class TestActionTest extends TestCase
 }
 ```
 
-### Asserting the Response
+### Asserting the response
 
 After the request is made, the response can be tested with assertions.
 
@@ -410,8 +416,9 @@ self::assertSame(200, $response->getStatusCode());
 The response header can be accessed with `$response->getHeaderLine($headerName)` and then
 compared with an expected value.
 
+
 ```php
-// Assert redirection to login page
+// Assert that the response Location header is the login page (redirect)
 self::assertSame($this->urlFor('login-page'), $response->getHeaderLine('Location'));
 ```
 
@@ -442,14 +449,13 @@ the response content type header.
 ## Data Providers
 
 To test a use-case under different conditions, the same test logic can be run with different data.
-Each run comes with a different set of data and possibly a different expected result.
+Each run can come with a different set of data and a different expected result.
 
-[Data providers](https://phpunit.readthedocs.io/en/9.5/writing-tests-for-phpunit.html#data-providers)
-are static functions in a "Provider" class that return an array of arrays with the different data that
-should be used for the different iterations of the test function.
+[Data providers](https://docs.phpunit.de/en/11.0/writing-tests-for-phpunit.html#data-providers)
+are static functions in a "Provider" class that return an array of arrays. 
+The values of these arrays represent the arguments that are passed into the test function for each iteration.
 
-The `@dataProvider` annotation can be used to specify the function that will
-provide the data in the parameters of the test function.
+The `@dataProvider` annotation can be used to specify the provider function.
 
 File: `tests/Provider/Example/ExampleProvider.php`
 
@@ -469,14 +475,14 @@ class ExampleProvider
             // it will contain the name of the dataset that breaks a test
             'one' => [1, 2],
             // The array values can also have string keys, but they don't affect 
-            // the test function parameters
+            // the test function parameters and output
             'two' => ['input' => 2, 'expected' => 3],
         ];
     }
 }
 ```
 
-The following test function will be run 3 times.
+The following test function will be run three times.  
 In the first iteration, the `$input` parameter will be `0` and `$expected` `1`,
 in the second `1` and `2` and in the third `2` and `3`.
 
@@ -505,12 +511,14 @@ class ExampleTest extends TestCase
 
 For a lot of requests, pre-existing data is required in the database.  
 For example, to test the modification of a resource, it has to exist prior to making the update request.  
-An authenticated user is also required to get past the authentication middleware.
+A user entry that can be authenticated is also required to get past the authentication middleware.
 
-### Fixture Classes
+### Fixture classes
 
 Fixtures are classes that hold example data that can be inserted into the database.
-Each table has its own fixture class that implements the `FixtureInterface`.  
+Each table has its own fixture class that implements the `FixtureInterface`. 
+An interface is required for strict typing in the `insertFixture` function.
+
 The fixtures are located in the `tests/Fixture` directory.
 
 Each fixture has a property `$table` with the table name and an array `$records` with the
@@ -554,7 +562,7 @@ class ExampleFixture implements FixtureInterface
 }
 ```
 
-### Inserting Fixtures
+### Inserting fixtures
 
 Different use cases require different data.
 To define custom data to be inserted along with the default data of the fixture, the
@@ -562,15 +570,15 @@ To define custom data to be inserted along with the default data of the fixture,
 Parameters are the instance of the fixture class and optionally an array of attributes.
 
 The attribute array can either contain fields and values to insert for one row
-(e.g. `['field_name' => 'expected_value', ]`) or an array of such arrays
-(e.g. `[['field_name' => 'expected_value'], ['field_name' => 'expected_value'], ]`)
+(e.g. `['field_name' => 'value', 'other_field_name' => 'other_value', ]`) or an array of such arrays
+(e.g. `[['field_name' => 'value', 'field_name_2' => 'value2', ], ['field_name' => 'value', ], ]`)
 which will insert multiple rows.
 
 Not all fields of the table need to be specified.
 The default values of the fixture will be used for the unspecified fields.
 
 The function returns an array with the inserted data including the auto-incremented id
-or a 2-dimensional array if more than one row was inserted.
+or a 2-dimensional array with the row values if more than one row was inserted.
 
 ```php
     // ...
@@ -596,39 +604,56 @@ or a 2-dimensional array if more than one row was inserted.
 
 The `FixtureTestTrait` uses the `DatabaseTestTrait` for the interaction with the database.
 
-### Inserting Fixtures With User Roles
+### Inserting Fixtures with user roles
 
 User roles are inserted by default in `AppTestTrait`
 if the `DatabaseTestTrait` is used in a test class.
 
 The ids of the user roles are not known in the data providers or test functions.  
-Instead of hard coding them, the `AuthorizationTestTrait` allows the `user_role_id` to
-be referenced as an Enum case and converted to its id in the test function with
-one of the following functions:
+Instead of hard coding them, the `user_role_id` can
+be referenced as a `UserRole` Enum case which will be converted to the correct id in the test function with
+the help of the `App\Test\Traits\AuthorizationTestTrait`.  
+This trait contains the following functions:
 
-* `getUserRoleId(UserRole $userRole)` - returns the id of the given user role enum case.
-* `addUserRoleId(array $userAttr)` - converts user role enum to the id. It accepts an array of
-  attributes and replaces the `user_role_id` value if it's an enum case with
-  the corresponding id and returns the same array.
+* `getUserRoleId(UserRole $userRole)` - Returns the id of the given user role enum case.
+* `addUserRoleId(array $userAttr)` - Accepts an array of
+  attributes and replaces the value from the key `user_role_id` to
+  the corresponding role id from the database if it is an enum case.
 * `insertUserFixturesWithAttributes(array &$authenticatedUserAttr, ?array &$userAttr)` -
-  inserts up to two user fixtures with the given attributes
-  replacing the `user_role_id` value if it's an enum case with the corresponding id.
+  Inserts up to two user fixtures with the given attributes
+  replacing the `user_role_id` value with the right id.
 
 #### Function `insertUserFixturesWithAttributes()`
 
 This function is most useful when testing authorization cases that require an authenticated user
-and another user, e.g. that is linked to the ressource (owner).  
-It might be the authenticated user itself or another one.
-If the authenticated user attributes are the same as the other user, only one user is inserted.
+and another user, which may be linked to the ressource (owner).  
+This might be the authenticated user itself or another one.
+
+The function accepts the parameters `$userLinkedToResourceRow` and `$authenticatedUserRow`.
+If the authenticated user and the linked user attributes are the same, only one user is inserted.
 
 For cleaner code, the function accepts the user attribute parameters as
 [`&`references](https://www.php.net/manual/en/language.references.pass.php) which means that the
-original variable from the calling function is modified without them having to be returned.   
-The function `insertUserFixturesWithAttributes()` replaces the user attributes from the
-parameters with the inserted user row data.
+original variable from the calling function is modified without it having to be returned.   
+
+The `$userLinkedToResourceRow` and `$authenticatedUserRow` variables contain the 
+user row values with the insert id and the correct user role id after they have
+been given to `insertUserFixturesWithAttributes()`.
+
+#### Example usage
 
 ```php
-    // ...
+namespace App\Test\Integration;
+
+use PHPUnit\Framework\TestCase;
+use App\Test\Traits\AppTestTrait;
+use App\Test\Traits\FixtureTestTrait
+use App\Test\Traits\AuthorizationTestTrait;
+use Selective\TestTrait\Traits\DatabaseTestTrait;
+
+class TestActionTest extends TestCase  
+{  
+    use AppTestTrait;    
     use DatabaseTestTrait;    
     use FixtureTestTrait;
     use AuthorizationTestTrait;
@@ -642,8 +667,7 @@ parameters with the inserted user row data.
      */
     public function testAction(array $userLinkedToResourceRow, array $authenticatedUserRow): void
     {
-        
-        // Insert authenticated user and user linked to resource with given attributes containing the user role
+        // Insert authenticated user and user linked to resource with given attributes (mainly containing the user role)
         $this->insertUserFixturesWithAttributes($userLinkedToResourceRow, $authenticatedUserRow);
        
        // $userLinkedToResourceRow and $authenticatedUserRow now contain the inserted user data
@@ -655,25 +679,34 @@ parameters with the inserted user row data.
 }
 ```
 
-## Database Assertion
+## Database Assertions
 
-To verify that the data in the database is changed or inserted as expected after a request,
-the `DatabaseTestTrait` from the
-[test-traits](https://github.com/selective-php/test-traits)
-package provides practical functions to assert the database content.
+To verify that the data in the database was changed or inserted as expected after a request,
+the `Selective\TestTrait\Traits\DatabaseTestTrait` 
+provides practical functions to assert the database content.
 
-* `assertTableRow()` - Asserts that a row in the database contains the expected values
-* `assertTableRowEquals()` - Asserts that a row in the database contains the expected values
-  without type checking
-* `assertTableRowValue()` - Asserts that a specific field of a row has the expected value
-* `assertTableRowCount()` - Asserts that a table has a specific number of rows
-* `getTableRowCount()` - Returns the number of rows in a table
-* `getTableRowById()` - Returns the row with the given id from the given table or
-  throws an exception if it does not exist
-* `findTableRowById()` - Returns the row with the given id from the given table or
+* `assertTableRow(array $expectedRow, string $table, int $id, array $fields = null)` - 
+Asserts that a row in the database contains the expected values.  
+The `$fields` array parameter defines the fields that should be compared against the `$expectedRow`.
+When `null`, all fields are compared.
+* `assertTableRowEquals(array $expectedRow, string $table, int $id, array $fields = null)` - 
+Asserts that a row in the database contains the expected values without type checking
+* `assertTableRowValue($expected, string $table, int $id, string $field,)` - 
+Asserts that a specific field of a row has the expected value
+* `getTableRowById(string $table, int $id, array $fields = null)` - Returns the row 
+with the given id from the given table or throws an exception if it does not exist
+* `findTableRowById(string $table, int $id)` - Returns the row with the given id from the given table or
   an empty array if it does not exist
+* `assertTableRowCount(int $expected, string $table)` - Asserts that a table has a specific number of rows
+* `getTableRowCount(string $table)` - Returns the number of rows in a table
+* `assertTableRowExists(string $table, int $id)` - Asserts that the given table contains a row with the given id
+* `assertTableRowNotExists(string $table, int $id)` - Asserts that the given table DOESN'T
+contain a row with the given id
 
-#### Assert table row
+All the functions above accept an additional argument: `string $message`. 
+This allows the PHPUnit fail message to be customized with the given `$message`.
+
+#### Assert table row example
 
 To assert that a row in the database contains the expected values, the function
 `assertTableRow()` or `assertTableRowEquals()`
@@ -685,23 +718,24 @@ With the code below, the function asserts that the row with id 1 in the table `e
 value `value_1` in the `field_1` and `42` in the `field_2` without considering the other fields.
 
 ```php
-// Only passes if the values in the database have the same type as the expected values
+// Only passes if the values from the row with id 1 in the database have
+// the same value and type as the given expected values
 $this->assertTableRow(['field_1' => 'value_1', 'field_2' => 42], 'example', 1);
-// Type of the value is not considered
+// Type of the value not considered
 $this->assertTableRowEquals(['field_1' => 'value_1', 'field_2' => '42'], 'example', 1);
 ```
 
-### Advanced Functions
+### Advanced functions
 
-The `DatabaseExtensionTestTrait` provides an additional set of functions to further
+The `App\Test\Traits\DatabaseExtensionTestTrait` provides an additional set of functions to further
 retrieve and assert data from the database.
 
 It contains the following functions:
 
-* `findTableRowsByColumn()` - Returns an array of rows from a table where the specified column
-  has the given value
-* `findTableRowsWhere()` - Returns an array of rows from the given table with a custom where clause
-* `findLastInsertedTableRow()` - Returns the last inserted row from the given table
-* `assertTableRowsByColumn()` - Asserts that the rows have the expected values where the given
-  column has a certain value 
-  
+* `findTableRowsByColumn(string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` - 
+Returns an array of rows from a table where the specified column has the given value
+* `findTableRowsWhere(string $table, string $whereString, ?array $fields = null, string $joinString = '',)` - 
+Returns an array of rows from the given table with a custom where clause and optional join
+* `findLastInsertedTableRow(string $table)` - Returns the last inserted row from the given table
+* `assertTableRowsByColumn(array $expectedRow, string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` - 
+Asserts that the rows have the expected values where the given column has a certain value 
