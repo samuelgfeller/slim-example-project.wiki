@@ -302,9 +302,9 @@ $mock->method('query')->willReturn('hello world')->expects(self::once());
 
 ## Unit Test Example
 
-Assuming `exampleFunction()` in the `ExampleClass` is the function under test and
-its logic is that it retrieves a string from the database with the PDO `query` function.  
-It then returns this string after transforming it to uppercase.  
+Let's assume `exampleFunction()` in the `ExampleClass` is the function under test.  
+It retrieves a string from the database with the PDO `query` function and returns it after
+transforming it to uppercase.  
 The test could look like this:
  
 File: `tests/Unit/ExampleClassTest.php`
@@ -351,12 +351,13 @@ class ExampleClassTest extends TestCase
 The folder `tests/Integration` contains the integration test cases.
 
 To test the overall behavior of the application, an HTTP request to a route is made with
-a specific request method and request body that will traverse all the layers of the application.
+a specific request method and request body that traverses all the layers of the application.
 
 ## Requests
 
-Requests can be created with `HttpTestTrait.php` and `HttpJsonTestTrait.php`. They provide
-the following functions:
+Requests can be created with `Selective\TestTrait\Traits\HttpTestTrait` and 
+`Selective\TestTrait\Traits\HttpJsonTestTrait`. 
+They provide the following functions:
 
 * `createRequest()` - Creates a request object and accepts the parameters `$method`, `$uri` and `$serverParams`
 * `createFormRequest()` - Creates a request object, adds the form data to the request body and sets
