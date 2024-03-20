@@ -14,17 +14,11 @@
 * [Integration Tests](#integration-tests)
   * [Requests](#requests)
     * [Asserting the Response](#asserting-the-response)
-      * [Status code](#status-code)
-      * [Response header](#response-header)
-      * [Response body](#response-body)
-      * [JSON response body](#json-response-body)
   * [Data Providers](#data-providers)
   * [Fixtures](#fixtures)
     * [Fixture Classes](#fixture-classes)
     * [Inserting Fixtures](#inserting-fixtures)
-      * [Inserting Fixtures With User Roles](#inserting-fixtures-with-user-roles)
-  * [Database Assertion](#database-assertion)
-    * [Assert table row](#assert-table-row)
+  * [Database Assertion](#database-assertions)
       * [Advanced Functions](#advanced-functions)
 
 # Test Concept
@@ -231,6 +225,10 @@ trait AppTestTrait
 
     protected function tearDown(): void
     {
+        // Restore the previous error handler as PHPUnit v11 checks for any leftovers in error handlers
+        restore_error_handler();
+
+        // Disconnect from database to avoid "too many connections" errors
         if (method_exists($this, 'setUpDatabase')) {
             $connection = $this->container->get(Connection::class);
             $connection->rollback();
@@ -449,13 +447,21 @@ the response content type header.
 ## Data Providers
 
 To test a use-case under different conditions, the same test logic can be run with different data.
-Each run can come with a different set of data and a different expected result.
+
+A test method can accept arbitrary arguments. 
+These arguments are to be provided by one or more data provider methods.
 
 [Data providers](https://docs.phpunit.de/en/11.0/writing-tests-for-phpunit.html#data-providers)
-are static functions in a "Provider" class that return an array of arrays. 
-The values of these arrays represent the arguments that are passed into the test function for each iteration.
+are public static methods in a "Provider" class or the test class itself
+that return an array of arrays. 
+For each of these arrays, the test method will be called with the contents 
+of the array as its arguments.
 
-The `@dataProvider` annotation can be used to specify the provider function.
+The data provider method to be used is specified using the [attributes](https://stitcher.io/blog/attributes-in-php-8)
+`PHPUnit\Framework\Attributes\DataProvider` (for the same class as the test method) or 
+the `PHPUnit\Framework\Attributes\DataProviderExternal` (when the provider is in a different class).
+
+### Example data provider
 
 File: `tests/Provider/Example/ExampleProvider.php`
 
@@ -469,22 +475,25 @@ class ExampleProvider
     public static function provideExampleData(): array
     {
         return [
-            // Provides 0 in the first parameter and 1 in the second
+            // Provides 0 as first argument and 1 in the second
             [0, 1],
             // The data sets can be named with string keys for a more verbose output as
             // it will contain the name of the dataset that breaks a test
             'one' => [1, 2],
-            // The array values can also have string keys, but they don't affect 
-            // the test function parameters and output
+            // The array values can also have string keys in which case they are named parameters
+            // and must correspond to the parameter names.
             'two' => ['input' => 2, 'expected' => 3],
+            // The order of the keys does not matter when they're named.
+            'three' => ['expected' => 4, 'input' => 3],
         ];
     }
 }
 ```
 
-The following test function will be run three times.  
+The following test function will be run four times.  
 In the first iteration, the `$input` parameter will be `0` and `$expected` `1`,
-in the second `1` and `2` and in the third `2` and `3`.
+in the second `1` and `2`, in the third `2` and `3` and in the 
+fourth run, input will be `3` and expected `4`.
 
 File: `tests/Integration/Example/ExampleTest.php`
 
@@ -494,12 +503,12 @@ File: `tests/Integration/Example/ExampleTest.php`
 namespace App\Test\Integration\Example;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+use App\Test\Provider\Example\ExampleProvider;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * @dataProvider \App\Test\Provider\Example\ExampleProvider::provideExampleData
-     */
+    #[DataProviderExternal(\App\Test\Provider\Example\ExampleProvider::class, 'provideExampleData')]]
     public function testExample(int $input, int $expected): void
     {
         $this->assertSame($expected, $input + 1);
