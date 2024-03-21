@@ -86,7 +86,7 @@ The `UserCreator` instance can be injected into another class's constructor, and
 feature will take care of injecting `UserValidator` and `UserCreatorRepository` instances into this
 `UserCreator` instance.
 
-### Manual Configuration
+### Manual configuration
 The class `QueryFactory` that is used by the repositories to create SQL queries uses
 the `cakephp/databse` `Connection` class for the connection to the database:
 

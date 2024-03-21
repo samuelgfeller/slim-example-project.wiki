@@ -1,16 +1,16 @@
 * [Introduction](#introduction)
-* [Input Validation](#input-validation)
-* [Parameterized Queries](#parameterized-queries)
-* [Output Escaping](#output-escaping)
+* [Input validation](#input-validation)
+* [Parameterized queries](#parameterized-queries)
+* [Output escaping](#output-escaping)
   * [Template renderer escaping](#template-renderer-escaping)
   * [JavaScript escaping](#javascript-escaping)
-* [Request Throttling](#request-throttling)
+* [Request throttling](#request-throttling)
   * [Authentication](#authentication)
     * [Individual login requests](#individual-login-requests)
     * [Global login rules](#global-login-rules)
     * [Configuration](#configuration)
     * [Usage](#usage)
-  * [Email Limit](#email-limit)
+  * [Email limit](#email-limit)
     * [Individual email requests](#individual-email-requests)
     * [Global email rules](#global-email-rules)
     * [Configuration](#configuration-1)
@@ -31,7 +31,7 @@ the protection against SQL injection through parameterized queries,
 cross-site scripting through output escaping, and
 brute force attacks with request throttling.
 
-## Input Validation
+## Input validation
 
 Validation is the outermost layer of defense.
 
@@ -46,7 +46,7 @@ library.
 The [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation) chapter
 explains how the library is used.
 
-## Parameterized Queries
+## Parameterized queries
 
 Instead of directly including user input in the SQL statement, a placeholder
 (like a question mark or a named parameter) must be used and the input is supplied
@@ -64,7 +64,7 @@ and supports the use of
 [named parameters](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#binding-values)
 when raw SQL is needed.
 
-## Output Escaping
+## Output escaping
 
 Cross-site scripting (XSS) occurs when an attacker is able to inject a script
 (often JavaScript) into an application in such a way that it is executed in the
@@ -132,7 +132,7 @@ export function html(unsafeString) {
 let html = `<p>${html(client.firstName)}</p>`;
 ```
 
-# Request Throttling
+# Request throttling
 
 Certain requests should be restricted to a specific number within a given time period
 to prevent potential harm to the application or server.
@@ -244,7 +244,7 @@ public function verifyLoginAndGetUserId(array $userLoginValues, array $queryPara
 }
 ```
 
-## Email Limit
+## Email limit
 
 To prevent spamming and other malicious activities,
 a limit should be placed on the number of emails that can be sent within a given time period.

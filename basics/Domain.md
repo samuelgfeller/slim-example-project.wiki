@@ -1,5 +1,5 @@
 * [Introduction](#introduction)
-* [Service Classes](#service-classes)
+* [Service classes](#service-classes)
   * [Naming service classes](#naming-service-classes)
 * [Data Transfer Object (DTO)](#data-transfer-object-dto)
   * [Serialization](#serialization)
@@ -20,7 +20,7 @@ and other adapters such as the
 
 In this project, the Domain mainly contains services and DTOs.
 
-## Service Classes
+## Service classes
 The application logic happens here. Services are "do-er" classes that
 have one specific job to do.  
 
@@ -206,7 +206,7 @@ class ClientReadResult extends ClientData
 }
 ```
 #### One Result DTO per use case
-Such result data objects should really only be used for a specific use case such as client read page. 
+Such Result data objects should really only be used for a specific use case such as client read page. 
 If it starts to serve multiple use cases even with slightly different requirements, it quickly 
 becomes bigger and bigger with more attributes. 
 This makes it hard to maintain because:

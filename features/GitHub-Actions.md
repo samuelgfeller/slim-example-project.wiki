@@ -1,5 +1,5 @@
 * [Introduction](#introduction)
-* [GitHub Actions Workflow](#github-actions-workflow)
+* [GitHub Actions workflow](#github-actions-workflow)
 * [GitHub env configuration](#github-env-configuration)
 * [Secret configuration](#secret-configuration)
 * [Build testing](#build-testing)
@@ -13,7 +13,7 @@ It automates tasks such as building the application, running tests and deploying
 Automating these tasks not only makes life easier, but also reduces the risk for potentially
 fatal mistakes when forgetting to run a task.
 
-## GitHub Actions Workflow
+## GitHub Actions workflow
 
 A GitHub workflow is a YAML file that defines a set of jobs and steps that GitHub
 Actions will automatically run on specified events.

@@ -7,7 +7,7 @@
   * [Delete attribute](#delete-attribute)
   * [Modify session itself](#modify-session-itself)
 * [Testing](#testing)
-* [Flash Messages](#flash-messages)
+* [Flash messages](#flash-messages)
 
 ## Introduction
 Sessions provide a way to retain user information throughout a user's interaction with a website.
@@ -181,7 +181,7 @@ public function testFunction(): void
     // ...
 }
 ```
-## Flash Messages
+## Flash messages
 Flash messages are typically used to display temporary messages to users 
 after a specific action has been performed.  
 Flash messages created by the server are displayed on the next page the user visits.

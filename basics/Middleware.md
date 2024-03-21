@@ -1,8 +1,8 @@
 * [Introduction](#introduction)
-* [Middleware Stack](#middleware-stack)
-* [Order of Execution](#order-of-execution)
-* [Middleware on a Specific Route](#middleware-on-a-specific-route)
-* [Middleware Class](#middleware-class)
+* [Middleware stack](#middleware-stack)
+* [Order of execution](#order-of-execution)
+* [Middleware on a specific route](#middleware-on-a-specific-route)
+* [Middleware class](#middleware-class)
 
 ## Introduction
 Middlewares are classes that can modify the request and response objects.
@@ -16,7 +16,7 @@ api endpoints or catching errors.
 #### Flowchart
 ![middleware-flowchart](https://github.com/samuelgfeller/slim-example-project/assets/31797204/bc3f0567-c187-4c2f-8128-1313073d3b95)
 
-## Middleware Stack
+## Middleware stack
 The middlewares are defined in the file `middleware.php` and are loaded
 during the initialization of the app.
 
@@ -39,7 +39,7 @@ return function (App $app) {
 The order in which middlewares are defined is crucial as it determines the sequence in which
 the middlewares code is executed.
 
-## Order of Execution
+## Order of execution
 When a request is received, it’s passed to the  `process`  method of the **last middleware in the stack** 
 (due to the Last-In-First-Out, or LIFO, order). 
 
@@ -125,7 +125,7 @@ Action code
 3 MiddlewareC postprocessing
 ```
 
-## Middleware on a Specific Route
+## Middleware on a specific route
 Sometimes it is necessary to add a middleware to a specific route or route group only.  
 For instance, when the user must be authenticated for some actions but not others.
 
@@ -137,7 +137,7 @@ $app->group('/clients', function (RouteCollectorProxy $group) {
 })->add(App\Application\Middleware\UserAuthenticationMiddleware::class);
 ```
 
-### Middleware Class
+### Middleware class
 Middlewares need to implement the `Psr\Http\Server\MiddlewareInterface` interface.
 This interface requires the implementation of the `process` function that takes two parameters:
 * `$request` of type `Psr\Http\Message\ServerRequestInterface`

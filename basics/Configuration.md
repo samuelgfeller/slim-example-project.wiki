@@ -1,10 +1,10 @@
 * [Introduction](#introduction)
-* [Default Values](#default-values)
-* [Secret Values](#secret-values)
-* [Environment Specific Non-Secret Values](#environment-specific-non-secret-values)
-* [Setting the Right Environment](#setting-the-right-environment)
-* [How Configuration Values are Loaded](#how-configuration-values-are-loaded)
-* [Accessing Configuration Values](#accessing-configuration-values)
+* [Default values](#default-values)
+* [Secret values](#secret-values)
+* [Environment specific non-secret values](#environment-specific-non-secret-values)
+* [Setting the right environment](#setting-the-right-environment)
+* [How configuration values are loaded](#how-configuration-values-are-loaded)
+* [Accessing configuration values](#accessing-configuration-values)
 
 ### Introduction
 The framework main files are located inside the directory `config/`.   
@@ -13,17 +13,17 @@ The project environment configuration values are inside `config/env/`.
 
 All configuration files are loaded in the `config/settings.php` file. 
 
-### Default Values
+### Default values
 The default and non-sensitive config values are inside `config/defaults.php`.  
 This file should contain all keys even the ones that would hold secret values
 (set to `null` because the file is public) to act as template 
 that will be overwritten by the other configuration files.
 
-### Secret Values
+### Secret values
 Environment-specific secret values are stored in `config/env/env.php`.    
 This file should be added to the `.gitignore` file to not be pushed accidentally.
 
-### Environment Specific Non-Secret Values
+### Environment specific non-secret values
 #### Development
 Development env values are in the file `config/env/env.dev.php`.   
 This file contains
@@ -49,7 +49,7 @@ They load the `env.test.php` values with `require` (and not `require_once` becau
 should be loaded for each test case, not only once) and may contain
 additional specific values for the GitHub environment such as other database credentials.
 
-### Setting the Right Environment
+### Setting the right environment
 In order for the file `settings.php` to load the correct environment-specific
 values, the `APP_ENV` environment variable has to be set.
 
@@ -88,7 +88,7 @@ jobs:
     # ...
 ```
 
-### How Configuration Values are Loaded
+### How configuration values are loaded
 `config/settings.php` combines and returns all the relevant configuration 
 file's values.  
 
@@ -99,8 +99,8 @@ They are loaded in this order:
    (if `APP_ENV` is "test", it will load `env.test.php`, if it is "dev" it'll load 
    `env.dev.php` and if it's "prod", it'll load `env.prod.php` etc.).
 
-## Accessing Configuration Values
-### Inside the Container
+## Accessing configuration values
+### Inside the container
 The `'settings'` key is defined in the 
 [DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)
 and can be accessed with 
@@ -120,7 +120,7 @@ return [
 ];
 ```
 
-### Using the `Settings` Class
+### Using the `Settings` class
 In most files, the `$container` instance is not available and the configuration values have to be
 accessed with a utility class `Settings.php`.
 

@@ -1,7 +1,7 @@
 * [Introduction](#introduction)
-* [Defining Routes](#defining-routes)
-* [Named Placeholders](#named-placeholders)
-* [Route Groups](#route-groups)
+* [Defining routes](#defining-routes)
+* [Named placeholders](#named-placeholders)
+* [Route groups](#route-groups)
 
 ## Introduction
 
@@ -11,7 +11,7 @@ system directs that request to the appropriate code or action.
 In essence, routing is the process of associating URLs with specific actions,
 allowing the execution of particular logic and the return of a response.
 
-## Defining Routes
+## Defining routes
 This mapping is done within the `config/routes.php` file. The following is an example
 for the login page action.
 
@@ -54,7 +54,7 @@ return function (App $app) {
 }
 ```
 
-## Named Placeholders
+## Named placeholders
 
 URLs can also have variable parts. For example, if we want to define a route to read
 specific clients based on their id, a named placeholder can be used for the `id`.
@@ -73,7 +73,7 @@ The format of the placeholder can be specified as follows `{label:regexPattern}`
 * Numeric variable: `{label:[0-9]+}`
 * String variable: `{label:[a-zA-Z]+}`
 
-## Route Groups
+## Route groups
 
 URLs that share the same prefix can be grouped together.
 

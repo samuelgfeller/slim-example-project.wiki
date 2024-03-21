@@ -1,6 +1,6 @@
 * [Introduction](#introduction)
-  * [Fatal Errors](#fatal-errors)
-  * [Warnings and Notices](#warnings-and-notices)
+  * [Fatal errors](#fatal-errors)
+  * [Warnings and notices](#warnings-and-notices)
 * [Error Reporting](#error-reporting)
   * [Development settings](#development-settings)
   * [Production settings](#production-settings)
@@ -8,10 +8,10 @@
   * [Configuration](#configuration)
     * [Options](#options)
     * [Environment configuration](#environment-configuration)
-  * [Error Middlewares](#error-middlewares)
+  * [Error middlewares](#error-middlewares)
     * [Non fatal error handler middleware](#non-fatal-error-handler-middleware)
     * [Fatal error middleware](#fatal-error-middleware)
-  * [Error Handler](#error-handler)
+  * [Error handler](#error-handler)
     * [Custom `DefaultErrorHandler`](#custom-defaulterrorhandler)
     * [Error details page](#error-details-page)
     * [Generic error page](#generic-error-page)
@@ -40,12 +40,12 @@ messages: errors, notices, and warnings.
 Each type corresponds to a specific constant, namely `E_ERROR`, `E_NOTICE`, and `E_WARNING`.  
 The list of all error constants can be found [here](https://www.php.net/manual/en/errorfunc.constants.php).
 
-### Fatal Errors
+### Fatal errors
 
 Errors with the severity `E_ERROR` are fatal and result in the termination of the script execution.
 They occur when there is a critical error, for e.g. a syntax error or undefined function.
 
-### Warnings and Notices
+### Warnings and notices
 
 Notices (`E_NOTICE`) and warnings (`E_WARNING`) don't halt the script execution.
 They produce a message and continue processing.
@@ -53,7 +53,7 @@ They produce a message and continue processing.
 Notices are advisory messages that occur when PHP encounters something that might be an error,
 and warnings are non-fatal errors.
 
-## Error Reporting
+## Error reporting
 
 Displaying error details to the user exposes information about the structure
 of the application. In development, it's useful to see the errors to debug the application,
@@ -206,7 +206,7 @@ File: `config/env/env.test.php`
 $settings['error']['display_error_details'] = true;
 ```
 
-## Error Middlewares
+## Error middlewares
 
 During development, notices and warnings should be addressed the same way as fatal errors.
 The script should stop the execution, the error logged and an error details page with stack
@@ -440,7 +440,7 @@ it falls back to the default error handler from the web server
 or debugging tool; errors logged in the default `error.log` from the web server and the messages 
 in the browser will either be the default PHP error message or rendered by the debugging tool.
 
-## Error Handler
+## Error handler
 The custom error handler is in charge of logging the errors and rendering the error pages.
 
 [//]: # (<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/9562b001-5369-477e-b8e9-ca88ac6178c8" width="500">)

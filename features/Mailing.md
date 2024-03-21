@@ -1,11 +1,11 @@
 * [Introduction](#introduction)
-* [Choosing the Library](#choosing-the-library)
-* [Symfony Mailer](#symfony-mailer)
+* [Choosing the library](#choosing-the-library)
+* [Symfony mailer](#symfony-mailer)
     * [Configuration](#configuration)
     * [Setup](#setup)
-    * [Creating and Sending Emails](#creating-and-sending-emails)
+    * [Creating and sending emails](#creating-and-sending-emails)
         * [Example](#example)
-    * [Mailer Helper Service](#mailer-helper-service)
+    * [Mailer helper service](#mailer-helper-service)
     * [Error handling](#error-handling)
     * [Testing](#testing)
         * [Configuration](#configuration-1)
@@ -16,7 +16,7 @@ Mailing is the main way the application can communicate with users outside its o
 It is used to
 send information or sensitive data such as password reset or email confirmation links after registration.
 
-## Choosing the Library
+## Choosing the library
 
 There are many PHP libraries for sending emails. Some of the most popular ones are:
 
@@ -118,7 +118,7 @@ return [
 ];
 ```
 
-### Creating and Sending Emails
+### Creating and sending emails
 
 To create a new email, an instance of the class `Symfony\Component\Mime\Email` has to be created.
 It is a data object that holds the email content and metadata as well as methods
@@ -163,7 +163,7 @@ $email->to(new Address($userData->email, $userData->getFullName()))
 $this->mailer->send($email);
 ```
 
-### Mailer Helper Service
+### Mailer helper service
 This mailer helper provides the `send()` function which can send an email using the Symfony
 mailer and logs the email request.   
 The logging is part of a [security feature](https://github.com/samuelgfeller/slim-example-project/wiki/Security#email-limit)
@@ -240,7 +240,7 @@ final readonly class Mailer
 }
 ```
 
-### Error Handling
+### Error handling
 The `MailerInterface`'s `send()` function throws a `TransportExceptionInterface` if the email 
 could not be sent.  
 If this error should be caught, it can be done so by catching the `TransportExceptionInterface`

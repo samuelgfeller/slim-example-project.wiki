@@ -1,4 +1,4 @@
-* [Performing Validation](#performing-validation)
+* [Performing validation](#performing-validation)
     * [Validator instantiation](#validator-instantiation)
     * [Adding validation rules](#adding-validation-rules)
         * [Require presence](#require-presence)
@@ -9,8 +9,8 @@
         * [Custom rules](#custom-rules)
     * [Example](#example)
     * [Executing the validation](#executing-the-validation)
-* [Validation Error Handling](#validation-error-handling)
-* [Testing Validation](#testing-validation)
+* [Validation error handling](#validation-error-handling)
+* [Testing validation](#testing-validation)
 
 ## Introduction
 Every form or value that users submit should be validated on the server to make sure that its 
@@ -24,7 +24,7 @@ It has a flexible ruling system that supports a wide range of validation rules o
 composer require cakephp/validation
 ```
 
-## Performing Validation
+## Performing validation
 ### Validator instantiation
 To begin the validation process, a validator object has to be instantiated.
 ```php
@@ -221,7 +221,7 @@ $errors = [
 ];
 ```
 
-## Validation Error Handling
+## Validation error handling
 
 ### Throwing the exception
 Right after the validation is performed a `ValidationException` is thrown if there are any errors
@@ -340,7 +340,7 @@ return function (App $app) {
 };
 ```
 
-## Testing Validation
+## Testing validation
 An example of a test for the validation of a user update request 
 can be found in the  
 [Test Examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples#testing-validation).

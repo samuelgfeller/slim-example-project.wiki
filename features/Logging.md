@@ -1,9 +1,9 @@
 * [Introduction](#introduction)
-  * [Log Levels](#log-levels)
+  * [Log levels](#log-levels)
 * [Configuration](#configuration)
-  * [Container Setup](#container-setup)
+  * [Container setup](#container-setup)
 * [Usage](#usage)
-* [Asserting Logged Messages](#asserting-logged-messages)
+* [Asserting logged messages](#asserting-logged-messages)
 
 ## Introduction
 Logging is the process of recording events or messages that occur while a program is running.
@@ -19,7 +19,7 @@ It is PSR-3 compliant and supports a variety of handlers and formatters.
 composer require monolog/monolog
 ```
 
-### Log Levels
+### Log levels
 The log level is used to determine the severity of the message.  
 Monolog uses the [RFC 5424](https://tools.ietf.org/html/rfc5424) standard for log levels
 which correspond to `Monolog\Logger` enum cases.  
@@ -74,7 +74,7 @@ of the [Configuration](https://github.com/samuelgfeller/slim-example-project/wik
 chapter details how the test environment values are loaded during testing.
 
 
-### Container Setup
+### Container setup
 
 To use the logger across the application via dependency injection,
 it has to be instantiated in the 
@@ -158,7 +158,7 @@ final readonly class ExampleClass
 ```
 
 
-## Asserting Logged Messages
+## Asserting logged messages
 The monolog
 [`Monolog\Handler\TestHandler`](https://github.com/Seldaek/monolog/blob/main/src/Monolog/Handler/TestHandler.php)
 can be used to assert the logged messages during testing.

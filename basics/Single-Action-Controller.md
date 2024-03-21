@@ -3,7 +3,7 @@
   * [Responder](#responder)
   * [Action class example](#action-class-example)
   * [Catching errors](#catching-errors)
-* [Naming Action Classes](#naming-action-classes)
+* [Naming Action classes](#naming-action-classes)
 
 ## Introduction
 Single Action Controller means
@@ -94,7 +94,7 @@ response,
 can be used to catch the errors and format the response accordingly
 (e.g. `ValidationExceptionMiddleware.php` or `ForbiddenExceptionMiddleware`).
 
-## Naming Action Classes
+## Naming Action classes
 Actions are organized into "Page" and "Ajax" folders based on whether they 
 handle page requests or Ajax requests.
 

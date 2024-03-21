@@ -4,7 +4,7 @@
   * [Infrastructure](#infrastructure)
 * [Architecture](#architecture)
   * [Clean architecture](#clean-architecture)
-  * [Vertical Slice Architecture](#vertical-slice-architecture)
+  * [Vertical slice architecture](#vertical-slice-architecture)
   * [Flowchart](#flowchart)
 
 
@@ -83,7 +83,7 @@ is not efficient in the practical world.
 
 There is a clean solution to this, and it's called the vertical slice architecture.
 
-### Vertical Slice Architecture
+### Vertical slice architecture
 Instead of separating the layers first and then the module folders in each layer, 
 the vertical slice architecture suggests having the module folders in the same parent folder
 (for example, "Domain") and **separate the layers inside each module folder**.  

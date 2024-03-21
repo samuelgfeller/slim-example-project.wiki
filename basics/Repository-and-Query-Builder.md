@@ -1,6 +1,6 @@
 * [Introduction](#introduction)
-* [Naming Repositories](#naming-repositories)
-* [Repository Content](#repository-content)
+* [Naming repositories](#naming-repositories)
+* [Repository content](#repository-content)
 * [Database access with the CakePHP Query Builder](#database-access-with-the-cakephp-query-builder)
   * [Basic operations with the Query Builder](#basic-operations-with-the-query-builder)
     * [Select query](#select-query)
@@ -15,7 +15,7 @@
     * [Using a column as a value](#using-a-column-as-a-value)
     * [Functions](#functions)
     * [Function arguments](#function-arguments)
-    * [Custom Functions](#custom-functions)
+    * [Custom functions](#custom-functions)
     * [Raw SQL expressions](#raw-sql-expressions)
     * [Binding values](#binding-values)
 
@@ -28,7 +28,7 @@ file system, or other external services.
 The primary purpose of a repository is to encapsulate the logic required to access
 the data and provide a simplified interface to the rest of the application.
 
-## Naming Repositories
+## Naming repositories
 
 Just like every component of this project, repositories should follow the
 [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)).  
@@ -41,7 +41,7 @@ to differentiate it.
 For example, if the `ClientCreator` service wants to insert a client into the database, a
 `ClientCreatorRepository` has to exist.
 
-## Repository Content
+## Repository content
 
 Every public method of a repository contains a data access query that is prepared and executed.
 
@@ -94,7 +94,7 @@ that offers an additional abstraction layer to the query builder library.
 It manages the connection and provides the default CRUD query instances and some custom ones for
 insertion and deletion.
 
-## Basic Operations with the Query Builder
+## Basic operations with the Query Builder
 
 ### Select query
 
@@ -347,7 +347,7 @@ SELECT CONCAT(Articles.title,
 FROM articles;
 ```
 
-### Custom Functions
+### Custom functions
 
 Citing from [Custom Functions](https://book.cakephp.org/5/en/orm/query-builder.html#custom-functions):
 > If func() does not already wrap the SQL function you need, you can call it directly through func()

@@ -1,14 +1,14 @@
 * [Introduction](#introduction)
 * [gettext `__()` function](#gettext-__-function)
-* [Translation Files](#translation-files)
-  * [Creating a New Translation File](#creating-a-new-translation-file)
-* [Setting the Locale in PHP](#setting-the-locale-in-php)
+* [Translation files](#translation-files)
+  * [Creating a new translation file](#creating-a-new-translation-file)
+* [Setting the locale in PHP](#setting-the-locale-in-php)
   * [Configuration](#configuration)
-  * [Set the Correct Language for each Request](#set-the-correct-language-for-each-request)
-  * [Set the Language](#set-the-language)
+  * [Set the correct language for each request](#set-the-correct-language-for-each-request)
+  * [Set the language](#set-the-language)
 * [Translation in Javascript](#translation-in-javascript)
-  * [Appending Translated Strings to the DOM](#appending-translated-strings-to-the-dom)
-  * [Fetching Translations from the Server](#fetching-translations-from-the-server)
+  * [Appending translated strings to the DOM](#appending-translated-strings-to-the-dom)
+  * [Fetching translations from the server](#fetching-translations-from-the-server)
 
 ## Introduction
 To make the application accessible to people who speak different languages, translation
@@ -60,7 +60,7 @@ __('The %s contains %d monkeys and %d birds.', 'tree', 5, 3);
 `%s` is a placeholder for a string and `%d` for a number. 
 See other specifiers [here](https://www.php.net/manual/en/function.vsprintf.php).
 
-## Translation Files
+## Translation files
 The gettext translations are in `.po` and `.mo` files.
 * `.po` files (Portable Object files) are text files that contain the original 
   text and the translated text for each string in the application. They are 
@@ -75,7 +75,7 @@ Inside is a subdirectory for each language e.g. `de_CH`, `fr_CH` and then, insid
 another directory `LC_MESSAGES` where the `.po` and `.mo` files are located.  
 This is how gettext expects the files to be structured.
 
-### Creating a New Translation File
+### Creating a new translation file
 Download the free [Poedit](https://poedit.net/download) application.
 
 If there is no `.po` file yet, create a new one by going to `File > New...` and select the language.   
@@ -123,7 +123,7 @@ Every time the file is saved, the binary `.mo` file is generated automatically.
 When translating, I recommend downloading the desktop app [DeepL](https://www.deepl.com/translator) 
 that can automatically translate strings when copying a word twice `CTRL + C + C`.
 
-## Setting the Locale in PHP
+## Setting the locale in PHP
 
 ### Configuration
 The path to the translations, the available languages and default locale are configured
@@ -137,7 +137,7 @@ $settings['locale'] = [
 ];
 ```
 
-### Set the Correct Language for each Request
+### Set the correct language for each request
 The `LocaleMiddleware` is responsible for setting the correct language for each request.  
 It is added at the top of the 
 [middleware stack](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware#middleware-stack) 
@@ -207,7 +207,7 @@ final readonly class LocaleMiddleware implements MiddlewareInterface
 }
 ```
 
-### Set the Language
+### Set the language
 The language is set in the `LocaleConfigurator`.  
 The configuration values are accessed via the utility class
 [`Settings.php`](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#access-configuration-values).
@@ -278,7 +278,7 @@ non-data elements that are dynamically added via Javascript like form labels in 
 boxes or specific messages coming from 
 the frontend, such as text in confirmation dialoges cannot be translated with PHP. 
 
-### Appending Translated Strings to the DOM
+### Appending translated strings to the DOM
 It is possible to avoid having to translate anything in Javascript by appending the text
 that may be needed to the DOM when it's rendered by PHP and not make it visible.  
 Javascript can then access the translated words from the HTML structure.
@@ -293,7 +293,7 @@ the modal box or wherever it's needed.
 
 This is the most straightforward way.
 
-### Fetching Translations from the Server
+### Fetching translations from the server
 There is another option to get translated strings in Javascript: making an Ajax request to the 
 backend which responds with the translations.   
 For a seamless user experience, the request should be made in the background right after the page 
@@ -362,7 +362,7 @@ export function displayChangePasswordModal() {
 }
 ```
 
-#### Translate PHP Action
+#### Translate PHP action
 The PHP action that handles the Ajax request is `TranslateAction`.  
 A route is defined that points to this action.
 

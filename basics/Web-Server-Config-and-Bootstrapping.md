@@ -1,5 +1,5 @@
 * [Introduction](#introduction)
-* [Web Server Configuration](#web-server-configuration)
+* [Web server configuration](#web-server-configuration)
 * [Bootstrapping](#bootstrapping)
 
 ## Introduction
@@ -9,7 +9,7 @@ This is our front controller where the framework is initialized.
 In order for the requests to be directed to the index file in the public directory, 
 the web server needs to be configured. 
 
-## Web Server Configuration
+## Web server configuration
 With Apache, this is done in the `.htaccess` file at the root of the project.  
 The following will redirect all requests to the `public/` directory.  
 
