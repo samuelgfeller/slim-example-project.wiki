@@ -1,13 +1,13 @@
 # Table of Contents
 
 - [Test Concept](#test-concept)
-- [Testing Page Actions](#testing-page-actions)
+- [Testing page actions](#testing-page-actions)
   - [Authenticated page load](#authenticated-page-load)
   - [Unauthenticated page load](#unauthenticated-page-load)
-- [Testing Validation](#testing-validation)
-- [Testing Authorization](#testing-authorization)
-- [Testing Emails](#testing-emails)
-- [Testing Logging](#testing-logging)
+- [Testing validation](#testing-validation)
+- [Testing authorization](#testing-authorization)
+- [Testing emails](#testing-emails)
+- [Testing logging](#testing-logging)
 
 # Test Concept
 
@@ -151,8 +151,6 @@ File: `tests/Integration/User/UserUpdateActionTest.php`
     /**
      * Test user submit invalid update data.
      *
-     * @dataProvider \App\Test\Provider\User\UserUpdateProvider::invalidUserUpdateCases()
-     *
      * @param array $requestBody
      * @param array $jsonResponse
      */
@@ -279,23 +277,26 @@ and possibly other relevant users and data as well as the expected response data
 
 For some requests, changing or setting certain columns requires
 a higher privilege than others. 
-These variations should be tested with data providers. 
+These variations can be tested with data providers.
 
 <details>
-<summary><h3>Test Resource Creation Example With One User</h3></summary>
 
-The requirements for each action are different, but in the following user creation example,
-only the authenticated user needs to be created in advance.  
-The user role of the new user that is created by the tested request is relevant for the
-data provider cases.
-Depending on this role, it requires a higher or lower privilege from the authenticated user.
+<summary><h3>Test resource creation with authenticated user example</h3></summary>
+
+The requirements for each action are different, but in the following example, where 
+a new user is created,
+only the authenticated user needs to be created in advance (and the available
+user roles, but they are inserted by default in the [`setUp` function](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#test-setup-and-teardown)).  
+The role of the user being created with the test request is a relevant variation for the
+data provider cases as a different privilege is required from the authenticated user
+to create an Admin user or a Newcomer user.
 
 **Authorization rules**
 * Newcomer and advisor are not allowed to create any user
 * Managing advisor is allowed to create user with role newcomer and advisor but not higher
-* Admin is allowed to create user with role admin
+* Admin is allowed to create user with role admin or lower
 
-**Data provider**
+**Data Provider**
 
 File: `tests/Provider/User/UserCreateProvider.php`
 
@@ -316,20 +317,19 @@ class UserCreateProvider
         $managingAdvisorAttr = ['user_role_id' => UserRole::MANAGING_ADVISOR];
         $adminAttr = ['user_role_id' => UserRole::ADMIN];
         $advisorAttr = ['user_role_id' => UserRole::ADVISOR];
-        $newcomerAttr = ['user_role_id' => UserRole::NEWCOMER];
 
         $authorizedResult = [
             StatusCodeInterface::class => StatusCodeInterface::STATUS_CREATED,
-            'db_changed' => true,
-            'json_response' => [
+            'dbChanged' => true,
+            'jsonResponse' => [
                 'status' => 'success',
                 'data' => null,
             ],
         ];
         $unauthorizedResult = [
             StatusCodeInterface::class => StatusCodeInterface::STATUS_FORBIDDEN,
-            'db_changed' => false,
-            'json_response' => [
+            'dbChanged' => false,
+            'jsonResponse' => [
                 'status' => 'error',
                 'message' => 'Not allowed to create user.',
             ],
@@ -337,30 +337,27 @@ class UserCreateProvider
 
         return [
             // Advisor is the highest privilege not allowed to create user
-            // Advisor - create newcomer - not allowed
-            'advisor_create_newcomer' => [ 
-                'authenticated_user' => $advisorAttr,
-                'user_role_of_new_user' => UserRole::NEWCOMER,
-                'expected_result' => $unauthorizedResult,
+            [ // Advisor - create newcomer - not allowed
+                'authenticatedUserAttr' => $advisorAttr,
+                'newUserRole' => UserRole::NEWCOMER,
+                'expectedResult' => $unauthorizedResult,
             ],
-            // Managing advisor (lowest privilege allowed to create user)
-            // Managing advisor - create user with role advisor (the highest allowed role) - allowed
-            'managing_advisor_create_advisor' => [ 
-                'authenticated_user' => $managingAdvisorAttr,
-                'user_role_of_new_user' => UserRole::ADVISOR,
-                'expected_result' => $authorizedResult,
+            // Managing advisor
+            [ // Managing advisor - create user with role advisor (the highest allowed role) - allowed
+                'authenticatedUserAttr' => $managingAdvisorAttr,
+                'newUserRole' => UserRole::ADVISOR,
+                'expectedResult' => $authorizedResult,
             ],
-            // Managing advisor - create user with role managing advisor (the lowest not allowed) - not allowed
-            'managing_advisor_create_managing_advisor' => [ 
-                'authenticated_user' => $managingAdvisorAttr,
-                'user_role_of_new_user' => UserRole::MANAGING_ADVISOR,
-                'expected_result' => $unauthorizedResult,
+            [ // Managing advisor - create user with role managing advisor (the lowest not allowed) - not allowed
+                'authenticatedUserAttr' => $managingAdvisorAttr,
+                'newUserRole' => UserRole::MANAGING_ADVISOR,
+                'expectedResult' => $unauthorizedResult,
             ],
-            // Admin - create user with role admin - allowed
-            'admin_create_admin' =>[ 
-                'authenticated_user' => $adminAttr,
-                'user_role_of_new_user' => UserRole::ADMIN,
-                'expected_result' => $authorizedResult,
+            // Admin
+            [ // Admin - create user with role admin - allowed
+                'authenticatedUserAttr' => $adminAttr,
+                'newUserRole' => UserRole::ADMIN,
+                'expectedResult' => $authorizedResult,
             ],
         ];
     }
@@ -388,7 +385,7 @@ class UserCreateActionTest extends TestCase
     use FixtureTestTrait;
     use AuthorizationTestTrait;
     
-        public function testUserSubmitCreateAuthorization(
+    public function testUserSubmitCreateAuthorization(
         array $authenticatedUserAttr,
         ?UserRole $newUserRole,
         array $expectedResult
@@ -445,20 +442,19 @@ class UserCreateActionTest extends TestCase
 </details>
 
 <details>
-<summary><h3>Test Ressource Update Example</h3></summary>
+<summary><h3>Test ressource update example</h3></summary>
 
 To test the client update authorization cases, the authenticated user,
 the user linked to the resource and the data to be changed are relevant because
-they influence the expected result.
+they impact the expected result.
 
 **Authorization rules**
 * Newcomer is not allowed to change any client data
 * Advisor is allowed to change client personal info data from any client
 * Advisor isn't allowed to change client status if client is not assigned
-to them (`user_id` in `client` table)
+to them (via `user_id` in the `client` table)
 * Advisor is never allowed to assign a client to someone else
-* Managing advisor is allowed to change all data of any client
-* Only managing advisor and higher are allowed to undelete a client
+* Managing advisor is allowed to change all data of any client and delete/undelete them
 
 **Data provider**  
 
@@ -499,16 +495,16 @@ class ClientUpdateProvider
 
         $authorizedResult = [
             StatusCodeInterface::class => StatusCodeInterface::STATUS_OK,
-            'db_changed' => true,
-            'json_response' => [
+            'dbChanged' => true,
+            'jsonResponse' => [
                 'status' => 'success',
                 'data' => null, // age added in test function if present in request data
             ],
         ];
         $unauthorizedResult = [
             StatusCodeInterface::class => StatusCodeInterface::STATUS_FORBIDDEN,
-            'db_changed' => false,
-            'json_response' => [
+            'dbChanged' => false,
+            'jsonResponse' => [
                 'status' => 'error',
                 'message' => 'Not allowed to update client.',
             ],
@@ -520,59 +516,67 @@ class ClientUpdateProvider
             // Newcomer
             // "owner" means from the perspective of the authenticated user
             'newcomer owner personal info' => [ // Newcomer owner - change first name - not allowed
-                'user_linked_to_client' => $newcomerAttr,
-                'authenticated_user' => $newcomerAttr,
-                'data_to_be_changed' => ['first_name' => 'value'],
-                'expected_result' => $unauthorizedResult,
+                'userLinkedToClientRow' => $newcomerAttr,
+                'authenticatedUserRow' => $newcomerAttr,
+                // Data to be changed
+                'requestData' => ['first_name' => 'value'],
+                'expectedResult' => $unauthorizedResult,
             ],
             // Advisor
             'advisor owner client status' => [ // Advisor owner - change client status - allowed
-                'user_linked_to_client' => $advisorAttr,
-                'authenticated_user' => $advisorAttr,
+                'userLinkedToClientRow' => $advisorAttr,
+                'authenticatedUserRow' => $advisorAttr,
                 // client_status_id contains a temporary value replaced by the test function
-                'data_to_be_changed' => array_merge(['client_status_id' => 'new'], $personalInfoChanges),
-                'expected_result' => $authorizedResult,
+                // Data to be changed
+                'requestData' => array_merge(['client_status_id' => 'new'], $personalInfoChanges),
+                'expectedResult' => $authorizedResult,
             ],
             'advisor owner assigned user' => [ // Advisor owner - change assigned user - not allowed
-                'user_linked_to_client' => $advisorAttr,
-                'authenticated_user' => $advisorAttr,
+                'userLinkedToClientRow' => $advisorAttr,
+                'authenticatedUserRow' => $advisorAttr,
                 // user_id contains a temporary value replaced by the test function
-                'data_to_be_changed' => ['user_id' => 'new'],
-                'expected_result' => $unauthorizedResult,
+                // Data to be changed
+                'requestData' => ['user_id' => 'new'],
+                'expectedResult' => $unauthorizedResult,
             ],
             'advisor not owner personal info' => [ // Advisor not owner - change personal info - allowed
-                'user_linked_to_client' => $managingAdvisorAttr,
-                'authenticated_user' => $advisorAttr,
-                'data_to_be_changed' => $personalInfoChanges,
-                'expected_result' => $authorizedResult,
+                'userLinkedToClientRow' => $managingAdvisorAttr,
+                'authenticatedUserRow' => $advisorAttr,
+                // Data to be changed
+                'requestData' => $personalInfoChanges,
+                'expectedResult' => $authorizedResult,
             ],
             'advisor not owner client status' => [ // Advisor not owner - change client status - not allowed
-                'user_linked_to_client' => $managingAdvisorAttr,
-                'authenticated_user' => $advisorAttr,
-                'data_to_be_changed' => ['client_status_id' => 'new'],
-                'expected_result' => $unauthorizedResult,
+                'userLinkedToClientRow' => $managingAdvisorAttr,
+                'authenticatedUserRow' => $advisorAttr,
+                // Data to be changed
+                'requestData' => ['client_status_id' => 'new'],
+                'expectedResult' => $unauthorizedResult,
             ],
             'advisor owner undelete' => [ // Advisor owner - undelete client - not allowed
-                'user_linked_to_client' => $newcomerAttr,
-                'authenticated_user' => $advisorAttr,
-                'data_to_be_changed' => ['deleted_at' => null],
-                'expected_result' => $unauthorizedResult,
+                'userLinkedToClientRow' => $newcomerAttr,
+                'authenticatedUserRow' => $advisorAttr,
+                // Data to be changed
+                'requestData' => ['deleted_at' => null],
+                'expectedResult' => $unauthorizedResult,
             ],
             // Managing advisor
             'managing advisor not owner all changes' => [ // Managing advisor not owner - change all data - allowed
-                'user_linked_to_client' => $advisorAttr,
-                'authenticated_user' => $managingAdvisorAttr,
-                'data_to_be_changed' => array_merge(
+                'userLinkedToClientRow' => $advisorAttr,
+                'authenticatedUserRow' => $managingAdvisorAttr,
+                // Data to be changed
+                'requestData' => array_merge(
                     $personalInfoChanges,
                     ['client_status_id' => 'new', 'user_id' => 'new']
                 ),
-                'expected_result' => $authorizedResult,
+                'expectedResult' => $authorizedResult,
             ],
             'managing advisor not owner undelete' => [ // Managing advisor not owner - undelete client - allowed
-                'user_linked_to_client' => $advisorAttr,
-                'authenticated_user' => $managingAdvisorAttr,
-                'data_to_be_changed' => ['deleted_at' => null],
-                'expected_result' => $authorizedResult,
+                'userLinkedToClientRow' => $advisorAttr,
+                'authenticatedUserRow' => $managingAdvisorAttr,
+                // Data to be changed
+                'requestData' => ['deleted_at' => null],
+                'expectedResult' => $authorizedResult,
             ],
         ];
     }
@@ -582,13 +586,13 @@ class ClientUpdateProvider
 
 **Test function**  
 
-The authenticated user and user linked to the client are inserted with the function
+The authenticated user and the user linked to the client are inserted with the function
 [`insertUserFixturesWithAttributes()`](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#function-insertuserfixtureswithattributes) 
 which also replaces the user attributes with the inserted user data.  
 
-The `client_status_id` and `user_id` foreign key values are replaced with the correct id.
+The `client_status_id` and `user_id` foreign key values have to be replaced with the correct id.
 
-After the request is sent, the database and expected response data are asserted.
+After the request is sent, the database and expected response data can be asserted.
 
 File: `tests/Integration/Client/ClientUpdateActionTest.php`
 
@@ -688,11 +692,11 @@ class ClientUpdateActionTest extends TestCase
 ```
 </details>
 
-## Testing Emails
+## Testing emails
 The [testing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing#testing)
 section of the mailing chapter details how to test emails sent with the Symfony Mailer.
 
-## Testing Logging
+## Testing logging
 The section 
 [asserting logged messages](https://github.com/samuelgfeller/slim-example-project/wiki/Logging#asserting-logged-messages)
 contains a list of methods to assert logged messages with the Monolog TestHandler.
