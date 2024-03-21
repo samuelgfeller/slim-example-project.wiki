@@ -1,9 +1,9 @@
 * [Introduction](#introduction) 
-* [Script Setup](#script-setup)
+* [Script setup](#script-setup)
 * [Usage](#usage)
-  * [Container Definition](#container-definition)
-  * [Command Line Call](#command-line-call)
-* [Composer Script Integration](#composer-script-integration)
+  * [Container definition](#container-definition)
+  * [Command line call](#command-line-call)
+* [Composer script integration](#composer-script-integration)
 
 ## Introduction
 To execute a function of a PHP class that is instantiated by the container
@@ -16,7 +16,7 @@ the application, retrieves the
 [container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container)
 and the required class instance from it and calls the requested function.
 
-## Script Setup
+## Script setup
 
 File: `bin/console.php`
 
@@ -49,7 +49,7 @@ call_user_func_array([$objectInstance, $functionName], []);
 
 ## Usage
 
-### Container Definition
+### Container definition
 The class to be used for the command line should be defined with a string key and not
 the fully qualified class name to shorten the command line call.
 
@@ -72,14 +72,14 @@ return [
 ];
 ```
 
-### Command Line Call
+### Command line call
 The `bin/console.php` script can be used to call the `generateSqlSchema()` function
 from the `SqlSchemaGenerator` class like this:
 ```bash
 php bin/console.php SqlSchemaGenerator generateSqlSchema
 ```
 
-## Composer Script Integration
+## Composer script integration
 For added convenience, this command can be integrated into the 
 [`composer` scripts](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)
 and be executed under an alias.
