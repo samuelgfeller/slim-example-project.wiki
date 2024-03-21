@@ -1,18 +1,18 @@
 * [Introduction](#introduction)
-* [Protected Routes](#protected-routes)
-  * [Authentication Middleware](#authentication-middleware)
+* [Protected routes](#protected-routes)
+  * [Authentication middleware](#authentication-middleware)
 * [Login](#login)
-  * [Login Action](#login-action)
-  * [Login Service](#login-service)
-* [Password Forgotten](#password-forgotten)
-  * [Account Email Submit Action](#account-email-submit-action)
-  * [Send Password Recovery Email](#send-password-recovery-email)
-  * [Verification Token Creator](#verification-token-creator)
-* [Reset Password](#reset-password)
-  * [Password Reset Form](#password-reset-form)
-  * [Password Reset Submit Action](#password-reset-submit-action)
-  * [Token Verification and Password Reset](#token-verification-and-password-reset)
-  * [Token Verifier](#token-verifier)
+  * [Login action](#login-action)
+  * [Login service](#login-service)
+* [Password forgotten](#password-forgotten)
+  * [Account email submit action](#account-email-submit-action)
+  * [Send password recovery email](#send-password-recovery-email)
+  * [Verification token creator](#verification-token-creator)
+* [Reset password](#reset-password)
+  * [Password reset form](#password-reset-form)
+  * [Password reset submit action](#password-reset-submit-action)
+  * [Token verification and password reset](#token-verification-and-password-reset)
+  * [Token verifier](#token-verifier)
 
 ## Introduction
 This application is designed to manage information that
@@ -25,7 +25,7 @@ The initial use-case this application was made for doesn't require registration.
 The users are created by an administrator and then receive an email containing 
 an activation link.
 
-## Protected Routes
+## Protected routes
 
 Not strictly every route needs to be protected.
 For instance, the login page should be accessible without authentication otherwise
@@ -72,7 +72,7 @@ return function (App $app) {
 ```
 Related documentation: [Routing](https://github.com/samuelgfeller/slim-example-project/wiki/Routing).
 
-### Authentication Middleware
+### Authentication middleware
 
 When added to a route or route group, the authentication middleware is
 responsable for checking if the user is logged in and if not, redirecting them
@@ -159,7 +159,7 @@ Related documentation: [Middleware](https://github.com/samuelgfeller/slim-exampl
 
 ## Login
 
-### Login Action
+### Login action
 
 Anyone that wants to access a protected area must first authenticate on the login page.
 When the login form is submitted with credentials, the POST request is routed
@@ -228,7 +228,7 @@ final readonly class LoginSubmitAction
 ```
 Related documentation: [Action](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller).
 
-### Login Service
+### Login service
 
 The login service coordinates the different components that are involved in the login process.
 
@@ -333,9 +333,9 @@ final readonly class LoginVerifier
 }
 ```
 
-## Password Forgotten
+## Password forgotten
 
-### Account Email Submit Action
+### Account email submit action
 
 When users forget their password, they can request a password reset link by entering their
 email address in the password-forgotten form.
@@ -393,7 +393,7 @@ final readonly class PasswordForgottenEmailSubmitAction
 }
 ```
 
-### Send Password Recovery Email
+### Send password recovery email
 The service class `PasswordRecoveryEmailSender` is responsible for the coordination of
 [security checks](https://github.com/samuelgfeller/slim-example-project/wiki/Security#email-limit), 
 creating the password recovery token, and sending the email.
@@ -479,7 +479,7 @@ final readonly class PasswordRecoveryEmailSender
 ```
 Related documentation: [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing).
 
-### Verification Token Creator
+### Verification token creator
 The `createUserVerification` function creates a verification token and inserts the hash
 into the database.  
 It returns the query params array which will be added to the password reset link.
@@ -530,9 +530,9 @@ final readonly class VerificationTokenCreator
 }
 ```
 
-## Reset Password
+## Reset password
 
-### Password Reset Form
+### Password reset form
 When the user clicks on the password reset link in the email, the GET request is routed to the
 `PasswordResetPageAction.php` which renders the password reset form and adds 
 the token and user id to the form's hidden fields so that they're submitted with the form.
@@ -582,7 +582,7 @@ final readonly class PasswordResetPageAction
 }
 ```
 
-### Password Reset Submit Action
+### Password reset submit action
 When the user submits the new password, `NewPasswordResetSubmitAction` handles the POST request
 and calls the service function `resetPasswordWithToken`. 
 
@@ -633,7 +633,7 @@ final readonly class NewPasswordResetSubmitAction
 }
 ```
 
-### Token Verification and Password Reset
+### Token verification and password reset
 The `resetPasswordWithToken` function coordinates the token verification, and it's valid, resets the password.
 
 File: `src/Domain/Authentication/Service/PasswordResetterWithToken.php`
@@ -683,7 +683,7 @@ final readonly class PasswordResetterWithToken
 }
 ```
 
-### Token Verifier
+### Token verifier
 The `verifyTokenAndGetUserId` function verifies the token and returns the user id if the token is valid.
 Token verification includes checking if the token exists, is correct, not expired, and not already used.
 
