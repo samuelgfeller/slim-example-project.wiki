@@ -613,7 +613,7 @@ or a 2-dimensional array with the row values if more than one row was inserted.
 
 The `FixtureTestTrait` uses the `DatabaseTestTrait` for the interaction with the database.
 
-### Inserting fixtures with user roles
+### Inserting fixtures with user roles - `AuthorizationTestTrait`
 
 User roles are inserted by default in `AppTestTrait`
 if the `DatabaseTestTrait` is used in a test class.
@@ -635,19 +635,22 @@ This trait contains the following functions:
 #### Function `insertUserFixturesWithAttributes()`
 
 This function is most useful when testing authorization cases that require an authenticated user
-and another user, which may be linked to the ressource (owner).  
-This might be the authenticated user itself or another one.
+and another user, which may be linked to the ressource (owner) for example.  
+It might be the authenticated user itself or another one.
 
-The function accepts the parameters `$userLinkedToResourceRow` and `$authenticatedUserRow`.
-If the authenticated user and the linked user attributes are the same, only one user is inserted.
+The function accepts two parameters with user attributes e.g. `$userLinkedToResourceRow` and `$authenticatedUserRow`.
+If the authenticated user and the other user attributes are the same, only one user is inserted into the
+database.
 
-For cleaner code, the function accepts the user attribute parameters as
+The function accepts the user attribute parameters as
 [`&`references](https://www.php.net/manual/en/language.references.pass.php) which means that the
-original variable from the calling function is modified without it having to be returned.   
+original variable from the calling function is modified without it having to be returned.
 
-The `$userLinkedToResourceRow` and `$authenticatedUserRow` variables contain the 
-user row values with the insert id and the correct user role id after they have
-been given to `insertUserFixturesWithAttributes()`.
+If the `$userLinkedToResourceRow` and `$authenticatedUserRow` variables only contained 
+the `user_role_id` attribute with a `UserRole` Enum case as a value when 
+`insertUserFixturesWithAttributes()` was called, these same variables would contain 
+all the inserted user row values, including the insert id and the correct user role 
+id, after the function was called.
 
 #### Example usage
 
@@ -659,6 +662,7 @@ use App\Test\Traits\AppTestTrait;
 use App\Test\Traits\FixtureTestTrait
 use App\Test\Traits\AuthorizationTestTrait;
 use Selective\TestTrait\Traits\DatabaseTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class TestActionTest extends TestCase  
 {  
@@ -667,13 +671,26 @@ class TestActionTest extends TestCase
     use FixtureTestTrait;
     use AuthorizationTestTrait;
     
-    /**
-    * @dataProvider \App\Test\Provider\Example\ExampleProvider::provideExampleData
-    * 
+    public static function userProvider(): array
+    {
+        return [
+            [
+                'userLinkedToResourceRow' => ['user_role_id' => UserRole::ADMIN],
+                'authenticatedUserRow' => ['user_role_id' => UserRole::NEWCOMER],
+            ],
+            [
+                'userLinkedToResourceRow' => ['user_role_id' => UserRole::ADMIN],
+                'authenticatedUserRow' => ['user_role_id' => UserRole::ADMIN],
+            ],
+        ];
+    }
+    
+    /** 
     * @param array $userLinkedToResourceRow e.g. ['user_role_id' => UserRole::ADMIN]
     * @param array $authenticatedUserRow e.g. ['user_role_id' => UserRole::ADVISOR]
     * @return void
      */
+    #[DataProvider('userProvider')]
     public function testAction(array $userLinkedToResourceRow, array $authenticatedUserRow): void
     {
         // Insert authenticated user and user linked to resource with given attributes (mainly containing the user role)
