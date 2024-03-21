@@ -1,19 +1,19 @@
 * [Introduction](#introduction)
-* [Which Authorization Method to Use](#Which-Authorization-Method-to-Use)
-* [Role-Based Access Control](#Role-Based-Access-Control)
-* [Authorization with Service Classes](#Authorization-with-Service-Classes)
-  * [Permission Verifier](#Permission-Verifier)
-  * [Update Permission Verifier](#Update-Permission-Verifier)
+* [Which authorization method to use](#Which-Authorization-Method-to-Use)
+* [Role-based access control](#Role-Based-Access-Control)
+* [Authorization with service classes](#Authorization-with-Service-Classes)
+  * [Permission verifier](#Permission-Verifier)
+  * [Update permission verifier](#Update-Permission-Verifier)
     * [Example](#Example)
-* [Get Privilege Level in Anticipation for the Frontend](#Get-Privilege-Level-in-Anticipation-for-the-Frontend)
+* [Get privilege level in anticipation for the frontend](#Get-Privilege-Level-in-Anticipation-for-the-Frontend)
   * [Privilege Enum](#Privilege-Enum)
-  * [Set Privilege Level for Resource or Column](#Set-Privilege-Level-for-Resource-or-Column)
-* [Verify Privilege Level in the Frontend](#Verify-Privilege-Level-in-the-Frontend)
-  * [Check Privilege in PHP Templates](#Check-Privilege-in-PHP-Templates)
-  * [Check Privilege in Javascript](#Check-Privilege-in-Javascript)
+  * [Set privilege level for resource or column](#Set-Privilege-Level-for-Resource-or-Column)
+* [Verify privilege level in the frontend](#Verify-Privilege-Level-in-the-Frontend)
+  * [Check privilege in PHP templates](#Check-Privilege-in-PHP-Templates)
+  * [Check privilege in javascript](#Check-Privilege-in-Javascript)
 * [Testing Authorization](#Testing-Authorization)
-* [Defining Permissions](#Defining-Permissions)
-  * [Configuration for this Project](#Configuration-for-this-Project)
+* [Defining permissions](#Defining-Permissions)
+  * [Configuration for this project](#Configuration-for-this-Project)
 
 ## Introduction
 Authorization is the process of determining what a user is
@@ -23,7 +23,7 @@ It is a crucial part to ensure that users can only see the data or perform actio
 permitted to.
 
 <details>
-<summary><h2 id="Which-Authorization-Method-to-Use">Which Authorization Method to Use</h2></summary>
+<summary><h2 id="Which-Authorization-Method-to-Use">Which authorization method to use</h2></summary>
 
 There are different ways of performing authorization, but it always involves:
 
@@ -39,7 +39,7 @@ which actions be stored and how that should be verified.
 
 The options that I considered were the following.
 
-### 1. Define and Verify Permissions in Service Classes
+### 1. Define and verify permissions in service classes
 
 With this method, each module would have authorization service classes.
 They contain functions for each action with the logic that defines
@@ -79,7 +79,7 @@ With this method, a solid testing strategy that tests every action
 with each role is crucial to ensure that the authorization rules are
 enforced correctly and no errors are made when changing the rules.
 
-### 2. Store Permission Rules in the Database
+### 2. Store permission rules in the database
 
 In this other approach, the authorization rules are stored in the database.  
 [This article](https://code-boxx.com/php-user-role-management-system/)
@@ -141,7 +141,7 @@ to the customer requirements.
 
 </details>
 
-## Role-Based Access Control
+## Role-based access control
 
 In a role-based authorization system, each user is assigned a role,
 and each role has certain permissions.
@@ -164,7 +164,7 @@ Administrator with the highest privilege has the hierarchy value 1.
 | Advisor          | Can mutate resources with limited rights.                                  | 3         |
 | Newcomer         | Very limited permissions.                                                  | 4         |
 
-## Authorization with Service Classes
+## Authorization with service classes
 
 Permission verifiers are the service classes that contain the
 logic related to enforcing authorization rules.
@@ -190,7 +190,7 @@ To reduce cyclomatic complexity, they can also be split into smaller functions.
 This project still holds the permission verifier methods for the different CRUD operations 
 in the same class.
 
-### Permission Verifier
+### Permission verifier
 
 The permission verifiers are is in the [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain) 
 layer which must not have access to the session, but they need to know the role of 
@@ -268,7 +268,7 @@ If the authorization fails, the function returns false and logs the attempt.
 
 Permission checks for creation and deletion work the same way.
 
-### Update Permission Verifier
+### Update permission verifier
 
 When updating a resource, it can be a little bit trickier when different roles
 are permitted to update different values.  
@@ -369,7 +369,7 @@ public function isGrantedToUpdate(array $userDataToUpdate, string|int $userIdToU
 }
 ```
 
-## Get Privilege Level in Anticipation for the Frontend
+## Get privilege level in anticipation for the frontend
 
 Actions are usually initiated by the frontend, and it has to know what actions the user is allowed 
 to perform before the action is executed to display the correct elements
@@ -416,7 +416,7 @@ enum Privilege
 }
 ```
 
-### Set Privilege Level for Resource or Column
+### Set privilege level for resource or column
 
 The classes that are responsible for checking each action and providing the appropriate
 privilege for the frontend are called `PrivilegeDeterminer`.
@@ -467,7 +467,7 @@ and a `$noteCreatePrivilege` attribute.
 The awesome thing with this entire authorization method is that it is highly use-case specific.
 There is no boilerplate code. The logic is only as complex as it needs to be.
 
-## Verify Privilege Level in the Frontend
+## Verify privilege level in the frontend
 Resources from the backend may be displayed in the frontend either through the
 [PHP-View](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) 
 template renderer or via JSON Ajax requests.
@@ -480,7 +480,7 @@ Simplicity is key, so now both PHP templates and Javascript use the same method 
 
 The privilege level is transmitted as string corresponding to the letters of a `Privilege` Enum case.
 
-### Check Privilege in PHP Templates
+### Check privilege in PHP templates
 The template can decide if it displays a "delete" button for instance, by checking if the `privilege`
 attribute of the given resource result DTO (e.g. `$clientReadResult`) contains the required 
 letter "D" corresponding to the action "Delete".
@@ -502,7 +502,7 @@ to display create buttons.
 Privileges can also be passed to the template renderer in an own `PhpRenderer` attribute
 if they are independent of the resource.
 
-### Check Privilege in Javascript
+### Check privilege in javascript
 A response from the server may look like this:
 
 ```json
@@ -538,11 +538,11 @@ noteContainer.insertAdjacentHTML('beforeend',
 );
 ```
 
-## Testing Authorization
+## Testing authorization
 An example of a user creation and client update test function can be found in 
 [Testing Authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples#testing-authorization).
 
-## Defining Permissions
+## Defining permissions
 
 It is imperative to have a document that defines the permissions for each user role.
 
@@ -553,7 +553,7 @@ If the role is allowed to do the action, the box is checked.
 If not, it is left empty.
 
 <details>
-<summary><h3 id="Configuration-for-this-Project">Configuration for this Project</h3></summary>
+<summary><h3 id="Configuration-for-this-Project">Configuration for this project</h3></summary>
 
 The rule configuration for this project is written in the most simple way possible, primarily
 containing rules that vary between user roles and grouping those that change together.  
