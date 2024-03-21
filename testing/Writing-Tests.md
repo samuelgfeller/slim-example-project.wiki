@@ -1,7 +1,7 @@
 * [Test Concept](#test-concept)
 * [Initialization](#initialization)
   * [Prerequisites](#prerequisites)
-    * [PHPUnit and Test Traits](#phpunit-and-test-traits)
+    * [PHPUnit and test traits](#phpunit-and-test-traits)
   * [Configuration](#configuration)
     * [PHPUnit configuration](#phpunit-configuration)
     * [Environment configuration](#environment-configuration)
@@ -10,16 +10,16 @@
     * [Test traits](#test-traits)
     * [Test setup and teardown](#test-setup-and-teardown)
 * [Unit Tests](#unit-tests)
-  * [Unit Test Example](#unit-test-example)
+  * [Unit test example](#unit-test-example)
 * [Integration Tests](#integration-tests)
   * [Requests](#requests)
-    * [Asserting the Response](#asserting-the-response)
+    * [Asserting the response](#asserting-the-response)
   * [Data Providers](#data-providers)
   * [Fixtures](#fixtures)
-    * [Fixture Classes](#fixture-classes)
-    * [Inserting Fixtures](#inserting-fixtures)
-  * [Database Assertion](#database-assertions)
-      * [Advanced Functions](#advanced-functions)
+    * [Fixture classes](#fixture-classes)
+    * [Inserting fixtures](#inserting-fixtures)
+  * [Database assertion](#database-assertions)
+      * [Advanced functions](#advanced-functions)
 
 # Test Concept
 
@@ -45,7 +45,7 @@ An example of such a list for this project can be found in the
 
 ## Prerequisites
 
-### PHPUnit and Test Traits
+### PHPUnit and test traits
 
 The tests are written with the [PHPUnit](https://phpunit.de/) testing framework which
 is the de-facto standard for unit testing in PHP.
@@ -298,7 +298,7 @@ These functions can be chained together to configure the mock object.
 $mock->method('query')->willReturn('hello world')->expects(self::once());
 ```
 
-## Unit Test Example
+## Unit test example
 
 Let's assume `exampleFunction()` in the `ExampleClass` is the function under test.  
 It retrieves a string from the database with the PDO `query` function and returns it after
@@ -613,7 +613,7 @@ or a 2-dimensional array with the row values if more than one row was inserted.
 
 The `FixtureTestTrait` uses the `DatabaseTestTrait` for the interaction with the database.
 
-### Inserting Fixtures with user roles
+### Inserting fixtures with user roles
 
 User roles are inserted by default in `AppTestTrait`
 if the `DatabaseTestTrait` is used in a test class.
@@ -688,7 +688,7 @@ class TestActionTest extends TestCase
 }
 ```
 
-## Database Assertions
+## Database assertions
 
 To verify that the data in the database was changed or inserted as expected after a request,
 the `Selective\TestTrait\Traits\DatabaseTestTrait` 

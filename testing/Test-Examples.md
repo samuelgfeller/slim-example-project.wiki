@@ -46,12 +46,11 @@ It is not meant to be exhaustive but to give a general idea of how this project 
 
 # Test Cases
 
-For more complete examples, real test cases from the project are used to illustrate the different
-cases.
+Real test cases from the slim example project are taken to showcase a wide variety of practical examples.
 
-The test setup and how the test traits are used is detailed in [Writing Tests]().
+The test setup and how the test traits are used is detailed in [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests).
 
-## Testing Page Actions
+## Testing page actions
 
 To test that the pages
 [rendered by the server](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
@@ -131,7 +130,7 @@ class ClientReadPageActionTest extends TestCase
     // ...
 ```
 
-## Testing Validation
+## Testing validation
 
 [Data providers](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#data-providers)
 allow the same validation test function to be run with every
@@ -157,6 +156,7 @@ File: `tests/Integration/User/UserUpdateActionTest.php`
      * @param array $requestBody
      * @param array $jsonResponse
      */
+    #[DataProviderExternal(\App\Test\Provider\User\UserUpdateProvider::class, 'invalidUserUpdateCases')]
     public function testUserSubmitUpdateInvalid(array $requestBody, array $jsonResponse): void
     {
         // Insert user that is allowed to change content (advisor owner)
@@ -245,26 +245,27 @@ class UserUpdateProvider
 }
 ```
 
-## Testing Authorization
+## Testing authorization
 Ideally, every single authorization case is tested.   
 The permission checks work with 
 [hierarchical roles](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization#role-based-access-control).
 This means that a user with a higher role can do everything a user with a lower role can do.  
-If for each action, the highest non-authorized role and the lowest authorized role are tested, 
-all cases are covered.
+For each action, the highest non-authorized role and the lowest authorized role are tested; 
+this covers all cases.
 
-**Authorization Test Trait**  
+**Authorization test trait**  
 
 User roles are stored in the database and have unique ids that are not known in the data provider.  
 As explained in the section 
-[Inserting Fixtures With User Roles](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#inserting-fixtures-with-user-roles)
+[Inserting Fixtures with user roles](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#inserting-fixtures-with-user-roles)
 the `user_role_id` can be provided as an Enum case such as `['user_role_id' => UserRole::ADMIN]`.  
-In the test function this user role id attribute can be replaced with
-the actual correct id with the function `$this->addUserRoleId($userAttr)` (first test example below).  
+After including the `App\Test\Traits\AuthorizationTestTrait` to the test class,
+the test function can replace this id attribute with
+the actual correct id thanks to the function `addUserRoleId($userAttr)` (first test example below).    
 Or when two users are needed, the function 
-`$this->insertUserFixturesWithAttributes($authenticatedUserAttr, $userAttr)`
-can be used to insert the authenticated user and another user with the correct user role id 
-(second test example below).
+`insertUserFixturesWithAttributes($authenticatedUserAttr, $otherUserAttr)`
+can be used to insert the authenticated user and another user where the given user role id
+is a `UserRole` Enum case (second test example below).
 
 **Data provider**   
 
