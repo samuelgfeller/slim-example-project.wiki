@@ -257,15 +257,20 @@ this covers all cases.
 
 User roles are stored in the database and have unique ids that are not known in the data provider.  
 As explained in the section 
-[Inserting Fixtures with user roles](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#inserting-fixtures-with-user-roles)
+[Inserting fixtures with user roles](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#inserting-fixtures-with-user-roles---authorizationtesttrait)
 the `user_role_id` can be provided as an Enum case such as `['user_role_id' => UserRole::ADMIN]`.  
 After including the `App\Test\Traits\AuthorizationTestTrait` to the test class,
 the test function can replace this id attribute with
-the actual correct id thanks to the function `addUserRoleId($userAttr)` (first test example below).    
+the actual id using the function `addUserRoleId($userAttr)` (first test example below).    
+
 Or when two users are needed, the function 
 `insertUserFixturesWithAttributes($authenticatedUserAttr, $otherUserAttr)`
 can be used to insert the authenticated user and another user where the given user role id
-is a `UserRole` Enum case (second test example below).
+is a `UserRole` Enum case (second test example below).  
+This function also replaces the two user attribute arrays with the inserted user row data 
+as the arguments are passed by reference. 
+More info and an example can be found in the 
+[`insertUserFixturesWithAttributes` documentation`](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#function-insertuserfixtureswithattributes).
 
 **Data provider**   
 
