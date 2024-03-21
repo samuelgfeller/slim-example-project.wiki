@@ -6,7 +6,7 @@
   * [Configuration](#configuration)
   * [Set the correct language for each request](#set-the-correct-language-for-each-request)
   * [Set the language](#set-the-language)
-* [Translation in Javascript](#translation-in-javascript)
+* [Translation in JavaScript](#translation-in-javascript)
   * [Appending translated strings to the DOM](#appending-translated-strings-to-the-dom)
   * [Fetching translations from the server](#fetching-translations-from-the-server)
 
@@ -268,44 +268,44 @@ public function setLanguage(string|null|false $locale, string $domain = 'message
 }
 ```
 
-## Translation in Javascript
-Javascript runs in the browser of the client and thus has no access to the PHP translation system
+## Translation in JavaScript
+JavaScript runs in the browser of the client and thus has no access to the PHP translation system
 which is in the backend.  
 
 Data fetched from the server can be translated before it's sent to the client and PHP
 templates also have access to the `__()` function, but
-non-data elements that are dynamically added via Javascript like form labels in modal 
+non-data elements that are dynamically added via JavaScript like form labels in modal 
 boxes or specific messages coming from 
 the frontend, such as text in confirmation dialoges cannot be translated with PHP. 
 
 ### Appending translated strings to the DOM
-It is possible to avoid having to translate anything in Javascript by appending the text
+It is possible to avoid having to translate anything in JavaScript by appending the text
 that may be needed to the DOM when it's rendered by PHP and not make it visible.  
-Javascript can then access the translated words from the HTML structure.
+JavaScript can then access the translated words from the HTML structure.
 
 An appropriate HTML tag for this is `<template>`. 
 It is used to hold client-side content that should not be rendered immediately 
-when the page is loaded but may be used during runtime by Javascript.
+when the page is loaded but may be used during runtime by JavaScript.
 
 The `<template>` tag could contain the entire form or just the text that should be translated.  
-Javascript then takes the content it requires from the `<template>` tag and displays it in 
+JavaScript then takes the content it requires from the `<template>` tag and displays it in 
 the modal box or wherever it's needed.
 
 This is the most straightforward way.
 
 ### Fetching translations from the server
-There is another option to get translated strings in Javascript: making an Ajax request to the 
+There is another option to get translated strings in JavaScript: making an Ajax request to the 
 backend which responds with the translations.   
 For a seamless user experience, the request should be made in the background right after the page 
 has loaded, so they are available instantly when needed.
 
 #### Creating a `__()` function for Poedit
-Poedit, the application used to translate `.po` files, has to be configured to scan Javascript files
+Poedit, the application used to translate `.po` files, has to be configured to scan JavaScript files
 as well. 
 The `public/` path has to be added in the "Source paths" and the strings that should be translated
 must be wrapped in a `__()` function for the button "Update from code" to detect them.
 
-A `__()` function must be defined in Javascript that returns the string as it is.  
+A `__()` function must be defined in JavaScript that returns the string as it is.  
 File: `public/assets/general-js/functions.js`
 ```js
 export function __(string) {

@@ -243,4 +243,4 @@ File: `templates/layout/flash-messages.html.php`
 </aside>
 ```
 
-The css, icons and the associated javascript code can be found in `assets/general/page-component/flash-message`.
+The css, icons and the associated JavaScript code can be found in `assets/general/page-component/flash-message`.

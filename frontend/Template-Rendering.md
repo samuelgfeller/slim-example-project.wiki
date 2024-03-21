@@ -1,15 +1,15 @@
 * [Single Page Application (SPA) vs Server Side Rendering (SSR)](#single-page-application-spa-vs-server-side-rendering-ssr)
-* [Choosing the Template Renderer](#choosing-the-template-renderer)
+* [Choosing the template renderer](#choosing-the-template-renderer)
 * [Setup](#setup)
 * [PHP-View](#php-view)
-* [Asset Handling](#asset-handling)
-* [Template Renderer Middleware](#template-renderer-middleware)
-* [Handling Various Response Formats](#handling-various-response-formats)
+* [Asset handling](#asset-handling)
+* [Template renderer middleware](#template-renderer-middleware)
+* [Handling various response formats](#handling-various-response-formats)
 
 ## Introduction
 
 A template renderer fills the placeholders in the template files with data
-and generates the final HTML code displayed in the browser.
+and generates the final HTML displayed in the browser.
 
 There are different approaches to rendering HTML.
 One is to generate the HTML on the server and send it to the browser (SSR).
@@ -46,7 +46,7 @@ Both have their advantages and disadvantages, and the choice depends on the use-
 For a simple website that should load fast for optimal SEO, SSR is the way to go.
 
 Progressive Web Apps (PWA) run on the client and can be cached for offline use, which
-means that client-side rendering and communicate via API calls is more suited.
+means that client-side rendering and communication via API calls is more suited.
 
 SPAs are big frontend applications that are typically slower to load and more
 challenging to develop and maintain. Due to their size and many responsibilities, they
@@ -54,7 +54,7 @@ require a JavaScript framework which adds overhead and complexity to the project
 
 But solely relying on SSR is not optimal either for
 interactive web applications. The user experience can benefit greatly from JavaScript
-Dom manipulation and Ajax calls.
+DOM manipulation and Ajax calls.
 
 A hybrid approach is the best solution for most web apps where the backend renders the pages
 while also enabling actions via Ajax calls without the need for constant page reloads.
@@ -65,14 +65,16 @@ The most popular template renderers for PHP projects are [Twig](https://twig.sym
 by the [Symfony](https://symfony.com/) framework and [Blade](https://laravel.com/docs/10.x/blade)
 used by the [Laravel](https://laravel.com/) framework.
 
-When choosing libraries for this project, the main criteria is that they are lightweight and
+When [choosing libraries](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework) 
+for this project, my main criteria is that they are lightweight and
 as "native" as possible. This means that the template renderer ideally uses PHP templates
 and doesn't require a custom syntax.
 
 [PHP-View](https://github.com/slimphp/PHP-View) is a lightning fast and simple template renderer
 that uses native PHP templates.  
-It comes with fewer features than other template renderers, but they can be added via small helper
-functions and middlewares.
+It comes with fewer features than other template renderers, but they can be added via small [helper
+functions](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#helper-functions) 
+and [middlewares](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#template-renderer-middleware).
 
 ## Setup
 
@@ -89,7 +91,7 @@ $settings['renderer'] = [
 ];
 ```
 
-### Container Instantiation
+### Container instantiation
 
 To use the render with the configured template path via Dependency Injection, it has to be added
 to
@@ -111,7 +113,7 @@ return [
 ];
 ```
 
-### Helper Functions
+### Helper functions
 
 #### Output escaping
 
@@ -120,7 +122,7 @@ Extra care has to be taken to make sure that all outputs are escaped to prevent 
 
 Through composer
 [autoloading](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#Autoloading),
-a file with globally available functions can be created.
+a file with globally available functions can be created which is handy for this task.
 
 File: `config/functions.php`
 
@@ -142,8 +144,8 @@ The function `html()` can now be used in the templates to escape HTML entities.
 The `__()` function is used to translate strings which is
 an alias for the `gettext()` function.
 
-The set [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
-page describes how to set up and use translations with PHP templates.
+The [Translations](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)
+chapter describes how to set up and use translations with PHP templates.
 
 ## PHP-View
 
@@ -152,7 +154,7 @@ PHP-View works.
 
 [//]: # (The library supports layouts and template files.)
 
-### Template Files
+### Template files
 
 PHP-View uses native PHP templates, meaning they are simple PHP files with HTML and PHP code.
 The template files are stored in the configured template path `templates/`.  
@@ -162,7 +164,7 @@ Inside the template files, PHP code can be used to access variables passed to th
 and display them in the desired format.
 
 For the IDE to recognize the variables, the template files can be annotated with the
-PHPDoc [`@var`](https://docs.phpdoc.org/latest/guide/references/phpdoc/tags/var.html#var) annotation.
+PHPDoc [`@var`](https://docs.phpdoc.org/latest/guide/references/phpdoc/tags/var.html#var) annotation at the top of the page.
 
 ### Layouts
 
@@ -173,9 +175,9 @@ It wouldn't make sense to put this code in every template file.
 Layouts allow us to define this HTML code once in a layout file and then include
 it in the template. Below is an example.
 
-Note the `$content` variable in the layout file is defined by PHP-View to insert the
+Note that the `$content` variable in the layout file is defined by PHP-View to insert the
 content of the template file that uses the layout.   
-This variable name should therefore not be used in the template files.
+This variable name should therefore not be used in any template file.
 
 File: `templates/layout.html.php`
 
@@ -205,9 +207,9 @@ File: `templates/layout.html.php`
 ### Attributes
 
 Attributes are variables that are passed to the template renderer.
-These attributes can then be accessed and used within the template files.
+These attributes can then be accessed and used within the template (or layout) files.
 
-The following example shows the simplest way to render a template file with the
+The following example shows how to render a template file with the
 above layout and some attributes.
 
 File: `src/Application/Action/HomeAction.php`
@@ -229,9 +231,10 @@ final readonly class HomeAction
 
     public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface 
     {
+        // Attributes array passed to the template renderer via the third parameter of the render method
         $attributes = [
             // Attributes that will be accessible as variables in the template with the key being the variable name
-            'pageTitle' => 'Home',
+            'pageTitle' => 'Home', // $pageTitle -> 'Home'
             'name' => 'John Doe'
         ];
         // Attributes can also be added individually with the addAttribute() method
@@ -250,8 +253,8 @@ File: `templates/home/home.html.php`
 /**
  * @var \Slim\Views\PhpRenderer $this PhpRenderer instance
  * @var string $pageTitle
+ * @var string $appName
  * @var string $name
- * @var string $welcomeMessage
  */
  
  // Set layout
@@ -282,24 +285,24 @@ The rendered HTML will look like this:
 </html>
 ```
 
-### Nested Templates
+### Nested templates
 
 To simplify the structure of layouts or templates, partial code can be extracted into
 separate template files.  
-They can be included in the template with the `fetch()` method.
+They can be included anywhere in the template via the `fetch()` method.
 
 ```php
 <?= $this->fetch('header.html.php', ['additionalAttribute' => 'Value']) ?>
 ```
 
 The attributes available in the template calling the `fetch()` method are also available inside
-the included template.
+the fetched template.
 
-## Asset Handling
+## Asset handling
 
-### Asset Versioning
+### Asset versioning
 
-Hard-coding the asset paths in templates is not recommended mainly because of the versioning issue.  
+Hard-coding the asset paths in templates is not practical mainly because of the versioning issue.  
 Browser cache assets, so they don't have to be re-downloaded on every page load.  
 Therefore, when a JS or CSS file is updated, it is
 important that the browser fetches the latest version on the next page load.  
@@ -318,38 +321,47 @@ At the top of each template file, the list of required stylesheets, JS scripts a
 JS modules are added as attributes to the `PhpRenderer` instance which can be accessed
 via `$this` in the template files.
 
-Libraries can be downloaded and their minified version added like the other js / css assets.
+Libraries can be downloaded and their minified version added like the other JS / CSS assets.
 
 File: `templates/module/template.html.php`
 ```php
 <?php $this->setLayout('layout.php');
 
-// CSS
-$this->addAttribute('css', ['assets/dashboard/dashboard.css', 'assets/lib/bootstrap.min.css',]);  
-// JS
+// CSS files
+$this->addAttribute('css', ['assets/dashboard/dashboard.css', 'assets/lib/tailwind.min.css',]);  
+// JS files
 $this->addAttribute('js', ['assets/path/to/file.js', 'assets/lib/library.min.js',]);  
-// JS module
+// JS modules
 $this->addAttribute('jsModules', ['assets/dashboard/dashboard-main.js',]);  
 ?>
 
 <h1>Page content</h1>
 ```
 
-### Render JS and CSS Links
+### Render JS and CSS links
 
-The assets from the templates are now available via the `$css`, `$js` and `$jsModules` variables.
+The assets from the templates are now available via the `$css`, `$js` and `$jsModules` variables
+set above.
 
-The layout file fetches the file `templates/layout/assets.html.php`
+The layout file fetches `templates/layout/assets.html.php`
 which is responsible for rendering the asset paths and adding the version `GET` parameter 
 in the `<head>` section.
 
-If all templates using a certain layout rely on a js or css library, it can be added to the 
-layout file in the `$layoutCss` and `$layoutJs` arrays.
+If all templates using a certain layout rely on a JS or CSS file or library, 
+they can be added to the `$layoutCss` and `$layoutJs` arrays in the layout file.
 
 File: `templates/layout.html.php`
 
 ```php
-<?php ?>
+<?php 
+/**
+ * @var \Slim\Views\PhpRenderer $this PhpRenderer instance
+ * @var string $content PHP-View var page content
+ * @var array $css CSS files added in the template
+ * @var array $js JS files added in the template
+ * @var array $jsModules JS modules added in the template
+ */ 
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -393,25 +405,25 @@ foreach ($stylesheets ?? [] as $stylesheet) {
     echo '<link rel="stylesheet" type="text/css" href="' . $stylesheet . ($version ? '?v='. $version : '') . '">';
 }
 
-// Javascript files
+// JavaScript files
 foreach ($scripts ?? [] as $script) {
     // With "defer" the script is downloaded in parallel to parsing the page and executed after the page has finished parsing
     echo '<script defer src="' . $script . ($version ? '?v='. $version : '') . '"></script>';
 }
 
-// Javascript module files
+// JavaScript module files
 foreach ($jsModules ?? [] as $modulePath) {
     echo '<script defer type="module" src="' . $modulePath . ($version ? '?v='. $version : '') . '"></script>';
 }
 ```
 
-### JS Import Cache Busting
+### JS import cache busting
 
 One of the remarkable aspects of ES6 is the `import` statement, as it simplifies the utilization
 of code from other JavaScript files without the need for explicit requirement in the template.   
 Since the files are imported in the JS files and not in the template, the versioning solution
-described above does not work.   
-The version number has to be updated in the import statement of the JS file.
+described above does not work for JS modules.   
+The version number has to be updated in the import statement of the JS module.
 
 Usually this problem is solved by an asset bundler like [Webpack](https://webpack.js.org/) and
 I considered using one mainly for this reason.  
@@ -421,13 +433,13 @@ find a simpler solution.
 Appending a version number to import paths can be done with a simple PHP script and the right
 regex pattern. This removes the need for an asset bundler for cache busting.    
 Although there are other reasons to use an asset bundler, such as the minification of JS files,
-this isn't a priority for this project.
+this isn't a priority for this project which tries to keep things as simple as possible.
 
 The PHP script `JsImportCacheBuster.php` traverses through all JavaScript files and updates
 the version GET parameter in the import statements.
 
-After a version bump in the config file, any page on the development machine must be loaded
-before pushing / deploying in order for the JS modules to be updated.
+After a version bump in the config file, any page on the development machine must be loaded 
+once before pushing / deploying in order for the JS modules to be updated.
 
 File: `config/defaults.php`
 
@@ -441,7 +453,7 @@ $settings['deployment'] = [
 ];
 ```
 
-`JsImportCacheBuster.php` should be disabled in production.
+JS import cache busting should be disabled in production.
 
 File: `config/env/env.prod.php`
 
@@ -541,28 +553,29 @@ final class JsImportCacheBuster
 
 </details>
 
-### Other Assets
+### Other assets
 
-Image and other paths are directly linked in the templates' tag (e.g. `<img src="">`), and in
+Image and other paths are directly linked in the templates' HTML
+tags (e.g. `<img src="assets/module/images/image.png">`). In
 certain IDEs like PHPStorm,
 the `public/` directory can be marked as Resource Root, enabling automatic path completion.   
 The base path is always the public directory.
 
 When an asset is refactored (renamed or moved), the path is automatically updated wherever the
 IDE recognizes the asset path. This functionality works when linking to assets directly in the
-HTML `src` or `href` tag but not for JS and CSS files added via the `PhpRenderer` attributes.
+HTML `src` or `href` tags but not for JS and CSS file paths added via the `PhpRenderer`
+`css`, `js` and `jsModule` attributes. These have to be updated manually.
 
-## Template Renderer Middleware
+## Template renderer middleware
 
-Some attributes such as the route parser to generate URLs
-and other values required by the layout should be available
-in all templates.
+Some attributes, such as the route parser required to generate URLs
+and other values that the layout may need, should be available for every page.
 
-These are added to the `PhpRenderer` instance by the `PhpRendererMiddleware`.
+These are added to the `PhpRenderer` instance with the `PhpRendererMiddleware`.
 
 This [middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware)
-also calls the `JsImportCacheBuster` if it's enabled to update the version
-GET parameters in the import statements of the JS files.
+also calls the `JsImportCacheBuster` (if it's enabled) to update the version
+GET parameters in the import statements of the JS modules.
 
 File: `src/Application/Middleware/PhpRendererMiddleware.php`
 
@@ -629,30 +642,28 @@ final readonly class PhpRendererMiddleware implements MiddlewareInterface
 }
 ```
 
-## Handling Various Response Formats
+## Handling various response formats
 
 The backend does not only respond with rendered PHP templates.  
-Ajax calls, for instance, expect JSON responses.  
-Other actions might require a redirection to another page.
+Ajax calls, for instance, expect JSON responses. Other actions might 
+require a redirection to another page.
 
 The folder `src/Application/Renderer` contains classes that handle the different response types.
 
-* Template Renderer
-* Json Encoder
-* Redirect Handler
+* Template renderer
+* Json encoder
+* Redirect handler
 
-### Template Renderer
+### Template renderer
 
-The `TemplateRenderer` class is a wrapper around the `PhpRenderer` used by the
-[Actions](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
+The `TemplateRenderer` class is a wrapper around the `PhpRenderer` and provides
+methods used by the
+[Action controllers](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)
 to render the templates.
 
-It contains the `render()` method as well as functions which take an Exception object
-and add the required attributes to the `PhpRenderer` instance before rendering the error page
-with the right status code.
-
-The `TemplateRenderer` below can handle form validation exceptions or security exceptions with
-[request throttling](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling).
+The class contains the `render()` method as well as functions to help render [validation 
+errors](https://github.com/samuelgfeller/slim-example-project/wiki/Validation#validation-error-handling) 
+and [security exceptions](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling).
 
 <details>
 <summary>File: <code>src/Application/Renderer/TemplateRenderer.php</code></summary>
@@ -724,9 +735,9 @@ final readonly class TemplateRenderer
 
 </details>
 
-### Json Encoder
+### Json encoder
 
-When Actions return a JSON response, the `JsonEncoder` is used to encode the data and add it to
+When Actions should return a JSON response, the `JsonEncoder` can be used to encode the data and add it to
 the response.
 
 <details>
@@ -757,7 +768,7 @@ final readonly class JsonEncoder
 
 </details>
 
-### Redirect Handler
+### Redirect handler
 
 The `RedirectHandler` class adds the `Location` header to the response with the given URL
 or route name which redirects the client to the given destination.

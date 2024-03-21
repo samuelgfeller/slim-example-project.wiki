@@ -10,8 +10,8 @@
   * [Set privilege level for resource or column](#Set-Privilege-Level-for-Resource-or-Column)
 * [Verify privilege level in the frontend](#Verify-Privilege-Level-in-the-Frontend)
   * [Check privilege in PHP templates](#Check-Privilege-in-PHP-Templates)
-  * [Check privilege in javascript](#Check-Privilege-in-Javascript)
-* [Testing Authorization](#Testing-Authorization)
+  * [Check privilege in JavaScript](#Check-Privilege-in-JavaScript)
+* [Testing authorization](#Testing-Authorization)
 * [Defining permissions](#Defining-Permissions)
   * [Configuration for this project](#Configuration-for-this-Project)
 
@@ -476,7 +476,7 @@ Previously there was a `hasPrivilege` method and Enums were passed to the PHP te
 could use `$enum->hasPrivilege(Privilege::Update)` to check the privilege, but
 that can't work for the fetched JSON data as it's PHP.   
 It meant that there were two separate ways of checking privileges.   
-Simplicity is key, so now both PHP templates and Javascript use the same method which is described below.
+Simplicity is key, so now both PHP templates and JavaScript use the same method which is described below.
 
 The privilege level is transmitted as string corresponding to the letters of a `Privilege` Enum case.
 
@@ -502,7 +502,7 @@ to display create buttons.
 Privileges can also be passed to the template renderer in an own `PhpRenderer` attribute
 if they are independent of the resource.
 
-### Check privilege in javascript
+### Check privilege in JavaScript
 A response from the server may look like this:
 
 ```json
@@ -516,7 +516,7 @@ A response from the server may look like this:
 The letters "CRU" that are transmitted mean that the authenticated user is allowed to
 create, read and update the note.
 
-Now with Javascript, it can be verified if the user has the required permission by checking if the
+Now with JavaScript, it can be verified if the user has the required permission by checking if the
 "privilege" value contains the required letter corresponding to the action.
 
 #### Example

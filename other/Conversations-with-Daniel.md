@@ -176,7 +176,7 @@ Now I don't want to always include the style specific to each bundle. I don't wa
 Each template content is added via the $content var in the layout inside the <body>-tag and to properly add a CSS file I would need to access the <head> segment.
 
 In Twig, we can use the handy block css {% block css %} {% webpack_entry_css 'login/login' %} {% endblock %} but how would I do this with PHP-View?
-Maybe [use Javascript](https://stackoverflow.com/questions/11833325/css-hack-adding-css-in-the-body-of-a-website) to modify the head after the page loaded? Or include the content in a <style></style> tag?
+Maybe [use JavaScript](https://stackoverflow.com/questions/11833325/css-hack-adding-css-in-the-body-of-a-website) to modify the head after the page loaded? Or include the content in a <style></style> tag?
 
 Edit: Asked [here](https://github.com/slimphp/PHP-View/issues/69) as well :)
 

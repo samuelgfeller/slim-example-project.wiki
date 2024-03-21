@@ -1054,7 +1054,7 @@ File: `public/assets/error/error-details.css`
 </details>
 
 <details>
-<summary><h4>Javascript</h4></summary>
+<summary><h4>JavaScript</h4></summary>
 
 The following script makes that the stack trace file names are camel-wrapped and
 that the full details of the function arguments are displayed when clicking on them.
@@ -1370,7 +1370,7 @@ $this->addAttribute('js', ['assets/error/prod-error-page.js']);
 
 </details>
 <details>
-<summary><h4>Javascript</h4></summary>
+<summary><h4>JavaScript</h4></summary>
 In an effort to make the error page a little less boring, the linear gradient direction of the status code
 follows the cursor.
 
