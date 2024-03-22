@@ -1,10 +1,28 @@
-* [Single Page Application (SPA) vs Server Side Rendering (SSR)](#single-page-application-spa-vs-server-side-rendering-ssr)
-* [Choosing the template renderer](#choosing-the-template-renderer)
+* [Introduction](#introduction)
+  * [Single Page Application (SPA) vs Server Side Rendering (SSR)](#single-page-application-spa-vs-server-side-rendering-ssr)
+  * [Choosing the Template Renderer](#choosing-the-template-renderer)
 * [Setup](#setup)
+  * [Configuration](#configuration)
+  * [Container instantiation](#container-instantiation)
+  * [Helper functions](#helper-functions)
+    * [Output escaping](#output-escaping)
+    * [Translations](#translations)
 * [PHP-View](#php-view)
+  * [Template files](#template-files)
+  * [Layouts](#layouts)
+  * [Attributes](#attributes)
+  * [Nested templates](#nested-templates) 
 * [Asset handling](#asset-handling)
+  * [Asset versioning](#asset-versioning)
+  * [Include JS and CSS files](#include-js-and-css-files)
+  * [Render JS and CSS links](#render-js-and-css-links)
+  * [JS import cache busting](#js-import-cache-busting)
+  * [Other assets](#other-assets)
 * [Template renderer middleware](#template-renderer-middleware)
 * [Handling various response formats](#handling-various-response-formats)
+  * [Template renderer](#template-renderer)
+  * [JSON encoder](#json-encoder)
+  * [Redirect handler](#redirect-handler)
 
 ## Introduction
 
@@ -59,7 +77,7 @@ DOM manipulation and Ajax calls.
 A hybrid approach is the best solution for most web apps where the backend renders the pages
 while also enabling actions via Ajax calls without the need for constant page reloads.
 
-## Choosing the Template Renderer
+### Choosing the Template Renderer
 
 The most popular template renderers for PHP projects are [Twig](https://twig.symfony.com/) used
 by the [Symfony](https://symfony.com/) framework and [Blade](https://laravel.com/docs/10.x/blade)
@@ -651,7 +669,7 @@ require a redirection to another page.
 The folder `src/Application/Renderer` contains classes that handle the different response types.
 
 * Template renderer
-* Json encoder
+* JSON encoder
 * Redirect handler
 
 ### Template renderer
@@ -735,7 +753,7 @@ final readonly class TemplateRenderer
 
 </details>
 
-### Json encoder
+### JSON encoder
 
 When Actions should return a JSON response, the `JsonEncoder` can be used to encode the data and add it to
 the response.

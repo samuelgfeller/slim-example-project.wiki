@@ -1,14 +1,28 @@
-### Content
-
+* [Introduction](#introduction)
 * [ES6 Modules](#es6-modules)
+  * [Exporting functions and variables](#exporting-functions-and-variables)
+  * [Importing modules](#importing-modules)
+  * [Loading modules in HTML](#loading-modules-in-html)
+  * [Loading modules with versioning](#loading-modules-with-versioning)
+  * [JS module cache busting](#js-module-cache-busting)
 * [Ajax](#ajax)
+  * [Request with `fetch()`](#request-with-fetch)
+  * [Ajax helper functions](#ajax-helper-functions)
+    * [Fail handler](#fail-handler)
+    * [Fetch data - `GET` request](#fetch-data---get-request)
+    * [Submit update - `PUT` request](#submit-update---put-request)
+    * [Submit modal form - `POST` or `PUT` request](#submit-modal-form---post-or-put-request)
+    * [Submit delete - `DELETE` request](#submit-delete---delete-request)
 * [Contenteditable fields](#contenteditable-fields)
 
 # Introduction
 
 To keep the project as simple and lightweight as possible, no JavaScript framework is used.
 
-The frontend is written in plain JavaScript and has no dependencies for maximum longevity.
+It should also be easy to understand and maintain for developers who are not familiar with
+JavaScript frameworks.
+
+The frontend is built with vanilla JavaScript and ES6 modules.
 
 # ES6 Modules
 
@@ -18,12 +32,12 @@ This makes it possible to handle dependencies easily and to structure the code.
 Instead of having to load all the scripts in the correct order in the HTML file,
 the files (modules) containing relevant code can be imported in the script files themselves.
 
-This way, the code from other JS files can be used easily everywhere in the frontend
-application by simply importing it the file.
+That way, the code from other JS files can be accessed easily everywhere in the frontend
+application by simply importing the function or class from that other file.
 
 ## Exporting functions and variables
 
-Before a function or variable can be imported in another file, it has to be exported.  
+Before a function or variable can be imported into another file, it has to be exported first.
 This is done by adding the `export` keyword in front of the function or variable declaration.
 
 File: `my-module.js`
@@ -38,7 +52,7 @@ export function myFunction() {
 
 ## Importing modules
 
-The exported functions and variables can be imported in another file by using the `import` keyword.  
+The exported functions and variables can be imported by using the `import` keyword.  
 IDEs like PHPStorm will automatically add the import statement when a function or variable from
 another module is used.
 
@@ -62,7 +76,9 @@ This is done with the usual `<script>` tag, but with the added attribute `type="
 <script type="module" src="main-module.js"></script>
 ```
 
-The browser will automatically cache this file and all the modules it requires,
+## Loading modules with versioning
+
+The browser will automatically cache the file added via the `<script>` tag and all the modules it requires,
 which means that when there is a change in one of the modules, the browser will
 not load the up-to-date version.
 
@@ -73,15 +89,13 @@ To fix this, a version number can be added to the file path as a query parameter
 <script type="module" src="main-module.js?version=1.0.0"></script>
 ```
 
-## Loading modules with versioning
+To facilitate the versioning of the modules added via HTML, 
+the [slim-example-project](https://github.com/samuelgfeller/slim-example-project) 
+uses the [template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
+to add the assets with the version number.
 
-This project uses the [template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)
-to solve the
-[assets versioning](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#asset-versioning)
-issue.
-
-A template is responsible for loading the main module files as well as the other
-JS and CSS assets with the correct version number.
+The templates are responsible for loading the main module files as well as the other
+JS and CSS assets.
 
 The path to the required module files is added to the template variables
 in an array at the top of the template file.
@@ -93,8 +107,7 @@ File: `templates/template.html.php`
 $this->addAttribute('jsModules', ['main-module.js',]);
 ```
 
-The [Render JS and CSS Links](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#render-js-and-css-links)
-section shows how the `<link>` and `<script>` tags are rendered in the template.
+Read more: [Template Rendering - Asset handling](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#asset-handling).
 
 ## JS module cache busting
 
@@ -104,7 +117,7 @@ break the cache of the imported modules.
 They are loaded by the scripts themselves, and the template renderer has nothing to do
 with the content of the modules.
 
-[JS Import Cache Busting](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#js-import-cache-busting)
+[JS import cache busting](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#js-import-cache-busting)
 explains how a version number can be added to the import statements programmatically.
 
 # Ajax
@@ -144,10 +157,12 @@ fetch('url', {
 });
 ```
 
-## Project Ajax functions
+## Ajax helper functions
 
-This project has functions for CRUD operations that send the request to the server
-with the correct headers and return a promise that resolves to the json data.
+The [slim-example-project](https://github.com/samuelgfeller/slim-example-project) 
+has helper functions to send CRUD requests to the server
+with the correct headers and method. 
+They return a promise that resolves to the JSON data.
 
 If the request fails, the `fail-handler.js` displays a flash message to the user
 with the appropriate error message.  
@@ -166,23 +181,26 @@ depending on the status code.
 Here is a list of common status codes:
 
 * `401 Unauthorized`: The user is not authenticated. The user is redirected to the login page
-  with the redirect back url in the query string.
+  with the redirect back url from the current page in the query string.
 * `403 Forbidden`: The user is authenticated but does not have the required privileges.
   The flash message informs the user about the missing privileges.
-* `404 Not Found`: The requested resource was not found. The URL is invalid.
+* `404 Not Found`: The requested resource was not found. The URL is invalid. The user is informed with a flash message.
 * `422 Unprocessable Entity`: The request body contains invalid form data.
   The error for each field is displayed in the form and no flash message is displayed.
-* `500 Internal Server Error`: There was an error on the server.
+* `500 Internal Server Error`: There was an error on the server. The user is asked to try again and report
+the error.
+
+For the other error status codes, a flash message is shown with the status code and the status text.  
 
 ### Fetch data - `GET` request
 
-To get data from the server, the `fetchData()` function can be used.
+This `fetchData()` helper function can be used to fetch data from the server.
 
 It sends a `GET` request to the server and returns a promise that resolves to the response body as JSON.
 
 #### Usage example
 
-The only parameter is the route after the base path (e.g. `users/1`).
+The only parameter is the route after the base path (e.g. `users/1` or `users?param=1`).
 
 ```js
 fetchData('users?param=1')
@@ -200,6 +218,9 @@ fetchData('users?param=1')
 File: `public/assets/general/ajax/fetch-data.js`
 
 ```js
+import {basePath} from "../general-js/config.js";
+import {handleFail} from "./ajax-util/fail-handler.js";
+
 /**
  * Sends a GET request and returns result in promise
  *
@@ -227,10 +248,10 @@ The submit update function sends a `PUT` request to the server with the given fo
 
 * The first parameter is an object with the form field names as keys and the values as values
 * The second parameter is the route after the base path (e.g. `users/1`)
-* The third parameter is optional for field id of the field that should display the
+* The third parameter is optional for the field id of the field that should display the
   validation error message in case the request fails with a `422 Unprocessable Entity` status code.
 
-This function is mainly used to submit one value at a time. It only supports the
+This function is designed to submit one value at a time. It only supports the
 validation error placement for one field.
 
 More complex forms in modal boxes use the 
@@ -260,10 +281,15 @@ select.addEventListener('change', () => {
 File: `public/assets/general/ajax/submit-update-data.js`
 
 ```js
+import {getFormData, toggleEnableDisableForm} from "../page-component/modal/modal-form.js";
+import {basePath} from "../general-js/config.js";
+import {handleFail} from "./ajax-util/fail-handler.js";
+import {closeModal} from "../page-component/modal/modal.js";
+
 /**
  * Send PUT update request.
  * Fail handled by handleFail() method which supports forms
- * On success validation errors are removed if there were any and response json returned
+ * On success validation errors are removed if there were any and response JSON returned
  *
  * @param {object} formFieldsAndValues {field: value} e.g. {[input.name]: input.value}
  * @param {string} route after base path (e.g. clients/1)
@@ -291,9 +317,11 @@ export function submitUpdate(formFieldsAndValues, route, domFieldId = null) {
 
 </details>
 
-### Submit modal form - `POST`  / `PUT` request
+### Submit modal form - `POST` or `PUT` request
 
-In this project currently, all forms except the login form are in modal boxes.
+In the [slim-example-project](https://github.com/samuelgfeller/slim-example-project), 
+all forms except the login form are in modal boxes, but the Ajax function can easily be
+adapted to support other use-cases.
 
 The process of submitting a form in a modal box is always the same:
 
@@ -301,16 +329,17 @@ The process of submitting a form in a modal box is always the same:
 * Serialize form data
 * Disable form fields while request is being sent
 * Send request to server
-* Close modal box on success / enable form fields and show errors on fail
+* Close the modal box on success 
+* Show errors if request failed and enable form fields
 
-The `submitModalForm()` function does all of this and returns a promise that resolves to
+The `submitModalForm()` function executes these steps returns a promise that resolves to
 the response body as JSON.
 
 These are the parameters:
 
-1. HTML id of the form
+1. HTML id of the form (to check the validity of the fields)
 2. Route after the base path (e.g. `users`)
-3. HTTP method (e.g. `POST` or `PUT`)
+3. HTTP method (`POST` or `PUT`)
 
 #### Usage example
 
@@ -332,6 +361,11 @@ submitModalForm('create-user-modal-form', 'users', 'POST')
 File: `public/assets/general/ajax/submit-modal-form.js`
 
 ```js
+import {getFormData, toggleEnableDisableForm} from "../page-component/modal/modal-form.js";
+import {basePath} from "../general-js/config.js";
+import {handleFail} from "./ajax-util/fail-handler.js";
+import {closeModal} from "../page-component/modal/modal.js";
+
 /**
  * Retrieves form data, checks form validity, disables form, submits modal form and closes it on success
  *
@@ -379,9 +413,6 @@ export function submitModalForm(
 }
 ```
 
-The `getFormData()` and `toggleEnableDisableForm()` functions are
-in implemented in `public/assets/general/page-component/modal/modal-form.js`.
-
 </details>
 
 ### Submit delete - `DELETE` request
@@ -411,6 +442,9 @@ document.querySelector('#delete-client-btn')?.addEventListener('click', () => {
 File: `public/assets/general/ajax/submit-delete-request.js`
 
 ```js
+import {basePath} from "../general-js/config.js";
+import {handleFail} from "./ajax-util/fail-handler.js";
+
 /**
  * Send DELETE request.
  *

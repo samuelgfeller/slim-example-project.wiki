@@ -52,10 +52,11 @@ is the de-facto standard for unit testing in PHP.
 
 For mocking, database handling, http requests, email assertions and more, the helper traits
 [`samuelgfeller/test-traits`](https://github.com/samuelgfeller/test-traits)
-are required.
+are also required.
 
 ```bash
-composer require --dev phpunit/phpunit samuelgfeller/test-traits
+composer require --dev phpunit/phpunit 
+composer require --dev samuelgfeller/test-traits
 ```
 
 ## Configuration

@@ -103,7 +103,7 @@ The structure looks like this:
 ├── Application
 │   ├── Action
 │   │    ├── Module       # (e.g. Client)
-│   │    │   ├── Ajax       # Actions for ajax requests with a json response
+│   │    │   ├── Ajax       # Actions for ajax requests with a JSON response
 │   │    │   ├── Page       # Actions that render pages
 │   │    └── etc.
 ```
