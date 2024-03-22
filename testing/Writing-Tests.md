@@ -51,11 +51,11 @@ The tests are written with the [PHPUnit](https://phpunit.de/) testing framework 
 is the de-facto standard for unit testing in PHP.
 
 For mocking, database handling, http requests, email assertions and more, the helper traits
-[`selective/test-traits`](https://github.com/selective-php/test-traits)
-are used.
+[`samuelgfeller/test-traits`](https://github.com/samuelgfeller/test-traits)
+are required.
 
 ```bash
-composer require --dev phpunit/phpunit selective/test-traits
+composer require --dev phpunit/phpunit samuelgfeller/test-traits
 ```
 
 ## Configuration
@@ -173,7 +173,7 @@ the user roles into the database by default.
 ```php
 <?php
 
-namespace App\Test\Traits;
+namespace App\Test\Trait;
 
 use App\Test\Fixture\UserRoleFixture;
 use Cake\Database\Connection;
@@ -186,7 +186,7 @@ use UnexpectedValueException;
 
 trait AppTestTrait
 {
-    protected ContainerInterface $container;
+    use ContainerTestTrait;
     
     protected App $app;
 
@@ -196,14 +196,10 @@ trait AppTestTrait
         $this->app = require __DIR__ . '/../../config/bootstrap.php';
 
         // Set $this->container to container instance
-        $container = $this->app->getContainer();
-        if ($container === null) {
-            throw new UnexpectedValueException('Container must be initialized');
-        }
-        $this->container = $container;
+        $this->setUpContainer($this->app->getContainer());
 
         // Set memory sessions
-        $this->container->set(SessionInterface::class, new MemorySession());
+        $this->setContainerValue(SessionInterface::class, new MemorySession());
 
         // If setUp() is called in a testClass that uses DatabaseTestTrait, the method setUpDatabase() exists
         if (method_exists($this, 'setUpDatabase')) {
@@ -251,7 +247,7 @@ at the top of the class.
 namespace App\Test\Integration;
 
 use PHPUnit\Framework\TestCase;
-use App\Test\Traits\AppTestTrait;
+use App\Test\Trait\AppTestTrait;
 
 class ExampleTest extends TestCase
 {
@@ -271,7 +267,7 @@ methods and return values.
 Mocks, unlike stubs, can be programmed to expect specific method calls and parameters to
 verify that the tested unit interacts with the mock as expected.
 
-The `Selective\TestTrait\Traits\MockTestTrait` provides the `mock` function which returns a mock object of the
+The `TestTraits\Trait\MockTestTrait` provides the `mock` function which returns a mock object of the
 given class and automatically adds it to the
 [container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container).  
 Now instead of the real class, the mock object is injected and used by the tested class.
@@ -312,8 +308,8 @@ File: `tests/Unit/ExampleClassTest.php`
 
 namespace App\Test\Unit;
 
-use App\Test\Traits\AppTestTrait;
-use Selective\TestTrait\Traits\MockTestTrait;
+use App\Test\Trait\AppTestTrait;
+use TestTraits\Trait\MockTestTrait;
 use PHPUnit\Framework\TestCase;
 
 class ExampleClassTest extends TestCase
@@ -353,8 +349,8 @@ a specific request method and request body that traverses all the layers of the 
 
 ## Requests
 
-Requests can be created with `Selective\TestTrait\Traits\HttpTestTrait` and 
-`Selective\TestTrait\Traits\HttpJsonTestTrait`.   
+Requests can be created with `TestTraits\Trait\HttpTestTrait` and 
+`TestTraits\Trait\HttpJsonTestTrait`.   
 They provide the following functions:
 
 * `createRequest()` - Creates a request object and accepts the parameters `$method`, `$uri` and `$serverParams`
@@ -366,7 +362,7 @@ They provide the following functions:
 
 The functions above expect the `$uri` which is the full url to the route.
 To reference routes by their name, the `urlFor()` function from the 
-`Selective\TestTrait\Traits\RouteTestTrait` can be used.
+`TestTraits\Trait\RouteTestTrait` can be used.
 
 To make the request and get the response, `$this->app->handle()` can be called with the request as argument.
 `$app` is the instance of the application bootstrapped in `AppTestTrait`.
@@ -375,9 +371,9 @@ To make the request and get the response, `$this->app->handle()` can be called w
 namespace App\Test\Integration;
 
 use PHPUnit\Framework\TestCase;
-use App\Test\Traits\AppTestTrait;
-use Selective\TestTrait\Traits\HttpTestTrait;
-use Selective\TestTrait\Traits\RouteTestTrait;
+use App\Test\Trait\AppTestTrait;
+use TestTraits\Trait\HttpTestTrait;
+use TestTraits\Trait\RouteTestTrait;
 
 class TestActionTest extends TestCase
 {
@@ -540,6 +536,8 @@ File: `tests/Fixture/ExampleFixture.php`
 
 namespace App\Test\Fixture;
 
+use TestTraits\Interface\FixtureInterface;
+
 class ExampleFixture implements FixtureInterface
 {
     // Table name
@@ -575,7 +573,7 @@ class ExampleFixture implements FixtureInterface
 
 Different use cases require different data.
 To define custom data to be inserted along with the default data of the fixture, the
-`FixtureTestTrait` provides the `insertFixturesWithAttributes()` function.
+`FixtureTestTrait` provides the `insertFixture()` function.
 Parameters are the instance of the fixture class and optionally an array of attributes.
 
 The attribute array can either contain fields and values to insert for one row
@@ -584,25 +582,34 @@ The attribute array can either contain fields and values to insert for one row
 which will insert multiple rows.
 
 Not all fields of the table need to be specified.
-The default values of the fixture will be used for the unspecified fields.
+The values of the first fixture `$records` entry will be used for the unspecified fields.
 
 The function returns an array with the inserted data including the auto-incremented id
-or a 2-dimensional array with the row values if more than one row was inserted.
+or an array of arrays with the row values from all the rows that were inserted.
 
 ```php
+<?php
+
+namespace App\Test\TestCase;
+
+use PHPUnit\Framework\TestCase;
+use TestTraits\Trait\FixtureTestTrait;
+
+final class ExampleTestAction extends TestCase
+{
     // ...
     use FixtureTestTrait;
     
     public function testAction(): void
     {
         // Insert the fixture with the default values
-        $rowData = $this->insertFixtureWithAttributes(new ExampleFixture());
+        $rowData = $this->insertFixture(new ExampleFixture());
         
         // Insert the fixture with the given attributes
-        $rowData = $this->insertFixtureWithAttributes(new ExampleFixture(), ['field_1' => 'value_1', ]);
+        $rowData = $this->insertFixture(new ExampleFixture(), ['field_1' => 'value_1', ]);
         
         // Insert 2 rows with the given attributes 
-        $rowsData = $this->insertFixtureWithAttributes(
+        $rowsData = $this->insertFixture(
             new ExampleFixture(), [['field_1' => 'value_1'], ['field_1' => 'value_2']]
         );
         
@@ -610,6 +617,8 @@ or a 2-dimensional array with the row values if more than one row was inserted.
     }
 }
 ```
+
+Example at [samuelgfeller/test-traits#FixtureTestTrait](https://github.com/samuelgfeller/test-traits?tab=readme-ov-file#FixtureTestTrait).
 
 The `FixtureTestTrait` uses the `DatabaseTestTrait` for the interaction with the database.
 
@@ -621,7 +630,7 @@ if the `DatabaseTestTrait` is used in a test class.
 The ids of the user roles are not known in the data providers or test functions.  
 Instead of hard coding them, the `user_role_id` can
 be referenced as a `UserRole` Enum case which will be converted to the correct id in the test function with
-the help of the `App\Test\Traits\AuthorizationTestTrait`.  
+the help of the `App\Test\Trait\AuthorizationTestTrait`.  
 This trait contains the following functions:
 
 * `getUserRoleId(UserRole $userRole)` - Returns the id of the given user role enum case.
@@ -658,10 +667,10 @@ id, after the function was called.
 namespace App\Test\Integration;
 
 use PHPUnit\Framework\TestCase;
-use App\Test\Traits\AppTestTrait;
-use App\Test\Traits\FixtureTestTrait
-use App\Test\Traits\AuthorizationTestTrait;
-use Selective\TestTrait\Traits\DatabaseTestTrait;
+use App\Test\Trait\AppTestTrait;
+use App\Test\Trait\AuthorizationTestTrait;
+use TestTraits\Trait\FixtureTestTrait
+use TestTraits\Trait\DatabaseTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class TestActionTest extends TestCase  
@@ -708,7 +717,7 @@ class TestActionTest extends TestCase
 ## Database assertions
 
 To verify that the data in the database was changed or inserted as expected after a request,
-the `Selective\TestTrait\Traits\DatabaseTestTrait` 
+the `TestTraits\Trait\DatabaseTestTrait` 
 provides practical functions to assert the database content.
 
 * `assertTableRow(array $expectedRow, string $table, int $id, array $fields = null)` - 
@@ -728,6 +737,13 @@ with the given id from the given table or throws an exception if it does not exi
 * `assertTableRowExists(string $table, int $id)` - Asserts that the given table contains a row with the given id
 * `assertTableRowNotExists(string $table, int $id)` - Asserts that the given table DOESN'T
 contain a row with the given id
+* `findTableRowsByColumn(string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` - 
+Returns an array of rows from a table where the specified column has the given value
+* `findTableRowsWhere(string $table, string $whereString, ?array $fields = null, string $joinString = '',)` - 
+Returns an array of rows from the given table with a custom where clause and optional join
+* `findLastInsertedTableRow(string $table)` - Returns the last inserted row from the given table
+* `assertTableRowsByColumn(array $expectedRow, string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` - 
+Asserts that the rows have the expected values where the given column has a certain value 
 
 All the functions above accept an additional argument: `string $message`. 
 This allows the PHPUnit fail message to be customized with the given `$message`.
@@ -750,18 +766,3 @@ $this->assertTableRow(['field_1' => 'value_1', 'field_2' => 42], 'example', 1);
 // Type of the value not considered
 $this->assertTableRowEquals(['field_1' => 'value_1', 'field_2' => '42'], 'example', 1);
 ```
-
-### Advanced functions
-
-The `App\Test\Traits\DatabaseExtensionTestTrait` provides an additional set of functions to further
-retrieve and assert data from the database.
-
-It contains the following functions:
-
-* `findTableRowsByColumn(string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` - 
-Returns an array of rows from a table where the specified column has the given value
-* `findTableRowsWhere(string $table, string $whereString, ?array $fields = null, string $joinString = '',)` - 
-Returns an array of rows from the given table with a custom where clause and optional join
-* `findLastInsertedTableRow(string $table)` - Returns the last inserted row from the given table
-* `assertTableRowsByColumn(array $expectedRow, string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` - 
-Asserts that the rows have the expected values where the given column has a certain value 

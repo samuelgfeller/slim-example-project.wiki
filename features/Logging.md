@@ -187,7 +187,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
-use App\Test\Traits\AppTestTrait;
+use App\Test\Trait\AppTestTrait;
 
 class ExampleClassTest extends TestCase
 {

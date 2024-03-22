@@ -276,7 +276,7 @@ The Symfony Framework provides a set of
 [mailer assertions](https://symfony.com/doc/current/testing.html#mailer-assertions),
 but they're not available outside the framework.
 
-The [`selective/test-traits`](https://github.com/selective-php/test-traits) 
+The [`samuelgfeller/test-traits`](https://github.com/samuelgfeller/test-traits) 
 `MailerTestTrait` provides the same assertions for the Symfony Mailer.
 
 After adding the library as 
@@ -284,14 +284,14 @@ After adding the library as
 the `MailerTestTrait` can be used in the test class.
 
 The full list of available assertions can be found in the 
-`vendor/selective/test-traits/src/Traits/MailerTestTrait.php` file.
+`vendor/samuelgfeller/test-traits/src/Trait/MailerTestTrait.php` file.
 
 File: `tests/Integration/Authentication/PasswordForgottenEmailSubmitActionTest.php`
 ```php
 namespace App\Test\Integration\Authentication;
 
 use PHPUnit\Framework\TestCase;
-use Selective\TestTrait\Traits\MailerTestTrait;
+use TestTraits\Trait\MailerTestTrait;
 
 class PasswordForgottenEmailSubmitActionTest extends TestCase
 {

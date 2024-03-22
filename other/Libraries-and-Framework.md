@@ -182,11 +182,13 @@ For them to be enabled, they have to be uncommented in the `php.ini` file.
 These libraries are only used during development and testing and are not 
 included in the production build.
 
-#### PHPUnit `phpunit/phpunit` and helper traits `selective/test-traits`
+#### PHPUnit `phpunit/phpunit` and helper traits `samuelgfeller/test-traits`
 PHPUnit is the de-facto standard for unit testing in PHP.  
 
 The collection of traits
-[selective/test-traits](https://github.com/selective-php/test-traits)
+[samuelgfeller/test-traits](https://github.com/samuelgfeller/test-traits)
+(a clone from [selective/test-traits](https://github.com/selective-php/test-traits) with a few
+additional traits)
 contains a lot of useful traits to interact with the database, make HTTP requests,
 assert emails, mock classes, and more.
 

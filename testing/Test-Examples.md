@@ -64,14 +64,14 @@ namespace App\Test\Integration\Client;
 use App\Test\Fixture\ClientFixture;
 use App\Test\Fixture\ClientStatusFixture;
 use App\Test\Fixture\UserFixture;
-use App\Test\Traits\AppTestTrait;
-use App\Test\Traits\FixtureTestTrait;
+use App\Test\Trait\AppTestTrait;
+use TestTraits\Trait\FixtureTestTrait;
 use Fig\Http\Message\StatusCodeInterface;
 use Odan\Session\SessionInterface;
 use PHPUnit\Framework\TestCase;
-use Selective\TestTrait\Traits\DatabaseTestTrait;
-use Selective\TestTrait\Traits\HttpTestTrait;
-use Selective\TestTrait\Traits\RouteTestTrait;
+use TestTraits\Trait\DatabaseTestTrait;
+use TestTraits\Trait\HttpTestTrait;
+use TestTraits\Trait\RouteTestTrait;
 
 
 class ClientReadPageActionTest extends TestCase
@@ -257,7 +257,7 @@ User roles are stored in the database and have unique ids that are not known in 
 As explained in the section 
 [Inserting fixtures with user roles](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#inserting-fixtures-with-user-roles---authorizationtesttrait)
 the `user_role_id` can be provided as an Enum case such as `['user_role_id' => UserRole::ADMIN]`.  
-After including the `App\Test\Traits\AuthorizationTestTrait` to the test class,
+After including the `App\Test\Trait\AuthorizationTestTrait` to the test class,
 the test function can replace this id attribute with
 the actual id using the function `addUserRoleId($userAttr)` (first test example below).    
 
@@ -630,7 +630,7 @@ class ClientUpdateActionTest extends TestCase
         $this->insertUserFixturesWithAttributes($authenticatedUserRow, $userLinkedToClientRow);
 
         // Insert client status
-        $clientStatusId = $this->insertFixtureWithAttributes(new ClientStatusFixture())['id'];
+        $clientStatusId = $this->insertFixture(new ClientStatusFixture())['id'];
         // Insert client that will be used for this test
         $clientAttributes = ['client_status_id' => $clientStatusId, 'user_id' => $userLinkedToClientRow['id']];
         // If deleted at is provided in the request data, it means that client should be undeleted
@@ -638,19 +638,19 @@ class ClientUpdateActionTest extends TestCase
             // Add deleted at to client attributes
             $clientAttributes = array_merge($clientAttributes, ['deleted_at' => date('Y-m-d H:i:s')]);
         }
-        $clientRow = $this->insertFixtureWithAttributes(new ClientFixture(), $clientAttributes,);
+        $clientRow = $this->insertFixture(new ClientFixture(), $clientAttributes,);
 
         // Insert other user and client status used for the modification request if needed.
         if (isset($requestData['user_id'])) {
             // Replace the value "new" from the data to be changed array with a new,
             // different user id (user linked previously + 1)
             $requestData['user_id'] = $clientRow['user_id'] + 1;
-            $this->insertFixtureWithAttributes(new UserFixture(), ['id' => $requestData['user_id']]);
+            $this->insertFixture(new UserFixture(), ['id' => $requestData['user_id']]);
         }
         if (isset($requestData['client_status_id'])) {
             // Add previously not existing client status to request data (previous client status + 1)
             $requestData['client_status_id'] = $clientRow['client_status_id'] + 1;
-            $this->insertFixtureWithAttributes(new ClientStatusFixture(), ['id' => $requestData['client_status_id']]);
+            $this->insertFixture(new ClientStatusFixture(), ['id' => $requestData['client_status_id']]);
         }
 
         // Simulate logged-in user by setting the user_id session variable
