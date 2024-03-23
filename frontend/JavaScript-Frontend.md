@@ -472,56 +472,55 @@ export function submitDelete(route) {
 # Contenteditable Fields
 ## Idea
 I asked myself what would be the most user-friendly way to edit a text field that is 
-part of the information of the page such as the name of a user and their email in 
-the user profile page. 
+part of the page content such as the name of a user and their email on the profile page. 
 
-The user should be able to edit the field directly on the page with minimal UI changes.   
-My first thoughts were to display an "edit" icon next to each field that can be edited. 
+Such information may be displayed as headers, text content or clickable links or buttons, 
+and authorized users should be able to edit these values easily with minimal UI changes.
+
+My first thought was to display an "edit" icon next to each field that can be edited. 
 When the user clicks on the icon, the text span is replaced by an input field
 and the edit icon is replaced by a save icon.
 
-I liked the idea but disliked the UI change from the span, heading or another HTML element 
+I stuck with the idea but disliked the UI change from the span, heading or other HTML element 
 to the input field.  
-The answer seemed to be the 
+The solution seemed to be the 
 [`contenteditable`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/contenteditable)
-attribute.
+attribute because it makes any HTML element editable while keeping the exact same style.  
 
-It makes any HTML element editable keeping exactly the same style.  
+It should still be clear when a field is currently editable, so an indication such as an added
+border and slight background color change is needed, but the text style doesn't change.
 
-The user should still be able to see if a field is currently editable or not, so 
-border and slight background color change are needed, but the text style doesn't change.
+To keep the user interface lean, the edit button can be hidden until the mouse hovers 
+over the field.
+To facilitate the modification, a double click on the field also makes it editable.  
 
-The edit button becomes visible when the mouse hovers over the field 
-and a double click anywhere on the field also makes it editable.  
-On mobile, the edit button is always visible as there is no mouse and the user 
-might not know that the field is editable upon tapping on it.
+On mobile, the edit button is always visible as there is no mouse, and the user 
+might not know that the field is editable before tapping on it.
 
+## Design (h1)
 #### Hover over the field
 <img src="https://i.imgur.com/rSor3Mx.png" width="280">
 
-#### Hover over the edit icon
-<img src="https://i.imgur.com/yQfvr0j.png" width="320">
-
-#### Editing a field value
+#### Editing a field value (h1)
 <img src="https://i.imgur.com/Tst2BhH.png" width="280">
+
+#### Edit icon (span)
+<img src="https://i.imgur.com/yQfvr0j.png" width="320">
 
 ## Usage example
 ### HTML
-The examples below use the [PHP-View](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) 
-template renderer for data population and 
-[authorization checks](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization#check-privilege-in-php-template-renderer)
-but the same principle applies to any other template renderer.
-
-The by default supported editable elements are `span` and `h1`.
+The file `contenteditable-main.js` supports by default `span` and `h1` as editable
+fields.    
 They must be wrapped in a container `div` with the
 class `contenteditable-field-container` and the attribute `data-field-element`
 with the name of the element that should be editable (`"span"` or `"h1"`).
 
-Then, the edit icon (class `contenteditable-edit-icon`) is added before the editable element as its style is changed
-on hover of the edit icon and only next siblings can be styled in CSS (not previous).
+Then, the edit icon (class `contenteditable-edit-icon`) is added before the editable element as 
+the style of the field is changed
+on hover of the edit icon and CSS only supports next sibling styling (not previous).
 
 The editable element itself has a `data-name` attribute which acts like the `name` 
-or an `input` element. 
+of an `input` element. 
 This is the key that is being sent to the server when the field is updated.
 
 It can also have data attributes for frontend validation. 
@@ -530,9 +529,14 @@ Currently supported are `data-required`, `data-minlength` and `data-maxlength`.
 When there is no content, the hoverable area to display an edit icon is quite small.
 Therefore, a non-breaking space `&nbsp;` should be added as content if the field is empty.
 
+The examples below use [PHP-View](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) 
+to load the data, and the edit icon is added only if the user 
+has [update privilege](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization#check-privilege-in-php-templates) 
+for the field but this isn't required.
+
 #### Text field
 ```php
-<?php // PHP template ?>
+<?php // Template file ?>
 
 <div class="contenteditable-field-container user-field-value-container" data-field-element="span">
     <?php // Add edit icon to DOM if user has update privilege for this field
@@ -544,26 +548,28 @@ Therefore, a non-breaking space `&nbsp;` should be added as content if the field
              id="edit-email-btn">
         <?php
     } ?>
+    <!-- Contenteditable field -->
     <span spellcheck="false" data-name="email" data-maxlength="254"
     ><?= !empty($user->email) ? html($user->email) : '&nbsp;' ?></span>
 </div>
 ```
 
 #### Heading
-Headings are a bit more complex because they have a bottom margin which doesn't look 
+Headings are a bit more tricky because they have a bottom margin that doesn't look 
 good when the text is wrapped.  
-Additionally, in the project use-case 2 editable headings are used next to each other
-which needs a little more styling to not mess up hoverable area for the edit icon.
+Additionally, if two editable headings are next to each other, 
+they need a little bit of space between them for the edit icon on hover.
 
-This is why each editable heading is wrapped in a div with class 
-`partial-contenteditable-heading-div`. These divs are then wrapped in a container 
-`outer-contenteditable-heading-container` which contains the bottom margin.
+This is why each editable heading is wrapped in a div with the class 
+`inner-contenteditable-heading-div`.   
+These divs are then wrapped in a container 
+`outer-contenteditable-heading-container` which adds the bottom margin.
 
 ```php
-<?php // PHP template ?>
+<?php // Template file ?>
 
 <div id="outer-contenteditable-heading-container" data-deleted="<?= $clientAggregate->deletedAt ? 1 : 0 ?>">
-    <div class="partial-contenteditable-heading-div contenteditable-field-container" data-field-element="h1">
+    <div class="inner-contenteditable-heading-div contenteditable-field-container" data-field-element="h1">
         <?php // Add edit icon to DOM if user has update privilege for this field
         if (str_contains($clientAggregate->generalPrivilege, 'U')) { ?>
             <!-- Img has to be before title because only the next sibling can be styled in css -->
@@ -576,14 +582,16 @@ This is why each editable heading is wrapped in a div with class
         <h1 data-name="first_name" data-minlength="2" data-maxlength="100" spellcheck="false"><?=
             !empty($clientAggregate->firstName) ? html($clientAggregate->firstName) : '&nbsp;' ?></h1>
     </div>
-    <!-- Other editable heading... -->
+    
+    <!-- Other editable heading if needed... -->
+    
 </div>
 ```
 
 ### JavaScript
 #### Event listeners
-The event listeners for the edit icon and double-click on the editable element 
-are added in a JavaScript file loaded with the page:
+The event listeners for the edit icon click, and double-click events 
+are added in a JavaScript file loaded with the page. 
 
 ```js
 // Null safe operator `?` as edit icon doesn't exist if not privileged
@@ -595,11 +603,12 @@ document.querySelector('#edit-email-btn')?.addEventListener('click', makeUserFie
 document.querySelector('[data-name="email"]')?.addEventListener('dblclick', makeUserFieldEditable);
 ```
 
-#### Make field editable
-This is the event handler for the edit icon and the double click on the editable element.
+#### Make field editable handler
+There must be a custom event handler for each page implementing contenteditable fields  
+to make the correct Ajax request on submit.  
 
-It calls the general function `makeFieldEditable` and adds the `focusout` event listener
-to save the value. 
+The event handler calls general function `makeFieldEditable` and adds the `focusout` event listener
+which triggers the save function. 
 
 ```js
 export function makeUserFieldEditable() {
@@ -618,17 +627,20 @@ export function makeUserFieldEditable() {
 
 #### Save changes
 Upon pressing the enter key or clicking outside the editable field, the field value
-should be saved.   
-This is done by the `validateContentEditableAndSaveUserValue` and
-`saveUserValueAndDisableContentEditable` functions. 
+should be validated and saved.
 
-The first function calls the general function `contentEditableFieldValueIsValid` which 
-validates the field content and displays an error message if it's invalid.
+For the user read page in this example, this is done by the `validateContentEditableAndSaveUserValue` and
+`saveUserValueAndDisableContentEditable` functions below. 
 
-If the contents passed the frontend validation, any error that might have been displayed
-is removed, and the function `saveUserValueAndDisableContentEditable` is called. 
+`validateContentEditableAndSaveUserValue` is called on `focusout` and immediately 
+validates the field value by calling the general function `contentEditableFieldValueIsValid`.
 
-If the frontend-validation fails, the focus is locked on it until the input is valid.
+If the value is invalid, a red error message is displayed right below the concerned field and
+the focus is locked on the contenteditable field until the input is valid.
+
+The frontend validation succeeds, any error that might have been displayed
+is removed, and the function `saveUserValueAndDisableContentEditable` sends a `PUT` request to the server 
+and disables `contenteditable`.
 
 ```js
 function validateContentEditableAndSaveUserValue() {
@@ -643,13 +655,7 @@ function validateContentEditableAndSaveUserValue() {
         this.focus();
     }
 }
-```
 
-The second function calls the general function `disableEditableField` which sets
-the `contenteditable` attribute to false and saves the value by sending a 
-`PUT` request to the server.
-
-```js
 function saveUserValueAndDisableContentEditable(field) {
     disableEditableField(field);
     let userId = document.getElementById('user-id').value;
@@ -668,11 +674,11 @@ function saveUserValueAndDisableContentEditable(field) {
 ```
 
 ## Link- and select-field
-The "usage example" section above shows a basic example of how these contenteditable 
-functions can be used. 
-A field could also be a button opening a link or a `<select>` field.
+The "usage example" section above shows a basic example of how the general contenteditable 
+functions from `contenteditable-main.js` can be used but a field could also be a 
+button opening a link or a `<select>` field.
 
-The `makeClientFieldEditable` function of the 
+The `makeClientFieldEditable` function in the 
 [`public/assets/client/update/client-update-contenteditable.js`](https://github.com/samuelgfeller/slim-example-project/blob/master/public/assets/client/update/client-update-contenteditable.js) 
 file contains an
 example of a span that is an `<a>` tag when not editable. 
@@ -825,7 +831,7 @@ export function contentEditableFieldValueIsValid(field) {
     }
 
     /*Div containing first or last name header*/
-    .partial-contenteditable-heading-div {
+    .inner-contenteditable-heading-div {
         float: left; /* Prevent not hoverable whitespace between partial header divs*/
     }
 
@@ -859,7 +865,7 @@ export function contentEditableFieldValueIsValid(field) {
     /* Style next sibling https://stackoverflow.com/a/12574836/9013718 (~ works better than + actually as it doesn't
         have to be immediate next sibling. LanguageTool extension puts a <lt-highlighter> element before h1) */
     /* Display outline on h1 when hover on edit icon and when contenteditable is true */
-    .contenteditable-edit-icon:hover ~ h1, .partial-contenteditable-heading-div h1[contenteditable="true"] {
+    .contenteditable-edit-icon:hover ~ h1, .inner-contenteditable-heading-div h1[contenteditable="true"] {
         outline: 3px solid var(--primary-color);
         border-radius: 10px;
         background: var(--background-accent-color);
