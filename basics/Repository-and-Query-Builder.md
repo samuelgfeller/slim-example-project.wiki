@@ -1,7 +1,7 @@
 * [Introduction](#introduction)
 * [Naming repositories](#naming-repositories)
 * [Repository content](#repository-content)
-* [Database access with the CakePHP Query Builder](#database-access-with-the-cakephp-query-builder)
+* [Database Access with the CakePHP Query Builder](#database-access-with-the-cakephp-query-builder)
   * [Basic operations with the Query Builder](#basic-operations-with-the-query-builder)
     * [Select query](#select-query)
     * [Where condition](#where-condition)

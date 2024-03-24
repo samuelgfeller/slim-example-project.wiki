@@ -1,4 +1,5 @@
-The directory structure is based on [Standard PHP Package Skeleton](https://github.com/php-pds/skeleton).
+The directory structure of the [slim-example-project](https://github.com/samuelgfeller/slim-example-project) 
+is based on [Standard PHP Package Skeleton](https://github.com/php-pds/skeleton).
 
 ```
 ├── config                   # contains configuration files

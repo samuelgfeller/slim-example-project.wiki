@@ -1,8 +1,8 @@
 I am deeply committed to sharing and making knowledge accessible for free
 through documentation and open source code.   
 
-If it can help at least someone not having to go through the same struggles I had,
-I consider this project as a success. 
+If it can help at least someone not having to go through the same steep
+learning curve that I had to, I consider this project as a success.
 
 I have never sought monetary compensation for my work, and this remains my stance.
 

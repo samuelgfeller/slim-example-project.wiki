@@ -1,6 +1,10 @@
+* [Introduction](#introduction)
+* [Split ClientResult into use case specific DTOs](#split-clientresult-into-use-case-specific-dtos)
+* [Adding a simple new field `theme`](#adding-a-simple-new-field-theme)
+
+## Introduction
 This dev journal is intended for documenting some changes made and the corresponding code modifications.  
 It may serve as an inspiration for future feature implementation and bug fixes.
-
 
 ## Split ClientResult into use case specific DTOs
 
@@ -15,19 +19,22 @@ The problem is that it goes against the
 For every little change, all the use cases where the result DTO is being used are affected, which 
 makes it more prone to lead to unexpected side effects. 
 
-Maybe the risk isn't huge yet with two use-cases and not many attributes, but this template application is intended 
+Probably the risk isn't huge yet with two use-cases and not many attributes, but this template application is intended 
 to be as "clean" as possible for it to be easily scalable. Better do it right from the start instead of
-having more work refactoring later when its getting bigger.
+having more work refactoring later when it's getting bigger.
 
 ### What does have to be changed
 The `ClientResultData` should be split into two separate DTOs, one for each use-case.
-"Data" can be removed as "Result" suffix is indication enough for the object to be a DTO.
+"Data" can be removed as "Result" suffix is indication enough for the object to be a DTO
+as per the [documentation](https://github.com/samuelgfeller/slim-example-project/wiki/Domain#result-dto-containing-aggregate-data).
 
 ### Change steps
+Commit: [d4a7ac2f484839a8f2b7dd5159c59fafca6d2371](https://github.com/samuelgfeller/slim-example-project/commit/d4a7ac2f484839a8f2b7dd5159c59fafca6d2371)
+
 1. Rename `ClientResultData` into `ClientReadResult` make a copy `ClientListResult`.
 2. Check where the instance `ClientReadResult` is used and if it is for the client list use-case, replace 
 with the new `ClientListResult`.
-2. The Next step is to find out which attributes are needed for both use cases
+2. The next step is to find out which attributes are needed for both use cases
 3. Check where `ClientReadResult` is used and what attributes are needed
    * For this, ideally we can click on the attributes with the mouse middle wheel or `Ctrl + click`
    but this only works if the DTO is being used by a PHP template and not if it's requested via an AJAX request. 
@@ -39,7 +46,7 @@ with the new `ClientListResult`.
    `ClientFinder::findClientReadAggregate()`. This function is used by the `ClientReadPageAction` which
    renders the `client-read.html.php` template. 
    * There we can look for the attributes that are being used. It's a rendered template, and we now
-   know that it's the only place where `ClientReadResult` is being used, so we can ctrl + click on the attributes
+   know that it's the only place where `ClientReadResult` is being used, so we can `Ctrl + click` on the attributes
    in the DTO directly to check if they're needed in the template or not.
 5. All are needed except the array `$notes` which is removed.
 4. Check where `ClientListResult` is used
@@ -66,9 +73,6 @@ does not bother me any more. It's the opposite, I find it so much better because
 without having to worry about the other use case at all. And if there is a change in field name that affects
 both they can easily be changed with `Ctrl + Shift + R` (search and replace) in PHPStorm.
 4. The `ClientListActionTest` has to be modified to assert only the needed attributes.
-
-Commit: [d4a7ac2f484839a8f2b7dd5159c59fafca6d2371](https://github.com/samuelgfeller/slim-example-project/commit/d4a7ac2f484839a8f2b7dd5159c59fafca6d2371)
-
 
 ## Adding a simple new field `theme`
 
