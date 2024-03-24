@@ -24,16 +24,14 @@
   
 # Introduction
 
-To keep the project as simple and lightweight as possible, no JavaScript framework is used.
-
-It should also be easy to understand and maintain for developers who are not familiar with
-JavaScript frameworks.
+To keep the project as simple and lightweight as possible, it is not dependent on any
+JavaScript framework or library.    
 
 The frontend is built with vanilla JavaScript and ES6 modules.
 
 # ES6 Modules
 
-Since ES6, JavaScript has a module system.
+Since [ES6](https://www.w3schools.com/js/js_es6.asp), JavaScript has a module system.
 This makes it possible to handle dependencies easily and to structure the code.
 
 Instead of having to load all the scripts in the correct order in the HTML file,
@@ -42,7 +40,7 @@ the files (modules) containing relevant code can be imported in the script files
 That way, the code from other JS files can be accessed easily everywhere in the frontend
 application by simply importing the function or class from that other file.
 
-## Exporting functions and variables
+## Exporting functions, variables and classes
 
 Before a function or variable can be imported into another file, it has to be exported first.
 This is done by adding the `export` keyword in front of the function or variable declaration.
@@ -53,23 +51,30 @@ File: `my-module.js`
 export const myVariable = 42;
 
 export function myFunction() {
-    // ...
+    console.log('Hello from myFunction');
+}
+
+export class MyClass {
+    constructor() {
+        console.log('Hello from MyClass');
+    }
 }
 ```
 
 ## Importing modules
 
-The exported functions and variables can be imported by using the `import` keyword.  
-IDEs like PHPStorm will automatically add the import statement when a function or variable from
-another module is used.
+The exported elements can be imported by using the `import` keyword.  
+IDEs like PHPStorm will automatically add the import statement when a function, variable 
+or class from another module is used.
 
 File: `main-module.js`
 
 ```javascript
-import {myVariable, myFunction} from './my-module.js';
+import {myVariable, myFunction, MyClass} from './my-module.js';
 
 console.log(myVariable); // 42
-myFunction();
+myFunction(); // Hello from myFunctions
+new MyClass(); // Hello from MyClass
 ```
 
 ## Loading modules in HTML
@@ -89,7 +94,7 @@ The browser will automatically cache the file added via the `<script>` tag and a
 which means that when there is a change in one of the modules, the browser will
 not load the up-to-date version.
 
-To fix this, a version number can be added to the file path as a query parameter.
+To fix the caching issue for the main module, a version number can be added to the file path as a query parameter.
 
 ```html
 
@@ -104,7 +109,7 @@ to add the assets with the version number.
 The templates are responsible for loading the main module files as well as the other
 JS and CSS assets.
 
-The path to the required module files is added to the template variables
+The path to the required module is added to the template variables
 in an array at the top of the template file.
 
 File: `templates/template.html.php`
@@ -114,7 +119,7 @@ File: `templates/template.html.php`
 $this->addAttribute('jsModules', ['main-module.js',]);
 ```
 
-Read more: [Template Rendering - Asset handling](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#asset-handling).
+Read more about this in [Template Rendering - Asset handling](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#asset-handling).
 
 ## JS module cache busting
 
@@ -339,12 +344,12 @@ The process of submitting a form in a modal box is always the same:
 * Close the modal box on success 
 * Show errors if request failed and enable form fields
 
-The `submitModalForm()` function executes these steps returns a promise that resolves to
+The `submitModalForm()` function executes all these steps and returns a promise that resolves to
 the response body as JSON.
 
 These are the parameters:
 
-1. HTML id of the form (to check the validity of the fields)
+1. HTML id of the form (to check the validity of the fields and retrieve the form data)
 2. Route after the base path (e.g. `users`)
 3. HTTP method (`POST` or `PUT`)
 
@@ -433,13 +438,12 @@ a promise that resolves to the response body as JSON.
 
 ```js
 document.querySelector('#delete-client-btn')?.addEventListener('click', () => {
-    const title = translated['Are you sure that you want to delete this client?'];
-    createAlertModal(title, '', () => {
+    if(confirm('Are you sure that you want to delete this client?')){
         submitDelete(`clients/1`).then(() => {
             // Redirect to client list page if request was successful
             location.href = `clients/list`;
         });
-    });
+    };
 });
 ```
 
@@ -486,7 +490,7 @@ and authorized users should be able to edit these values easily with minimal UI 
 
 My first thought was to display an "edit" icon next to each field that can be edited. 
 When the user clicks on the icon, the text span is replaced by an input field
-and the edit icon is replaced by a save icon.
+and the edit icon replaced by a save icon.
 
 I stuck with the idea but disliked the UI change from the span, heading or other HTML element 
 to the input field.  
@@ -501,7 +505,7 @@ To keep the user interface lean, the edit button can be hidden until the mouse h
 over the field.
 To facilitate the modification, a double click on the field also makes it editable.  
 
-On mobile, the edit button is always visible as there is no mouse, and the user 
+On mobile, the edit button should always be visible as there is no mouse, and the user 
 might not know that the field is editable before tapping on it.
 
 ## Design preview
@@ -511,7 +515,7 @@ might not know that the field is editable before tapping on it.
 #### Editing a field value (h1)
 <img src="https://i.imgur.com/Tst2BhH.png" width="280">
 
-#### Edit icon (span)
+#### Hover over edit icon (span)
 <img src="https://i.imgur.com/yQfvr0j.png" width="320">
 
 ## Contenteditable usage example
@@ -520,18 +524,18 @@ The file `contenteditable-main.js` supports by default `span` and `h1` as editab
 fields.    
 They must be wrapped in a container `div` with the
 class `contenteditable-field-container` and the attribute `data-field-element`
-with the name of the element that should be editable (`"span"` or `"h1"`).
+with the HTML tag name of element that should be editable (`"span"` or `"h1"`).
 
-Then, the edit icon (class `contenteditable-edit-icon`) is added before the editable element as 
-the style of the field is changed
-on hover of the edit icon and CSS only supports next sibling styling (not previous).
+Then, the edit icon (class `contenteditable-edit-icon`) must be added before the editable element as 
+the style of the field is changes
+on hover over the edit icon and CSS only supports next sibling styling (not previous).
 
 The editable element itself has a `data-name` attribute which acts like the `name` 
-of an `input` element. 
+of an `input` or other form element. 
 This is the key that is being sent to the server when the field is updated.
 
 It can also have data attributes for frontend validation. 
-Currently supported are `data-required`, `data-minlength` and `data-maxlength`.
+Currently, `contenteditable-main.js` supports `data-required`, `data-minlength` and `data-maxlength`.
 
 When there is no content, the hoverable area to display an edit icon is quite small.
 Therefore, a non-breaking space `&nbsp;` should be added as content if the field is empty.
@@ -546,7 +550,7 @@ for the field but this isn't required.
 <?php // Template file ?>
 
 <div class="contenteditable-field-container user-field-value-container" data-field-element="span">
-    <?php // Add edit icon to DOM if user has update privilege for this field
+    <?php // Optional add edit icon to DOM if user has update privilege for this field
     if (str_contains($user->generalPrivilege, 'U')) { ?>
         <!-- Img has to be before title because only the next sibling can be styled in css -->
         <img src="assets/general/general-img/material-edit-icon.svg"
@@ -563,13 +567,13 @@ for the field but this isn't required.
 
 #### Heading
 Headings are a bit more tricky because they have a bottom margin that doesn't look 
-good when the text is wrapped.  
+good when the text wraps.  
 Additionally, if two editable headings are next to each other, 
 they need a little bit of space between them for the edit icon on hover.
 
-This is why each editable heading is wrapped in a div with the class 
+This is why each editable heading is in a div with the class 
 `inner-contenteditable-heading-div`.   
-These divs are then wrapped in a container 
+The inner contenteditable heading divs are wrapped in the container 
 `outer-contenteditable-heading-container` which adds the bottom margin.
 
 ```php
@@ -577,7 +581,7 @@ These divs are then wrapped in a container
 
 <div id="outer-contenteditable-heading-container" data-deleted="<?= $clientAggregate->deletedAt ? 1 : 0 ?>">
     <div class="inner-contenteditable-heading-div contenteditable-field-container" data-field-element="h1">
-        <?php // Add edit icon to DOM if user has update privilege for this field
+        <?php // Optional add edit icon to DOM if user has update privilege for this field
         if (str_contains($clientAggregate->generalPrivilege, 'U')) { ?>
             <!-- Img has to be before title because only the next sibling can be styled in css -->
             <img src="assets/general/general-img/material-edit-icon.svg"
@@ -590,14 +594,14 @@ These divs are then wrapped in a container
             !empty($clientAggregate->firstName) ? html($clientAggregate->firstName) : '&nbsp;' ?></h1>
     </div>
     
-    <!-- Other editable heading if needed... -->
+    <!-- Other editable headings if needed... -->
     
 </div>
 ```
 
 ### JavaScript
 #### Event listeners
-The event listeners for the edit icon click, and double-click events 
+The listeners for the edit icon click, and double-click events 
 are added in a JavaScript file loaded with the page. 
 
 ```js
@@ -610,11 +614,11 @@ document.querySelector('#edit-email-btn')?.addEventListener('click', makeUserFie
 document.querySelector('[data-name="email"]')?.addEventListener('dblclick', makeUserFieldEditable);
 ```
 
-#### Make field editable handler
+#### Handler to make field editable
 There must be a custom event handler for each page implementing contenteditable fields  
 to make the correct Ajax request on submit.  
 
-The event handler calls general function `makeFieldEditable` and adds the `focusout` event listener
+The event handler calls the general function `makeFieldEditable` and adds the `focusout` event listener
 which triggers the save function. 
 
 ```js
@@ -633,8 +637,7 @@ export function makeUserFieldEditable() {
 ```
 
 #### Save changes
-Upon pressing the enter key or clicking outside the editable field, the field value
-should be validated and saved.
+Upon clicking outside the editable field, the field value should be validated and saved.
 
 For the user read page in this example, this is done by the `validateContentEditableAndSaveUserValue` and
 `saveUserValueAndDisableContentEditable` functions below. 
@@ -643,9 +646,9 @@ For the user read page in this example, this is done by the `validateContentEdit
 validates the field value by calling the general function `contentEditableFieldValueIsValid`.
 
 If the value is invalid, a red error message is displayed right below the concerned field and
-the focus is locked on the contenteditable field until the input is valid.
+the focus is locked on the field until the input is valid.
 
-The frontend validation succeeds, any error that might have been displayed
+If frontend validation succeeds, any error that might have been displayed previously
 is removed, and the function `saveUserValueAndDisableContentEditable` sends a `PUT` request to the server 
 and disables `contenteditable`.
 
@@ -668,6 +671,7 @@ function saveUserValueAndDisableContentEditable(field) {
     let userId = document.getElementById('user-id').value;
     let submitValue = field.textContent.trim();
 
+    // Make PUT request to update user value
     submitUpdate(
         {[field.dataset.name]: submitValue},
         `users/${userId}`
@@ -682,7 +686,7 @@ function saveUserValueAndDisableContentEditable(field) {
 
 ## Link- and select-field
 The "usage example" section above shows a basic example of how the general contenteditable 
-functions from `contenteditable-main.js` can be used but a field could also be a 
+functions from `contenteditable-main.js` can be used with a `<h1>` or `<span>` but a field could also be a 
 button opening a link or a `<select>` field.
 
 The `makeClientFieldEditable` function in the 
@@ -697,8 +701,9 @@ can be changed via a `<select>` dropdown.
 
 
 ## General contenteditable functions
-The functions to enable, disable and validate field values are the same for all
-the different pages that use `contenteditable` fields.  
+The main functions used by all the different pages that use `contenteditable` fields 
+are in `contenteditable-main.js`. 
+The file contains functions to enable, disable and validate field values. 
 
 <details>
   <summary><h4>JS file: <code>public/assets/general/page-component/contenteditable/contenteditable-main.js</code></h4></summary>
