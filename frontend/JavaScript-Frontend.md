@@ -14,7 +14,14 @@
     * [Submit modal form - `POST` or `PUT` request](#submit-modal-form---post-or-put-request)
     * [Submit delete - `DELETE` request](#submit-delete---delete-request)
 * [Contenteditable fields](#contenteditable-fields)
-
+  * [Idea](#idea)
+  * [Design preview](#design-preview)
+  * [Contenteditable usage example](#contenteditable-usage-example)
+    * [HTML](#html)
+    * [JavaScript](#javascript)
+  * [Link- and select-field](#link--and-select-field)
+  * [General contenteditable functions](#general-contenteditable-functions)
+  
 # Introduction
 
 To keep the project as simple and lightweight as possible, no JavaScript framework is used.
@@ -497,8 +504,8 @@ To facilitate the modification, a double click on the field also makes it editab
 On mobile, the edit button is always visible as there is no mouse, and the user 
 might not know that the field is editable before tapping on it.
 
-## Design (h1)
-#### Hover over the field
+## Design preview
+#### Hover over the field (h1)
 <img src="https://i.imgur.com/rSor3Mx.png" width="280">
 
 #### Editing a field value (h1)
@@ -507,7 +514,7 @@ might not know that the field is editable before tapping on it.
 #### Edit icon (span)
 <img src="https://i.imgur.com/yQfvr0j.png" width="320">
 
-## Usage example
+## Contenteditable usage example
 ### HTML
 The file `contenteditable-main.js` supports by default `span` and `h1` as editable
 fields.    
@@ -689,7 +696,7 @@ showcases and example of a field value that
 can be changed via a `<select>` dropdown.
 
 
-## General functions
+## General contenteditable functions
 The functions to enable, disable and validate field values are the same for all
 the different pages that use `contenteditable` fields.  
 
