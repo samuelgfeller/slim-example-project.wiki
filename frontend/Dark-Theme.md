@@ -1,19 +1,25 @@
+* [Introduction](#introduction)
+* [The switch](#the-switch)
+* [Implementation](#implementation)
+  * [Switching the theme](#switching-the-theme)
+  * [Setting the theme on page load](#setting-the-theme-on-page-load)
+  * [Defining the colors](#defining-the-colors)
+  * [Using the colors](#using-the-colors)
+
+## Introduction
 A dark mode is not hard to implement and is appreciated by many users. 
 Some people prefer the look of a dark theme, and it 
 can improve eye comfort by reducing strain on the eyes. 
 
-## The Switch
+## The switch
 In this example, a switch is used to enable or disable the dark mode, 
-but it could also be a dropdown menu or a button. What matters, is catching the 
-`change` event to trigger the change of the theme.
-
-Below is the html and css code for this switch:  
+but it could be a dropdown menu or a button.
 
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/bc7b940e-c91a-4623-a235-8845dc641508" width="320">
 
     
 <details>
-<summary>Click to see the code</summary>
+<summary>Click here to see the HTML and CSS code</summary>
 
 
 #### HTML
@@ -136,10 +142,11 @@ Below is the html and css code for this switch:
 An easy way to implement the dark mode is to set a `theme` 
 [data-attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/data-*)
 on a parent element of the page such as `<html>` or `<body>`.
-Css will use this to decide what color value the variables hold.
+CSS will use that attribute
+to decide what value the color variables hold.
 
 ### Switching the theme
-When the switch is toggled, the `theme` data-attribute should be set to `dark` or `light`.
+When the switch is toggled, the `theme` data-attribute is set to `dark` or `light`.
 
 The chosen theme should also be stored in the browser's local storage and ideally in the 
 database if users can log in. 
@@ -148,12 +155,13 @@ This is what the script below does:
 
 * Retrieve the current theme from the browser's local storage. 
 * If the toggle switch element exists, it adds an event listener to it that triggers 
-the `switchTheme` function when the switch is toggled.  
+the `switchTheme` function.  
 * If a theme is stored in local storage, it sets the data-theme attribute on the 
 `<html>` element.  
 * The `switchTheme` function checks the current theme and switches to the opposite theme. 
 It also makes an Ajax call to update the theme in the database for the current user. 
 
+File: `public/assets/general/dark-mode/dark-mode.js`
 ```js
 import {submitUpdate} from "../ajax/submit-update-data.js";
 import {displayFlashMessage} from "../page-component/flash-message/flash-message.js";
@@ -209,8 +217,8 @@ preferably as early as possible to avoid a flash of the wrong theme while the sc
 An inline script in the layout template is a good place to do this because it is loaded on 
 every page and inline scripts are executed immediately.
 
-To account for the theme stored in the database, the theme is added to the URL as a GET parameter
-when the user logs in.
+To account for the theme stored in the database (if there is one), the theme is added to the URL 
+as a GET parameter by the server when the user logs in.  
 The following script is also in charge of retrieving and storing this value in the browser's 
 local storage.
 
@@ -221,13 +229,13 @@ local storage.
     <!-- ... -->  
     
     <script>
-        // Add the theme immediately to the <html> element before everything is done loading to prevent delay
+        // Add the theme immediately to the <html> element before everything else for the correct colors
         const theme = localStorage.getItem('theme') ? localStorage.getItem('theme') : null;
-        // Get the theme provided from the server via query param (only after login)
+        // Get the theme provided from the server via query param (available only after login)
         const themeParam = new URLSearchParams(window.location.search).get('theme');
         // Finally, add the theme to the <html> element
         document.documentElement.setAttribute('data-theme', themeParam ?? theme ?? 'light');
-        // If a theme from the database is provided and not the same with localStorage, replace it
+        // If a theme from the database is provided and is different from localStorage, replace localStorage value
         if (themeParam && themeParam !== theme) {
             localStorage.setItem('theme', themeParam);
         }
@@ -241,15 +249,16 @@ local storage.
 
 
 ### Defining the colors
-The colors of the page elements are defined in css variables in the stylesheets.   
+The colors of the page elements are defined in CSS variables in the stylesheets.   
 
 Websites usually use the same colors for a lot of elements, to have a consistent look.
-The collection of these colors can be defined in a css file loaded by all pages.  
+The collection of these colors can be defined in a CSS file loaded by all pages.  
 
 Colors for the default theme are stored under the pseudo-class 
 [`:root`](https://developer.mozilla.org/en-US/docs/Web/CSS/:root).
-Below that, the colors for the dark theme are defined with the data-attribute selector
-`[data-theme="dark"]` which overrides the default colors when the dark theme is enabled.
+The colors for the dark theme are defined with the data-attribute selector
+`[data-theme="dark"]` which overrides the default colors when the `<html>` element 
+has the `data-theme="dark"` attribute.
 
 ```css
 /* Light theme color */
@@ -266,7 +275,7 @@ Below that, the colors for the dark theme are defined with the data-attribute se
     /* Filters */
     /* Styles the black svg icons to the primary color #2e3e50 */
     --primary-color-filter: invert(20%) sepia(9%) saturate(2106%) hue-rotate(172deg) brightness(93%) contrast(86%);
-    
+}
 /* Dark theme colors */
 [data-theme="dark"] {
     --primary-color: #4f6b8a;
@@ -281,16 +290,19 @@ Below that, the colors for the dark theme are defined with the data-attribute se
     /* Filters */
     /* Styles the black svg icons to a color similar to the primary color */
     --primary-color-filter: invert(45%) sepia(10%) saturate(1191%) hue-rotate(171deg) brightness(100%) contrast(100%);
+}
 ```
 
 #### SVG icon color
-The color of svg icons can be changed by the css `filter` property. 
+The color of svg icons can be changed by the CSS `filter` property. 
 
 They are black by default, and the `--primary-color-filter` changes the color to the 
-primary color of the theme.
+primary color of the theme.  
+Tools like [angel-rs.github.io/css-color-filter-generator](https://angel-rs.github.io/css-color-filter-generator/) 
+or [codepen.io/sosuke/pen/Pjoqqp](https://codepen.io/sosuke/pen/Pjoqqp) can be used to generate the filter.
 
 ### Using the colors
-The color variables can be used in the css like this: 
+The color variables can be used in the CSS like this: 
 ```css
 body{
     background-color: var(--background-color);
