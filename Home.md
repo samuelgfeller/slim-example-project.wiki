@@ -80,7 +80,8 @@ implement features that are often needed in real-world applications.
 
 That includes authorization, integration testing, localization, validation, 
 error handling, database migrations, mailing, console commands, request throttling,
-lightweight PHP template rendering, GitHub Actions, and more.
+lightweight PHP template rendering, GitHub Actions, and more along with detailed 
+explanations in the documentation.
 
 But it's not just about the features. 
 Equally important
@@ -103,12 +104,13 @@ This lets me stay in control of the codebase, keep it lightweight,
 performant and tailored to the needs of the project, and it's easier to maintain 
 and adapt to new requirements.  
 
-You can very well adapt it to your own needs, remove or add features, and change the libraries.
+You can very well adapt it to your own needs as well, remove or add features, and change the libraries.
 
 ## Disclaimer
 This project and its documentation are the result of my personal learning process in the last 6 years
-in trying to create the best possible template app with lots of real world examples.  
-I'm making what wish I had when I started getting seriously into web development.  
+in trying to create the best possible template app with lots of real world examples.
+Three of the 6 years were spent full time on this project alone.  
+I made what wish I had when I started getting seriously into web development.  
 
 The codebase is big and thus lots of subjective decisions had to be made that may not be the best
 long-term solution for everybody.   
@@ -126,3 +128,10 @@ I learned a lot during
 and was inspired by his books, articles, tutorials and his slim 
 [skeleton-project](https://github.com/odan/slim4-skeleton).  
 
+## Support
+Please read the [Support ❤️](https://github.com/samuelgfeller/slim-example-project/wiki/Support) page 
+if you value this project and want to support it.
+
+## License
+This project is licensed under the MIT Licence — see the 
+[LICENCE](https://github.com/samuelgfeller/slim-example-project/blob/master/LICENCE.txt) file for details.
