@@ -1,3 +1,12 @@
+* [Requirements](#requirements)
+* [Create project](#1-create-project)
+* [Set up the database](#2-set-up-the-database)
+* [Run migrations](#3-run-migrations)
+* [Insert data](#4-insert-data)
+* [Update GitHub workflows](#5-update-github-workflows)
+* [Done!](#done)
+
+### Requirements
 To install and run this project, you need to have PHP 8, 
 [Composer](https://github.com/samuelgfeller/slim-example-project/wiki/Composer), 
 and a MariaDB or MySQL server 

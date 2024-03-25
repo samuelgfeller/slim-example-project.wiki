@@ -2,7 +2,7 @@
 
 # Table of Contents
 
-[**Readme**](https://github.com/samuelgfeller/slim-example-project/Readme)  
+[**Readme**](https://github.com/samuelgfeller/slim-example-project/wiki/Readme)  
 [**Installation guide**](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
 
 ### Basics of this Slim app
@@ -55,7 +55,5 @@
 [**Dev journal**](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal)  
 [**Sources of knowledge**](https://github.com/samuelgfeller/slim-example-project/wiki/Sources-of-knowledge)  
 [**Support❤️**](https://github.com/samuelgfeller/slim-example-project/wiki/Support❤️)
-
-
 
 </div>
