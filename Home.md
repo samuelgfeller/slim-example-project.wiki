@@ -1,8 +1,10 @@
 * [Slim Example Project](#slim-example-project)
 * [Features](#features)
 * [Demo](#demo)
-* [The reason this project was made](#the-reason-this-project-was-made)
+* [Motivation to create this project](#motivation-to-create-this-project)
 * [Disclaimer](#disclaimer)
+* [Support](#support)
+* [License](#license)
 
 ## Slim Example Project
 
@@ -65,7 +67,7 @@ The database is reset every hour.
 
 </details>
 
-## The reason this project was made
+## Motivation to create this project
 
 There is a ton of great content on the internet about learning how to write clean and sustainable code. 
 However, I found myself searching for more than just skeleton projects or general documentations
@@ -129,8 +131,10 @@ and was inspired by his books, articles, tutorials and his slim
 [skeleton-project](https://github.com/odan/slim4-skeleton).  
 
 ## Support
-Please read the [Support ❤️](https://github.com/samuelgfeller/slim-example-project/wiki/Support) page 
+Please read the [Support❤️](https://github.com/samuelgfeller/slim-example-project/wiki/Support❤️) page 
 if you value this project and want to support it.
+
+Special thanks to [JetBrains](https://jb.gg/OpenSource) for also supporting this project.
 
 ## License
 This project is licensed under the MIT Licence — see the 
