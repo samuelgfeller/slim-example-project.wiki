@@ -522,7 +522,7 @@ A user entry that can be authenticated is also required to get past the authenti
 ### Fixture classes
 
 Fixtures are classes that hold example data that can be inserted into the database.
-Each table has its own fixture class that implements the `FixtureInterface`. 
+Each table has its own fixture class that implements the `TestTraits\Interface\FixtureInterface`. 
 An interface is required for strict typing in the `insertFixture` function.
 
 The fixtures are located in the `tests/Fixture` directory.
