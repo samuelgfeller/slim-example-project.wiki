@@ -1,7 +1,7 @@
 * [Introduction](#introduction)
   * [Too much of a good thing is a bad thing](#too-much-of-a-good-thing-is-a-bad-thing)
 * [Choosing the right libraries](#choosing-the-right-libraries)
-  * [The Framework](#the-framework)
+  * [The framework](#the-framework)
   * [Libraries](#libraries)
   * [Development libraries](#development-libraries)
 

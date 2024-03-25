@@ -32,6 +32,8 @@ These were the main sources of knowledge that helped me to build this project.
 * [How do you decide if function should be autoloaded - Odan](https://github.com/odan/slim4-tutorial/issues/28)
 * [PhpSession: "Headers already sent" warning when testing - Odan](https://github.com/odan/slim4-tutorial/issues/23)
 * [Base path for assets with PHP-View renderer - Odan](https://github.com/odan/slim4-tutorial/issues/17)
+* [Asset management, template rendering, Query Builder and test logger - 
+conversations below deleted blog posts - Odan](https://github.com/samuelgfeller/slim-example-project/wiki/Conversations-with-Daniel)
 
 **2020**
 * [PHP Script does not stop running when error happens with custom ErrorHandlerMiddleware - Odan](https://github.com/odan/slim4-tutorial/issues/11)

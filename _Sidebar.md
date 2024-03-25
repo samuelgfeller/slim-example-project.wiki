@@ -39,7 +39,8 @@
 * [Dark theme](https://github.com/samuelgfeller/slim-example-project/wiki/Dark-Theme)
 
 **Other**
- * [Xdebug](https://github.com/samuelgfeller/slim-example-project/wiki/Xdebug)
+
+[//]: # ( * [Xdebug]&#40;https://github.com/samuelgfeller/slim-example-project/wiki/Xdebug&#41;)
  * [Directory structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
  * [Libraries and Framework](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework)
  * [Dev journal](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal)

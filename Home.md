@@ -1,8 +1,14 @@
-## What is this project?
+* [Slim Example Project](#slim-example-project)
+* [Features](#features)
+* [Demo](#demo)
+* [The reason this project was made](#the-reason-this-project-was-made)
+* [Disclaimer](#disclaimer)
+
+## Slim Example Project
 
 This repository showcases the implementation of a simple yet robust architecture with a variety of backend and
 frontend features built using the
-[Slim](https://www.slimframework.com/) micro-framework.
+[Slim 4](https://www.slimframework.com/) micro-framework.
 
 The primary goal of this project is to provide a modern codebase with a scalable structure and
 a range of practical features. These can serve as learning examples or be adapted for developing new
@@ -12,44 +18,45 @@ External library dependencies are kept to a minimum to facilitate maintenance an
 
 ## Features
 All features were developed with an effort to ensure maximum user-friendliness. 
-Frontend has to be intuitive, aesthetically pleasing, minimalistic, and functional.
+The frontend should be intuitive, aesthetically pleasing, minimalistic, and functional.
 
-The project is currently designed for non-profit organizations or foundations that require a platform
+This project is currently designed for non-profit organizations or foundations that require a platform
 to manage and maintain a record of communication through notes of people they assist.
 
 **Project components:**
 
-* Authentication (login) and authorization (permissions)
-* Account verification and password reset via email link and token
-* Protection against rapid fire and distributed brute force attacks (time throttling and
-  captcha) - [docs](https://github.com/samuelgfeller/slim-example-project/blob/master/docs/security-concept.md)
-* Localization — English, German and French
-* Flash messages
-* Request body and input validation
-* Template rendering with native PHP syntax
-* An intuitive method for editing values in the browser using "contenteditable"
-* Dark theme
-* Custom error
-  handler - [docs](https://github.com/samuelgfeller/slim-example-project/blob/master/docs/error-handling.md)
-* Integration testing with fixtures and data
-  providers [docs](https://github.com/samuelgfeller/slim-example-project/blob/master/docs/testing/testing-cheatsheet.md)
-* Database migrations and
-  seeding [docs](https://github.com/samuelgfeller/slim-example-project/blob/master/docs/cheatsheet.md#database-migrations)
+* [Authentication](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication) (login) 
+and [authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization) (permissions)
+* Account verification and [password reset](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication#password-forgotten) 
+via email link and token
+* [Request throttling](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling) - 
+protection against rapid fire and distributed brute force attacks (time throttling and captcha)
+* [Localization](https://github.com/samuelgfeller/slim-example-project/wiki/Translations) - English, German and French
+* [Session and flash messages](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-Flash-messages)
+* [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
+* [Template rendering](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) with native PHP syntax
+* Editing values using [`contenteditable`](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript-Frontend#contenteditable-fields)
+* [Dark theme](https://github.com/samuelgfeller/slim-example-project/wiki/Dark-Theme)
+* [Advanced error handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
+* [Integration & unit testing](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)
+with fixtures and data providers
+* [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations) and [seeding](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#seeding)
 
-**Application components demonstrating real-world features:**
 
-* Users with 4 different roles and different permissions
+**Functionalities demonstrating real-world features:**
+
 * User management for administrators
+* 4 user roles and different permissions
 * User activity history
 * Client creation and mutation with status and attributed user
 * Client list filtering by text input and filter chips
-* Note creation and mutation for clients with different permissions
-* Notes hidden from unauthorised users
+* Note creation and mutation
+* Hidden notes from unauthorized users
 * Dashboard with panels
 
 
 <details>
-<summary><h2>Demo</h2></summary>
+<summary><h2 id="demo">Demo</h2></summary>
 
 Link: [Login](https://demo.slim-example-project.samuel-gfeller.ch)  
 Usernames: `admin@user.com` | `managing-advisor@user.com` | `advisor@user.com` | `newcomer@user.com`  
@@ -67,34 +74,36 @@ I never found resources such as an open-source, efficient implementation of all 
 full-sized project.
 
 This is what I try to provide here. 
-This project isn't just a skeleton, it contains a lot of practical examples on how to 
+This project isn't just a skeleton, it contains a lot of opinionated
+practical examples on how to 
 implement features that are often needed in real-world applications.
 
-One example of the things I was looking for when I wanted to learn how to build a scalable project
-was how to build complex integration test cases such as authorization of actions with different 
-roles in different contexts.   
-This project contains real examples and documentation with it in the [testing examples](https://github.com/samuelgfeller/slim-example-project/wiki/Testing-Examples)
-which also addresses _what_ should be tested.
+That includes authorization, integration testing, localization, validation, 
+error handling, database migrations, mailing, console commands, request throttling,
+lightweight PHP template rendering, GitHub Actions, and more.
 
-Another example is the implementation of a robust security concept. How to protect against brute force
-attacks? Or XSS attacks or against email spamming?  
-This isn't perfect, but there is a relatively simple
-[implementation](https://github.com/samuelgfeller/slim-example-project/wiki/Security) of these
-concepts in this project.
+But it's not just about the features. 
+Equally important
+is the [architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture)
+and how the components interact with each other, following modern principles such as the
+[Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)) and 
+[Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection).
 
-Authorization, localization, validation, error handling, database migrations and lightweight
-PHP template rendering are other examples of features I struggled to find 
-open-source lightweight real-world-like implementations.
-
-Of course, there are big frameworks that have answers to all these problems. 
+Of course, there are big frameworks that have their own well-established set of programming conventions and
+implementations of features.
+ 
 However, I find them often
-too complex, where the code makes too much "behind the scenes" combined with a high dependency
-and time-consuming refactoring on version changes.  
-I also dislike having to follow the propitiatory conventions of a framework and
-much prefer the freedom of a micro-framework and choosing the libraries I want to 
-use.   
+too complex, where the code makes too much "behind the scenes" and lots of dependencies,
+which can lead to time-consuming refactoring on version changes.   
+I also dislike having to follow the propitiatory rules of a framework and
+much prefer the freedom of a micro-framework and carefully
+[choosing the libraries](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework#choosing-the-right-libraries) 
+I want to use.  
 This lets me stay in control of the codebase, keep it lightweight, 
-performant and tailored to my needs.
+performant and tailored to the needs of the project, and it's easier to maintain 
+and adapt to new requirements.  
+
+You can very well adapt it to your own needs, remove or add features, and change the libraries.
 
 ## Disclaimer
 This project and its documentation are the result of my personal learning process in the last 6 years

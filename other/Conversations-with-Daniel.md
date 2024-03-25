@@ -1,9 +1,13 @@
+* [Frontend development and asset management](#frontend-development-and-asset-management)
+* [Asset Management with PHP Template Renderer](#asset-management-with-php-template-renderer)
+* [Logger while Testing](#logger-while-testing)
 
+## Introduction
 The disqus conversations on Daniel Opitz's blog posts are deleted in the blog but saved here for archival purposes.   
 
 The conversations date from 2020-2021.
 
-## Frontend Development and Asset Management
+## Frontend development and asset management
 From blog post [Slim 4 - Twig Setup | Daniel’s Dev Blog](https://odan.github.io/2020/04/17/slim4-twig-templates.html)
 
 ### Main talking points:
