@@ -1,0 +1,60 @@
+<div align="center">
+
+# Table of Contents
+
+[**Readme**](https://github.com/samuelgfeller/slim-example-project/Readme)  
+[**Installation guide**](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
+
+### Basics of this Slim App
+
+[**Composer setup**](https://github.com/samuelgfeller/slim-example-project/wiki/Composer)  
+[**Web Server config and Bootstrapping**](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping)  
+[**Dependency Injection**](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)  
+[**Configuration**](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)  
+[**Routing**](https://github.com/samuelgfeller/slim-example-project/wiki/Routing)  
+[**Middleware**](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware)  
+[**Architecture**](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture)  
+[**Single Responsibility Principle**](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP))  
+[**Action**](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Action-Controller)  
+[**Domain**](https://github.com/samuelgfeller/slim-example-project/wiki/Domain)  
+[**Repository and Query Builder**](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder)
+
+### Features
+
+[**Logging**](https://github.com/samuelgfeller/slim-example-project/wiki/Logging)  
+[**Validation**](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)  
+[**Session and Flash**](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-Flash-messages)  
+[**Authentication**](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication)  
+[**Authorization**](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization)  
+[**Translations**](https://github.com/samuelgfeller/slim-example-project/wiki/Translations)  
+[**Mailing**](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)  
+[**Console commands**](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)  
+[**Database migrations**](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations)  
+[**Error handling**](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)  
+[**Security**](https://github.com/samuelgfeller/slim-example-project/wiki/Security)  
+[**GitHub Actions**](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions)
+
+### Testing
+
+[**Testing**](https://github.com/samuelgfeller/slim-example-project/wiki/Testing)  
+[**Writing Tests**](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)  
+[**Test Examples**](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples)
+
+
+### Frontend
+[**Template rendering**](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering)  
+[**JavaScript frontend**](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript-Frontend)  
+[**Dark theme**](https://github.com/samuelgfeller/slim-example-project/wiki/Dark-Theme)
+
+### Other
+
+[//]: # ( * [Xdebug]&#40;https://github.com/samuelgfeller/slim-example-project/wiki/Xdebug&#41;)
+[**Directory structure**](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)  
+[**Libraries and Framework**](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework)  
+[**Dev journal**](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal)  
+[**Sources of knowledge**](https://github.com/samuelgfeller/slim-example-project/wiki/Sources-of-knowledge)  
+[**Support❤️**](https://github.com/samuelgfeller/slim-example-project/wiki/Support❤️)
+
+
+
+</div>

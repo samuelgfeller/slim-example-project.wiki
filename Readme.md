@@ -8,42 +8,65 @@
 
 ## Slim Example Project
 
-This repository showcases the implementation of a simple yet robust architecture with a variety of backend and
-frontend features built using the
-[Slim 4](https://www.slimframework.com/) micro-framework.
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=coverage)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
+[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
 
-The primary goal of this project is to provide a modern codebase with a scalable structure and
-a range of practical features. These can serve as learning examples or be adapted for developing new
+This project aims to be a real-world example of a modern [Slim 4](https://www.slimframework.com/) 
+web application with a scalable structure and
+a range of practical components and features.
+
+It showcases the implementation of a simple yet robust 
+[architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture) 
+with a variety of backend and
+frontend features built using the Slim 4 micro-framework.
+
+It can serve as learning examples or be adapted for developing new
 applications.
 
-External library dependencies are kept to a minimum to facilitate maintenance and ensure long-term viability.
+External library dependencies are kept to a minimum to facilitate maintenance and ensure long-term viability. 
+
+Current best practices and modern principles are applied throughout the project. 
+Extra care was taken to follow the 
+[Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)).
+
+A detailed [**documentation**]() explains the project structure, components, design choices and features.
+
+[**Installation guide**](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
 
 ## Features
-All features were developed with an effort to ensure maximum user-friendliness. 
+All the features were developed with an effort to ensure maximum user-friendliness. 
 The frontend should be intuitive, aesthetically pleasing, minimalistic, and functional.
+The backend should be efficient and secure.
 
 This project is currently designed for non-profit organizations or foundations that require a platform
 to manage and maintain a record of communication through notes of people they assist.
 
 **Project components:**
 
-* [Authentication](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication) (login) 
-and [authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization) (permissions)
-* Account verification and [password reset](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication#password-forgotten) 
-via email link and token
-* [Request throttling](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling) - 
-protection against rapid fire and distributed brute force attacks (time throttling and captcha)
-* [Localization](https://github.com/samuelgfeller/slim-example-project/wiki/Translations) - English, German and French
+* [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
 * [Session and flash messages](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-Flash-messages)
+* [Authentication](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication) (login) 
+  and [authorization](https://github.com/samuelgfeller/slim-example-project/wiki/Authorization) (permissions)
+* Account verification and [password reset](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication#password-forgotten) 
+  via email link and token
+* [Request throttling](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling) - 
+  protection against rapid fire and distributed brute force attacks (time throttling and captcha)
+* [Localization](https://github.com/samuelgfeller/slim-example-project/wiki/Translations) - English, German and French
 * [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
 * [Template rendering](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) with native PHP syntax
-* Editing values using [`contenteditable`](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript-Frontend#contenteditable-fields)
+* [Editing values using `contenteditable`](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript-Frontend#contenteditable-fields)
 * [Dark theme](https://github.com/samuelgfeller/slim-example-project/wiki/Dark-Theme)
 * [Advanced error handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
 * [Integration & unit testing](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)
-with fixtures and data providers
+  with fixtures and data providers
 * [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations) and [seeding](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#seeding)
-
+* [Query Builder](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder)
+* [Logging](https://github.com/samuelgfeller/slim-example-project/wiki/Logging)
+* [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
+* Simple [console commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
+* [GitHub Actions](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions)
 
 **Functionalities demonstrating real-world features:**
 
