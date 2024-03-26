@@ -1,4 +1,4 @@
-[Table of contents](https://github.com/samuelgfeller/slim-example-project/wiki)  
+[Home](https://github.com/samuelgfeller/slim-example-project/wiki)  
 [Installation guide](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
 
 **Basics of this Slim app**

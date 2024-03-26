@@ -13,7 +13,7 @@ and a MariaDB or MySQL server
 installed and running on your machine.
 
 [XAMPP](https://www.apachefriends.org/download.html) is a good option to quickly set up a local
-development environment with all the necessary components.
+development environment with all the necessary parts.
 
 ### 1. Create project
 

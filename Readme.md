@@ -8,7 +8,6 @@
 
 # Slim Example Project
 
-
 [![Latest Version on Packagist](https://img.shields.io/github/release/samuelgfeller/slim-example-project.svg)](https://packagist.org/packages/odan/slim4-skeleton)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=coverage)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
@@ -24,18 +23,19 @@ It showcases the implementation of a simple yet robust
 with a variety of backend and
 frontend features built using the Slim 4 micro-framework.
 
-It can serve as learning examples or be adapted for developing new
+It can serve as learning example or be adapted for developing new
 applications.
 
 External library dependencies are kept to a minimum to facilitate maintenance and ensure long-term viability. 
 
 Current best practices and modern principles are applied throughout the project. 
 Extra care was taken to follow the 
-[Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)).
+Single Responsibility Principle ([SRP](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP))).
 
-A detailed [**documentation**]() explains the project structure, components, design choices and features.
+A detailed [**documentation**](https://github.com/samuelgfeller/slim-example-project/wiki) explains the project structure, components, design choices and features.
 
-[**Installation guide**](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
+Please read the [**installation guide**](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
+to get started.
 
 ## Features
 All the features were developed with an effort to ensure maximum user-friendliness. 
@@ -83,7 +83,7 @@ to manage and maintain a record of communication through notes of people they as
 
 
 <details>
-<summary><h2 id="demo">Demo</h2></summary>
+<summary><b>Click to see demo</b></summary>
 
 Link: [Login](https://demo.slim-example-project.samuel-gfeller.ch)  
 Usernames: `admin@user.com` | `managing-advisor@user.com` | `advisor@user.com` | `newcomer@user.com`  
@@ -158,8 +158,6 @@ and was inspired by his books, articles, tutorials and his slim
 ## Support
 Please read the [Support❤️](https://github.com/samuelgfeller/slim-example-project/wiki/Support❤️) page 
 if you value this project and want to support it.
-
-Special thanks to [JetBrains](https://jb.gg/OpenSource) for also supporting this project.
 
 ## License
 This project is licensed under the MIT Licence — see the 

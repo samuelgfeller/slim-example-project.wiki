@@ -1,7 +1,5 @@
 <div align="center">
 
-# Table of Contents
-
 [**Readme**](https://github.com/samuelgfeller/slim-example-project/wiki/Readme)  
 [**Installation guide**](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
 
