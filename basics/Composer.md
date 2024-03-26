@@ -4,7 +4,7 @@
 * [Adding dependencies](#adding-dependencies)
 * [Version of the dependencies](#version-of-the-dependencies)
 * [Install / update dependencies](#install--update-dependencies)
-* [Autoloading](#autoloading)
+* [Autoload](#autoload)
 * [Scripts](#scripts)
 
 ### Introduction
@@ -86,12 +86,12 @@ composer update
 The versions with the scheme above will be used to determine to which versions 
 the dependencies will be updated to.
 
-### Autoloading
+### Autoload
 Composer's autoload is a mechanism that automatically loads PHP classes
 (dependencies from the `vendor` folder and the project's own classes)
 without the need for manual `include` or `require` statements. It follows the
 [PSR-4](https://www.php-fig.org/psr/psr-4/) and 
-[PSR-0](https://www.php-fig.org/psr/psr-0/) standards for autoloading classes.  
+[PSR-0](https://www.php-fig.org/psr/psr-0/) standards for autoloaded classes.  
 In the `composer.json` file, the `"autoload"` section specifies the rules 
 for autoloading.
 
