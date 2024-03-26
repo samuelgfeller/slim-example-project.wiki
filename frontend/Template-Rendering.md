@@ -139,7 +139,7 @@ The most important feature missing from PHP-View is the automatic escaping of HT
 Extra care has to be taken to make sure that all outputs are escaped to prevent XSS attacks.
 
 Through composer
-[autoloading](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#Autoloading),
+[autoloading](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#autoload),
 a file with globally available functions can be created which is handy for this task.
 
 File: `config/functions.php`

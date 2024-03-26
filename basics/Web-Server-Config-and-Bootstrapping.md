@@ -52,7 +52,7 @@ Bootstrapping is the process of setting up the minimal and necessary configurati
 application to run.
 
 This involves requiring the 
-[autoloader](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#autoloading),
+[autoloader](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#autoload),
 which makes all the classes and dependencies available, 
 setting up the [dependency container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection) 
 and requiring the key `App::class` from

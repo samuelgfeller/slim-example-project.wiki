@@ -15,11 +15,11 @@ and leads to problems because everything required is basically like one huge fil
 It's complex, not modular, almost impossible to test, and tough to maintain.
 
 This is where dependency injection and the 
-[`autoloader`](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#Autoloading) 
+[`autoloader`](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#autoload) 
 come in handy. 
 
 The autoloader allows us to refer to classes via a 
-[PSR-4 alias](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#Autoloading) 
+[PSR-4 alias](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#autoload) 
  (such as `App` for `src/`) and the declared `namespace` of the class. 
 `App/Namespace/Classname` for example.  
 Instead of using the fully qualified name in the code (which includes the namespace and the class name),

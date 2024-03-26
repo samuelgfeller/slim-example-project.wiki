@@ -187,15 +187,12 @@ each function should be extracted into its own class if it grows big with sophis
 
 To reduce cyclomatic complexity, they can also be split into smaller functions.
 
-This project still holds the permission verifier methods for the different CRUD operations 
-in the same class.
-
 ### Permission verifier
 
 The permission verifiers are is in the [Domain](https://github.com/samuelgfeller/slim-example-project/wiki/Domain) 
 layer which must not have access to the session, but they need to know the role of 
 the authenticated user.
-It's the task of the `UserNetworkSessionDataMiddleware` to retrieve and store the authenticated user id
+It's the task of the [`UserNetworkSessionDataMiddleware`]() to retrieve and store the authenticated user id
 in the `UserNetworkSessionData` DTO which is
 [injected](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
 into the constructor of the permission verifier classes.

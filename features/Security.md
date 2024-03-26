@@ -85,7 +85,7 @@ by the browser and not interpreted as HTML or JavaScript.
 Every value rendered in the
 [template renderer](https://github.com/samuelgfeller/slim-example-project/wiki/Template-Rendering) templates
 has to be escaped with the
-[autoloaded](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#Autoloading)
+[autoloaded](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#autoload)
 global function `html()`.
 
 **Function declaration**  
