@@ -378,7 +378,7 @@ that makes the gettext translation. The translated strings are returned as JSON.
 
 namespace App\Application\Action\Common;
 
-use App\Application\Renderer\JsonEncoder;
+use App\Application\Responder\JsonEncoder;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 

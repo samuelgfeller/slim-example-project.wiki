@@ -1,6 +1,5 @@
 * [Slim Example Project](#slim-example-project)
 * [Features](#features)
-* [Demo](#demo)
 * [Motivation to create this project](#motivation-to-create-this-project)
 * [Disclaimer](#disclaimer)
 * [Support](#support)

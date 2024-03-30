@@ -2,7 +2,7 @@
 [Installation guide](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
 
 **Basics of this Slim app**
- * [Composer setup](https://github.com/samuelgfeller/slim-example-project/wiki/Composer)
+ * [Composer](https://github.com/samuelgfeller/slim-example-project/wiki/Composer)
  * [Web Server config and Bootstrapping](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping)
  * [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
  * [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration)
@@ -27,6 +27,8 @@
  * [Error handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
  * [Security](https://github.com/samuelgfeller/slim-example-project/wiki/Security)
  * [GitHub Actions](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions)
+ * [Coding standards fixer](https://github.com/samuelgfeller/slim-example-project/wiki/Coding-Standards-Fixer)
+ * [PHPStan static code analysis](https://github.com/samuelgfeller/slim-example-project/wiki/PHPStan-Static-Code-Analysis)
 
 **Testing**
  * [Testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing)

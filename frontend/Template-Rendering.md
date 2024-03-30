@@ -666,7 +666,7 @@ The backend does not only respond with rendered PHP templates.
 Ajax calls, for instance, expect JSON responses. Other actions might 
 require a redirection to another page.
 
-The folder `src/Application/Renderer` contains classes that handle the different response types.
+The folder `src/Application/Responder` contains classes that handle the different response types.
 
 * Template renderer
 * JSON encoder
@@ -684,12 +684,12 @@ errors](https://github.com/samuelgfeller/slim-example-project/wiki/Validation#va
 and [security exceptions](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling).
 
 <details>
-<summary>File: <code>src/Application/Renderer/TemplateRenderer.php</code></summary>
+<summary>File: <code>src/Application/Responder/TemplateRenderer.php</code></summary>
 
 ```php
 <?php
 
-namespace App\Application\Renderer;
+namespace App\Application\Responder;
 
 use App\Domain\Security\Exception\SecurityException;
 use App\Domain\Validation\ValidationException;
@@ -759,12 +759,12 @@ When Actions should return a JSON response, the `JsonEncoder` can be used to enc
 the response.
 
 <details>
-<summary>File: <code>src/Application/Renderer/JsonEncoder.php</code></summary>
+<summary>File: <code>src/Application/Responder/JsonEncoder.php</code></summary>
 
 ```php
 <?php
 
-namespace App\Application\Renderer;
+namespace App\Application\Responder;
 
 use Psr\Http\Message\ResponseInterface;
 
@@ -793,12 +793,12 @@ or route name which redirects the client to the given destination.
 
 <details>
 
-<summary>File: <code>src/Application/Renderer/RedirectHandler.php</code></summary>
+<summary>File: <code>src/Application/Responder/RedirectHandler.php</code></summary>
 
 ```php
 <?php
 
-namespace App\Application\Renderer;
+namespace App\Application\Responder;
 
 use Psr\Http\Message\ResponseInterface;
 use Slim\Interfaces\RouteParserInterface;

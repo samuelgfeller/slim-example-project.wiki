@@ -377,14 +377,14 @@ class TemplateSeeder extends AbstractSeed
      */
     public function run(): void
     {
-        $data = [
+        $rows = [
             [
                 // 'field' => 'value',
             ],
         ];
 
         $table = $this->table('table_name');
-        $table->insert($data)->saveData();
+        $table->insert($rows)->saveData();
     }
 }
 ```

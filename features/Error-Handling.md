@@ -156,6 +156,8 @@ $settings['error'] = [
     'display_error_details' => false,
     'log_errors' => true,
     'log_error_details' => true,
+    // When true, the error response will be in json format for requests with content type application/json
+    'json_error_response' => false,
 ];
 ```
 
@@ -461,30 +463,27 @@ instance of `ErrorException` because that would mean it's a warning / notice, an
 it's already logged in the `NonFatalErrorHandlerMiddleware`.
 
 Then, it checks if the script is called via the command line.
-If it's the case, the error probably occurred during testing and PHPUnit
-has its [own error handler](https://docs.phpunit.de/en/10.5/error-handling.html)
+If it's the case, the error probably occurred during testing, and PHPUnit
+has its [own error handler](https://docs.phpunit.de/en/11.0/error-handling.html)
 that is more suitable for the console as it supports syntax highlighting and
 a stack trace with hyperlinks.
 Therefore, the exception that's caught is thrown so that the PHPUnit error handler can
 handle it.
 The logger should be [disabled](https://github.com/samuelgfeller/slim-example-project/wiki/Logging#disabling-logging-for-testing) 
-in the testing configuration, so the error is not logged.
+for the entire application in the testing configuration, so the error isn't logged.
 
-[//]: # (If the script is not called via the command line, the error should be displayed in the browser.)
+After that, the response is created and returned as JSON or rendered as an HTML page.
 
-After that, the response is created and rendered.
+If the configuration value `json_error_response` is `true` and the request is of type JSON,
+the error details are returned in the JSON format. 
+Else, the error details are rendered in an HTML page. 
 
-There are two ways the error can be displayed.
-Either with the error details in dev mode or a generic error page that keeps things vague.
+When the configuration value `display_error_details` is `true`, the error details
+(error message and stack trace) are rendered in the HTML template or included in the JSON response.
 
-This is determined by the `display_error_details` config value passed as an argument
-to the `__invoke` method from the `ErrorMiddleware`.
-
-If `$displayErrorDetails` is `true`, the `DefaultErrorHandler` builds
-the attribute array containing the error details and then renders the error details template.
-
-If `$displayErrorDetails` is `false`, a generic error page is rendered with the status code
-and reason phrase (e.g. *500 Internal Error* or *404 Not found* ).
+If `$displayErrorDetails` is `false`, a generic error page is displayed 
+or added to the JSON response containing only the status code
+and reason phrase (e.g. *500 Internal Error* or *404 Not found*).
 
 File: `src/Application/ErrorHandler/DefaultErrorHandler.php`
 
@@ -494,6 +493,7 @@ File: `src/Application/ErrorHandler/DefaultErrorHandler.php`
 namespace App\Application\ErrorHandler;
 
 use App\Domain\Validation\ValidationException;
+use App\Infrastructure\Utility\Settings;
 use Fig\Http\Message\StatusCodeInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -501,23 +501,34 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use Selective\BasePath\BasePathDetector;
 use Slim\Exception\HttpException;
+use Slim\Interfaces\ErrorHandlerInterface;
 use Slim\Views\PhpRenderer;
 use Throwable;
 
-final readonly class DefaultErrorHandler
+final readonly class DefaultErrorHandler implements ErrorHandlerInterface
 {
     private string $fileSystemPath;
+    private bool $jsonErrorResponse;
 
     public function __construct(
         private PhpRenderer $phpRenderer,
         private ResponseFactoryInterface $responseFactory,
         private LoggerInterface $logger,
+        private Settings $settings,
     ) {
         // The filesystem path to the project root folder will be removed in the error details page
         $this->fileSystemPath = 'C:\xampp\htdocs\\';
+        // Return json error response if request is of type json
+        $this->jsonErrorResponse = $this->settings->get('error')['json_error_response'] ?? true;
     }
 
     /**
+     * @param ServerRequestInterface $request
+     * @param Throwable $exception
+     * @param bool $displayErrorDetails
+     * @param bool $logErrors
+     * @param bool $logErrorDetails
+     *
      * @throws Throwable
      * @throws \ErrorException
      */
@@ -556,14 +567,14 @@ final readonly class DefaultErrorHandler
             if ($exception instanceof \PDOException && str_contains($exception->getMessage(), 'Column not found')) {
                 echo "Column not existing. Try running `composer schema:generate` in the console and run tests again. \n";
             }
-            
-            // Restore the previous error handler when the exception has been thrown to satisfy PHPUnit v11.
+
+            // Restore previous error handler when the exception has been thrown to satisfy PHPUnit v11
             // It is restored in the post-processing of the NonFatalErrorHandlerMiddleware, but the code doesn't
             // reach it when there's an exception (especially needed for tests expecting an exception).
-            // Related pull request: https://github.com/sebastianbergmann/phpunit/pull/5619
+            // Related PR: https://github.com/sebastianbergmann/phpunit/pull/5619
             restore_error_handler();
-            
-            // The exception is thrown to have the standard behaviour (important for testing)
+
+            // The exception is thrown to have the standard behaviour (important for testing).
             throw $exception;
         }
 
@@ -576,29 +587,56 @@ final readonly class DefaultErrorHandler
         // Reason phrase is the text that describes the status code e.g. 404 => Not found
         $reasonPhrase = $response->getReasonPhrase();
 
+        // If it's a HttpException it's safe to show the error message to the user
+        $exceptionMessage = $exception instanceof HttpException ? $exception->getMessage() : null;
+
+        // If the request is JSON and json error response is enabled, return a JSON response with the exception details
+        if ($this->jsonErrorResponse === true &&
+            str_contains($request->getHeaderLine('Content-Type'), 'application/json')
+        ) {
+            // If $displayErrorDetails is true, return exception details in json
+            if ($displayErrorDetails === true) {
+                $jsonErrorResponse = [
+                    'status' => $statusCode,
+                    'message' => $exception->getMessage(),
+                    'file' => $exception->getFile(),
+                    'line' => $exception->getLine(),
+                    'trace' => $exception->getTrace(),
+                ];
+            } else {
+                $jsonErrorResponse = [
+                    'status' => $statusCode,
+                    'message' => $exceptionMessage ?? 'An error occurred',
+                ];
+            }
+
+            $response = $response->withHeader('Content-Type', 'application/json');
+            $response->getBody()->write(json_encode($jsonErrorResponse, JSON_PARTIAL_OUTPUT_ON_ERROR));
+
+            return $response;
+        }
+
         $phpRendererAttributes['statusCode'] = $statusCode;
         $phpRendererAttributes['reasonPhrase'] = $reasonPhrase;
+        $phpRendererAttributes['exceptionMessage'] = $exceptionMessage;
+        $exceptionDetailsAttributes = $this->getExceptionDetailsAttributes($exception);
 
         // If $displayErrorDetails is true, display exception details
         if ($displayErrorDetails === true) {
             // Add exception details to template attributes
             $phpRendererAttributes = array_merge(
                 $phpRendererAttributes,
-                $this->getExceptionDetailsAttributes($exception)
+                $exceptionDetailsAttributes
             );
             // The error-details template does not include the default layout,
             // so the base path to the project root folder is required to load assets
             $phpRendererAttributes['basePath'] = (new BasePathDetector($request->getServerParams()))->getBasePath();
+
             // Render template if the template path fails, the default webserver exception is shown
             return $this->phpRenderer->render($response, 'error/error-details.html.php', $phpRendererAttributes);
         }
 
         // Display generic error page
-        // If it's a HttpException it's safe to show the error message to the user
-        $exceptionMessage = $exception instanceof HttpException ? $exception->getMessage() : null;
-        $phpRendererAttributes['exceptionMessage'] = $exceptionMessage;
-
-        // Render template
         return $this->phpRenderer->render($response, 'error/error-page.html.php', $phpRendererAttributes);
     }
 
@@ -606,6 +644,7 @@ final readonly class DefaultErrorHandler
      * Determine http status code.
      *
      * @param Throwable $exception The exception
+     *
      * @return int The http code
      */
     private function getHttpStatusCode(Throwable $exception): int
@@ -634,6 +673,7 @@ final readonly class DefaultErrorHandler
      * Build the attribute array for the detailed error page.
      *
      * @param Throwable $exception
+     *
      * @return array
      */
     private function getExceptionDetailsAttributes(Throwable $exception): array
@@ -712,6 +752,7 @@ final readonly class DefaultErrorHandler
      * This function returns the argument as a string.
      *
      * @param mixed $argument
+     *
      * @return string
      */
     private function getTraceArgumentAsString(mixed $argument): string
@@ -735,6 +776,7 @@ final readonly class DefaultErrorHandler
                     $result[$key] = $value;
                 }
             }
+
             // Return the array converted to a string using var_export
             return var_export($result, true);
         }
@@ -747,8 +789,9 @@ final readonly class DefaultErrorHandler
      * Convert the given argument to a string not longer than 15 chars
      * except if it's a file or a class name.
      *
-     * @param mixed $argument The variable to be converted to a string.
-     * @return string The string representation of the variable.
+     * @param mixed $argument the variable to be converted to a string
+     *
+     * @return string the string representation of the variable
      */
     private function getTraceArgumentAsTruncatedString(mixed $argument): string
     {
@@ -786,6 +829,7 @@ final readonly class DefaultErrorHandler
      * If a string is 'App\Domain\Example\Class', this function returns 'Class'.
      *
      * @param string $string
+     *
      * @return string
      */
     private function removeEverythingBeforeLastBackslash(string $string): string

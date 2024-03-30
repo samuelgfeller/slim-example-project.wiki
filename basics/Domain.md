@@ -15,7 +15,7 @@
 The Domain is the
 [center layer](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture#domain)
 and contains the core business logic of the application.  
-It makes all the calculation and coordinates with the infrastructure's database
+It makes all the calculation and coordinates with the infrastructure's database 
 [repositories](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder)
 and other adapters such as the
 [mailer](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing) before returning to the
@@ -364,8 +364,8 @@ return function (App $app) {
 
     // ... middlewares that need the session or UserNetworkSessionData
 
-    // Retrieve and store ip address, user agent and user id (has to be BEFORE SessionStartMiddleware as it is using it
-    // but after any middleware that needs UserNetworkSessionData)
+    // Retrieve and store ip address, user agent and user id (has to be BEFORE SessionStartMiddleware as 
+    // it is using it but after any middleware that needs UserNetworkSessionData)
     $app->add(\App\Application\Middleware\UserNetworkSessionDataMiddleware::class);
 
     // Has to be after every middleware that needs a started session (LIFO)

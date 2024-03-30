@@ -40,7 +40,7 @@ $settings['db']['database'] = 'my_database_name';
 ```
 After that, create a separate test database and update the `config/env/env.test.php` file with its
 name. The name must contain the word "test" as a safety measure to prevent accidentally truncating 
-the development database:
+the development database while testing:
 ```php
 $settings['db']['database'] = 'my_database_name_test';
 ```

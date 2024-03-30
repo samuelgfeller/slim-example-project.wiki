@@ -171,7 +171,7 @@ with the `LoginVerifier` service and if they are, creating the session for the u
 File: `src/Application/Action/LoginSubmitAction.php`
 
 ```php
-use App\Application\Renderer\RedirectHandler;
+use App\Application\Responder\RedirectHandler;
 use Odan\Session\SessionInterface;
 use App\Domain\Authentication\Service\LoginVerifier;
 use Odan\Session\SessionManagerInterface;
@@ -350,7 +350,7 @@ File: `src/Application/Action/Authentication/Ajax/PasswordForgottenEmailSubmitAc
 
 namespace App\Application\Action\Authentication\Ajax;
 
-use App\Application\Renderer\RedirectHandler;
+use App\Application\Responder\RedirectHandler;
 use App\Domain\Authentication\Service\PasswordRecoveryEmailSender;
 use App\Domain\Exception\DomainRecordNotFoundException;
 use App\Domain\Security\Exception\SecurityException;
@@ -544,7 +544,7 @@ File: `src/Application/Action/Authentication/Page/PasswordResetPageAction.php`
 
 namespace App\Application\Action\Authentication\Page;
 
-use App\Application\Renderer\TemplateRenderer;
+use App\Application\Responder\TemplateRenderer;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -593,7 +593,7 @@ File: `src/Application/Action/Authentication/Ajax/NewPasswordResetSubmitAction.p
 
 namespace App\Application\Action\Authentication\Ajax;
 
-use App\Application\Renderer\RedirectHandler;
+use App\Application\Responder\RedirectHandler;
 use App\Domain\Authentication\Exception\InvalidTokenException;
 use App\Domain\Authentication\Service\PasswordResetterWithToken;
 use App\Domain\Validation\ValidationException;
