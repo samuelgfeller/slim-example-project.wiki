@@ -23,7 +23,7 @@ The configuration of PHP-CS-Fixer is done in the `.cs.php` file in the root dire
 This file contains all the rules that PHP-CS-Fixer should follow when fixing the code.
 
 ### Configuration file
-The list of all the available can be found on the website: 
+The list of all the available can be found in the documentation: 
 [List of Available Rules](https://cs.symfony.com/doc/rules/index.html).
 
 File: `.cs.php`

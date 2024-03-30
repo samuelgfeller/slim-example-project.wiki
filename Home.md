@@ -53,7 +53,7 @@
 [**Directory structure**](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)  
 [**Libraries and Framework**](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework)  
 [**Naming convention**](https://github.com/samuelgfeller/slim-example-project/wiki/Naming-Convention)  
-[**Dev journal**](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal)  
+[**Dev journal**](https://github.com/samuelgfeller/slim-example-project/wiki/Dev-journal)   
 [**Sources of knowledge**](https://github.com/samuelgfeller/slim-example-project/wiki/Sources-of-knowledge)  
 [**Support❤️**](https://github.com/samuelgfeller/slim-example-project/wiki/Support❤️)
 

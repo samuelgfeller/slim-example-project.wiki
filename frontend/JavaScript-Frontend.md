@@ -24,7 +24,8 @@
   
 # Introduction
 
-To keep the project as simple and lightweight as possible, it is not dependent on any
+To keep the [slim-example-project](https://github.com/samuelgfeller/slim-example-project) 
+as simple and lightweight as possible, it is not dependent on any
 JavaScript framework or library.    
 
 The frontend is built with vanilla JavaScript and ES6 modules.

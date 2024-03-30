@@ -103,7 +103,8 @@ clean codebase and excellent documentation is
 So the first dependency is `slim/slim`
 
 ### Libraries
-These are the libraries that I feel bring significant value to the project:
+These are the libraries that I feel bring significant value to the 
+[slim-example-project](https://github.com/samuelgfeller/slim-example-project):
 
 #### Logger `monolog/monolog`
 The go-to logging library for PHP is Monolog. It would make little sense to develop

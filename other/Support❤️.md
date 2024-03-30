@@ -4,13 +4,14 @@ through documentation and open source code.
 If it can help at least someone not having to go through the same steep
 learning curve that I had to, I consider this project as a success.
 
-I have never sought monetary compensation for my work, and this remains my stance.
+I have never sought monetary compensation for my open source work, and this remains my stance.
 
 However, I have set up a [ko-fi](https://ko-fi.com/samuelgfeller) page to accept donations.
 The development of this project and the creation of its documentation have been a full-time 
 job for several years, without source of income.   
-I also invested a significant number of my own funds to hire an expert, Daniel Opitz, to 
-review the codebase and provide feedback to enhance the project.
+I also invested significantly from my own funds to hire an expert, Daniel Opitz, to 
+review the codebase and provide feedback on the 
+[slim-example-project](https://github.com/samuelgfeller/slim-example-project).
 
 As a result, finances have become strained, and even modest donations can make a significant impact.
 
