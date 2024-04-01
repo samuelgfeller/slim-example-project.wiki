@@ -80,12 +80,15 @@ The `APP_ENV` environment variable for the GitHub Actions Build test is set in t
 File: `.github/workflows/build.yml`
 ```yaml
 # ...
-env:
-  APP_ENV: github
-  
+
 jobs:
   run:
-    # ...
+    steps:
+      - name: Run test suite
+        run: composer test:coverage
+        env:
+          APP_ENV: github
+          PHP_CS_FIXER_IGNORE_ENV: 1
 ```
 
 ### How configuration values are loaded

@@ -87,7 +87,7 @@ feature will take care of injecting `UserValidator` and `UserCreatorRepository` 
 `UserCreator` instance.
 
 ### Manual configuration
-The class `QueryFactory` that is used by the repositories to create SQL queries uses
+The class `QueryFactory` that is used by the [slim-example-project]() and [slim-api-starter]() to create SQL queries uses
 the `cakephp/databse` `Connection` class for the connection to the database:
 
 ```php

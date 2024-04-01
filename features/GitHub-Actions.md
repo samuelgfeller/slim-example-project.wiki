@@ -36,8 +36,16 @@ to load the values of this file, the `APP_ENV` environment
 variable has to be set in the workflow file.
 
 ```yaml
-env:
-  APP_ENV: github
+# ...
+
+jobs:
+  run:
+    steps:
+      - name: Run test suite
+        run: composer test:coverage
+        env:
+          APP_ENV: github
+          PHP_CS_FIXER_IGNORE_ENV: 1
 ```
 
 In addition to the GitHub Actions configuration values, 
@@ -95,9 +103,6 @@ on:
       - develop
   pull_request:
     types: [ opened, synchronize, reopened ]
-
-env:
-  APP_ENV: github
 
 jobs:
   run:
@@ -171,6 +176,7 @@ jobs:
       - name: Run test suite
         run: composer test:coverage
         env:
+          APP_ENV: github          
           PHP_CS_FIXER_IGNORE_ENV: 1
 
       - name: SonarCloud Scan
