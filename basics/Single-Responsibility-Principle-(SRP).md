@@ -5,7 +5,9 @@
 
 ### Introduction
 
-The [slim-example-project](https://github.com/samuelgfeller/slim-example-project), strives to follow the five 
+The [slim-example-project](https://github.com/samuelgfeller/slim-example-project), the
+[slim-api-starter](https://github.com/samuelgfeller/slim-api-starter) and the 
+[slim-starter](https://github.com/samuelgfeller/slim-starter) strive to follow the five 
 [SOLID](https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design) 
 principles, and the first one is the [Single Responsibility Principle](https://en.wikipedia.org/wiki/Single_responsibility_principle). 
 It states that a class should have only one reason to change and only a single responsibility. 
