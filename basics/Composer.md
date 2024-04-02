@@ -150,7 +150,7 @@ This is an example of a set of scripts:
     "@add-migrations-to-git"
   ],
   "test": "php ./vendor/bin/phpunit --configuration phpunit.xml --do-not-cache-result --colors=always",
-  "test:coverage": "vendor/bin/phpunit --coverage-clover=coverage.xml",
+  "test:coverage": "php -d xdebug.mode=coverage -r \"require 'vendor/bin/phpunit';\" -- --configuration phpunit.xml --do-not-cache-result --colors=always --coverage-clover build/logs/clover.xml --coverage-html build/coverage",
   "cs:check": "php-cs-fixer fix --dry-run --format=txt --verbose --diff --config=.cs.php --ansi",
   "cs:fix": "php-cs-fixer fix --config=.cs.php --ansi --verbose",
   "migration:create": "phinx create -c config/env/env.phinx.php --ansi",

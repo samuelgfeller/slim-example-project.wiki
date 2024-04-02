@@ -32,8 +32,10 @@ For example, a page request may expect an HTML response, while an Ajax request a
 JSON response or after for instance a login request, a redirect may be expected.
 
 To take this weight off the action, different responders take over the job of building the
-HTTP Response in the desired format. This project currently implements three responders:
-* `JsonResponder.php`  for Ajax requests
+HTTP Response in the desired format.  
+The [slim-example-project](https://github.com/samuelgfeller/slim-example-project) currently 
+implements three responders:  
+* `JsonResponder.php`  for Ajax or API calls
 * `RedirectHandler.php` for redirects
 * `TemplateRenderer.php` for page requests where PHP-View templates are rendered 
 

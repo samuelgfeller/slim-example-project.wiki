@@ -85,7 +85,7 @@ jobs:
   run:
     steps:
       - name: Run test suite
-        run: composer test:coverage
+        run: composer test
         env:
           APP_ENV: github
           PHP_CS_FIXER_IGNORE_ENV: 1

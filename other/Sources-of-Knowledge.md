@@ -1,4 +1,3 @@
-## Sources of knowledge
 These were the main sources of knowledge that helped me to build this project.
 
 ### Knowledgebase

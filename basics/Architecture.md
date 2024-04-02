@@ -17,7 +17,10 @@ The task of each layer is clearly defined, what it needs as parameters and what 
 There are multiple ways to structure a system, and every article on the internet seems to 
 describe layers with similar names in totally different ways.
 
-This project uses three main layers inspired by the Domain Driven Design (DDD): 
+The [slim-example-project](https://github.com/samuelgfeller/slim-example-project), 
+[slim-api-starter](https://github.com/samuelgfeller/slim-api-starter) and 
+[slim-starter](https://github.com/samuelgfeller/slim-starter),
+use three main layers inspired by the Domain Driven Design (DDD): 
 Application, Domain and Infrastructure.
 
 ### Application
@@ -106,11 +109,11 @@ The directory structure of before would look like this now:
 
 Components of the Application layer such as Actions could also be present in each of the slices, 
 but I have made the design choice to keep this whole layer separate in its own 
-`src/Application` folder for now.  
+`src/Application` folder.  
 This is to distinguish the components of that layer very clearly.    
 
-See [here](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure) for 
-the entire directory structure of this project.
+The [Directory-Structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure) 
+contains an overview of the folder structure.
 
 ### Flowchart
 ![image](https://github.com/samuelgfeller/slim-example-project/assets/31797204/f7fa445c-b35c-43b4-914c-b97aff485897)

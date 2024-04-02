@@ -755,11 +755,11 @@ final readonly class TemplateRenderer
 
 ### JSON encoder
 
-When Actions should return a JSON response, the `JsonEncoder` can be used to encode the data and add it to
+When Actions should return a JSON response, the `JsonResponder` can be used to encode the data and add it to
 the response.
 
 <details>
-<summary>File: <code>src/Application/Responder/JsonEncoder.php</code></summary>
+<summary>File: <code>src/Application/Responder/JsonResponder.php</code></summary>
 
 ```php
 <?php
@@ -768,7 +768,7 @@ namespace App\Application\Responder;
 
 use Psr\Http\Message\ResponseInterface;
 
-final readonly class JsonEncoder
+final readonly class JsonResponder
 {
 
     public function encodeAndAddToResponse(

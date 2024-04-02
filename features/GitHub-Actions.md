@@ -3,11 +3,12 @@
 * [GitHub env configuration](#github-env-configuration)
 * [Secret configuration](#secret-configuration)
 * [Build testing](#build-testing)
+* [Continuous integration with Scrutinizer](#continuous-integration-with-scrutinizer)
 * [Deploying to server](#deploying-to-server)
 
 ## Introduction
 [GitHub Actions](https://docs.github.com/en/actions) is very practical
-for Continuous Integration.
+for Continuous Integration and Deployment.
 It automates tasks such as building the application, running tests and deploying the code.
 
 Automating these tasks not only makes life easier, but also reduces the risk for potentially
@@ -42,7 +43,7 @@ jobs:
   run:
     steps:
       - name: Run test suite
-        run: composer test:coverage
+        run: composer test
         env:
           APP_ENV: github
           PHP_CS_FIXER_IGNORE_ENV: 1
@@ -82,13 +83,6 @@ With the following workflow file `build.yml`,
 the application is built, and the tests are run on every push to the `master` or `develop` branch
 as well as on every pull request to these branches.
 
-For a more extended quality and security analysis, I recommend using a cloud-based code
-review tool that detects bugs, vulnerabilities, code smells and makes coverage reports.
-There are many great services, and most are free for open source projects
-(e.g. [Scrutinizer](https://scrutinizer-ci.com/) and [Code Climate](https://codeclimate.com/)). 
-
-With this project, I'm using [SonarCloud](https://sonarcloud.io/).
-
 The `matrix` section defines the different variables that are used in the workflow.  
 They can be accessed with `${{ matrix.variable-name }}`.
 
@@ -104,6 +98,10 @@ on:
   pull_request:
     types: [ opened, synchronize, reopened ]
 
+env:
+  # Set APP_ENV to 'github' so that settings.php loads the correct configuration for database migrations and testing
+  APP_ENV: github
+  
 jobs:
   run:
     runs-on: ${{ matrix.operating-system }}
@@ -155,7 +153,7 @@ jobs:
       - name: Check MySQL variables
         run: mysql -uroot -proot -e "SHOW VARIABLES LIKE 'version%';"
 
-      - name: Set MySQL timezone to swiss time
+      - name: Set MySQL timezone to swiss time # Change to your timezone
         run: mysql -uroot -proot -e "SET GLOBAL time_zone = '+01:00';"
 
       - name: Create database
@@ -176,15 +174,104 @@ jobs:
       - name: Run test suite
         run: composer test:coverage
         env:
-          APP_ENV: github          
           PHP_CS_FIXER_IGNORE_ENV: 1
-
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 ```
+
+## Continuous integration with Scrutinizer
+For a more extended quality and security analysis, I recommend using a cloud-based code
+review tool that detects bugs, vulnerabilities, code smells and makes coverage reports.
+There are many great services, and most are free for open source projects
+(e.g. [Code Climate](https://codeclimate.com/), [Codacy](https://www.codacy.com/) etc.). 
+
+Below is a guide on how to set up [Scrutinizer](https://scrutinizer-ci.com/) for open source projects.
+
+### Scrutinizer local config
+The database name and credentials used by Scrutinizer (defined in the settings below) must be 
+set in the `config/env/env.scrutinizer.php` file.  
+
+File: `config/env/env.scrutinizer.php`
+```php
+<?php
+
+// Include testing configuration. Must be "require" and not require_once
+require __DIR__ . '/env.test.php';
+
+// Database
+$settings['db']['host'] = '127.0.0.1';
+$settings['db']['database'] = 'slim_example_project_test'; // replace with your test database name
+$settings['db']['username'] = 'root';
+$settings['db']['password'] = '';
+```
+
+The `.scrutinizer.yml` file (below) sets the `APP_ENV` to 'scrutinizer' which means that 
+the `env.scrutinizer.php` file will be loaded when building the settings array in 
+`config/settings.php` 
+([How configuration values are loaded](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#how-configuration-values-are-loaded)).  
+
+### Scrutinizer settings
+The Scrutinizer settings file `.scrutinizer.yml` stored in the project root folder 
+defines the build configuration.   
+Replace the database name with the name of your test database as specified in `config/env/env.scrutinizer.php`.
+
+The `composer test:coverage` shortcut command has to be defined in the
+[`scripts` section]((https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)) 
+of the `composer.json` file with the coverage report path matching the one
+defined in the Scrutinizer settings.
+
+File: `.scrutinizer.yml`
+```yaml
+filter:
+  paths: [ "src/*" ]
+  excluded_paths: [ "vendor/*", "tests/*", "resources/", "public/", ]
+
+checks:
+  php:
+    code_rating: true
+    duplication: true
+
+tools:
+  external_code_coverage: false
+
+build:
+  services:
+    mysql: 8.0.29
+  environment:
+    php:
+      version: 8.2
+      ini:
+        xdebug.mode: coverage
+    mysql: 5.7
+    node: false
+    postgresql: false
+    mongodb: false
+    elasticsearch: false
+    redis: false
+    memcached: false
+    neo4j: false
+    rabbitmq: false
+    variables:
+      APP_ENV: 'scrutinizer'
+  nodes:
+    analysis:
+      tests:
+        override:
+          - php-scrutinizer-run
+  dependencies:
+    before:
+      - composer self-update
+      - mysql -uroot -e "CREATE DATABASE IF NOT EXISTS slim_example_project_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+  tests:
+    before:
+      - command: composer test:coverage
+        coverage:
+          file: 'build/logs/clover.xml'
+          format: 'clover'
+```
+
+Now this file can be pushed to the repository and the project registered on the Scrutinizer website.
+
+1. Create an [account](https://scrutinizer-ci.com/sign-up).
+2. Add your repository.
 
 ## Deploying to server
 
@@ -209,7 +296,7 @@ name: 🚀 Deployment
 # Only trigger, when the build workflow is done
 on:
   workflow_run:
-    workflows: [ "🧪 Build test" ]
+    workflows: [ "🧪 Build test" ] # Replace with the name of the build workflow
     types:
       - completed
 jobs:

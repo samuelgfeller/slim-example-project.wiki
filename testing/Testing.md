@@ -7,6 +7,7 @@
   * [Test setup with Traits](#test-setup-with-traits)
     * [Setup and Teardown](#setup-and-teardown)
     * [Helper Traits](#helper-traits)
+* [Running tests](#running-tests)
 
 Automated testing is essential when developing and maintaining software because
 it allows catching bugs early and greatly increase the confidence that the application
@@ -80,3 +81,22 @@ The tests are located in the `tests` directory with the following structure:
 
 Documentation about configuration and test setup can be found
 in [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#initialization).
+
+## Running tests
+Most IDEs have built-in support for running tests, but they can also be run from the command line.
+The following command shortcut is defined in the 
+[`scripts` section](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts) 
+of the `composer.json` file:
+
+```bash
+composer test
+```
+
+### Continuous Integration
+To run the tests automatically when pushing, [GitHub Actions](https://docs.github.com/en/actions) 
+can be used in combination with tools like
+[Scrutinizer](https://scrutinizer-ci.com/) or [Codecov](https://codecov.io/) to get 
+insights into the code quality.
+
+For more information, consult the
+[GitHub Actions guide](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions).
