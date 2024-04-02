@@ -181,7 +181,7 @@ jobs:
 For a more extended quality and security analysis, I recommend using a cloud-based code
 review tool that detects bugs, vulnerabilities, code smells and makes coverage reports.
 There are many great services, and most are free for open source projects
-(e.g. [Code Climate](https://codeclimate.com/), [Codacy](https://www.codacy.com/) etc.). 
+(e.g. [Code Climate](https://codeclimate.com/), [Codacy](https://www.codacy.com/), [SonarCloud](https://www.sonarsource.com/products/sonarcloud/) etc.). 
 
 Below is a guide on how to set up [Scrutinizer](https://scrutinizer-ci.com/) for open source projects.
 

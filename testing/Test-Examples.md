@@ -12,7 +12,8 @@
 # Test Concept
 
 This is a very minimal test concept covering the most frequent use case of the project.
-It is not meant to be exhaustive but to give a general idea of how this project is tested.
+It is not meant to be exhaustive but to give a general idea of how the
+[slim-example-project](https://github.com/samuelgfeller/slim-example-project) is tested.
 
 * Page actions
     * Authenticated page load

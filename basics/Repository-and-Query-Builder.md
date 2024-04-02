@@ -31,7 +31,8 @@ the data and provide a simplified interface to the rest of the application.
 
 ## Naming repositories
 
-Just like every component of this project, repositories should follow the
+Just like every component of the [slim-example-project](https://github.com/samuelgfeller/slim-example-project),
+repositories should follow the
 [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)).  
 For every service class that needs access to an external data source, a repository
 has to exist.
@@ -83,7 +84,7 @@ final readonly class ClientCreatorRepository
 
 # Database Access with the CakePHP Query Builder
 
-For security reasons, a query builder is used in this project for database access.
+For security reasons, it's highly recommended to use a query builder for database access.
 
 CakePHP's `cakephp/database` library offers an efficient query builder with user-friendly interfaces.
 

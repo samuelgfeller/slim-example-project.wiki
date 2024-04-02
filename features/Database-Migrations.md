@@ -26,19 +26,20 @@ changes and apply them to the database of other environments.
 
 Every set of changes is stored in a "migration" PHP file.
 
-This project uses the [phinx](https://phinx.org/) migration library which is framework-independent, 
+The [phinx](https://phinx.org/) migration library is framework-independent, 
 straightforward, uses pure PHP and SQL and has a great 
 [documentation](https://book.cakephp.org/phinx/0/en/index.html).
 
 With phinx, the migrations have to be created manually, and there is no command that automatically creates
 them from a previous database schema or migration file.
 
-For this reason, I use the library 
+For this reason, the library 
 [`odan/phinx-migrations-generator`](https://github.com/odan/phinx-migrations-generator)
-which can generate migration files by comparing the current database with 
+comes in handy. 
+It can help generate migration files by comparing the current database with 
 the schema information from the previous version.
 
-This is the only required dependency, it automatically installs phinx as well. 
+This is the only required dependency, it automatically installs phinx too. 
 ```bash
 composer require odan/phinx-migrations-generator --dev
 ```
@@ -402,7 +403,7 @@ To run all seeders, the following command is used:
 ```bash
 php vendor/bin/phinx seed:run -c config/env/env.phinx.php
 ```
-Or the composer script:
+Or the composer [script](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts):
 ```bash
 composer seed
 ```
@@ -414,10 +415,4 @@ This will run the seeders in the order they are specified.
 
 ```bash
 php vendor/bin/phinx seed:run -c config/env/env.phinx.php -s NameOfTheSeeder -s SecondSeeder
-```
-
-To insert the minimal required default data for this project to be able to log in and
-create clients, the following command is used:
-```bash
-composer seed:minimal
 ```

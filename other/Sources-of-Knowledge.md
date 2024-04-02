@@ -1,4 +1,5 @@
-These were the main sources of knowledge that helped me to build this project.
+These were the main sources of knowledge that helped me to build the 
+[slim-example-project](https://github.com/samuelgfeller/slim-example-project).
 
 ### Knowledgebase
 * [PHP The Right Way](https://phptherightway.com/)

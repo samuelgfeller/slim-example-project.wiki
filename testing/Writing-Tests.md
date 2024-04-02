@@ -38,7 +38,8 @@ Instead of putting a lot of effort in trying to think of all possible cases in a
 I would write down the ones that come to mind and then, while implementing add the
 new ones that may arise.
 
-An example of such a list for this project can be found in the
+An example of such a list for the [slim-example-project](https://github.com/samuelgfeller/slim-example-project)
+can be found in the
 [testing examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples#test-concept).
 
 # Initialization

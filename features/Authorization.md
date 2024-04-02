@@ -13,7 +13,7 @@
   * [Check privilege in JavaScript](#Check-Privilege-in-JavaScript)
 * [Testing authorization](#Testing-Authorization)
 * [Defining permissions](#Defining-Permissions)
-  * [Configuration for this project](#Configuration-for-this-Project)
+  * [Rules for the slim-example-project](#Rules-for-the-Slim-Example-Project)
 
 ## Introduction
 Authorization is the process of determining what a user is
@@ -150,7 +150,8 @@ Users inherit the permissions of their assigned role.
 The authorization service classes implement the permission verification rules and
 determine what actions a user, depending on their role, is allowed to perform.
 
-The roles in this project follow a hierarchical structure, where each role has at least 
+The roles in the [slim-example-project](https://github.com/samuelgfeller/slim-example-project), 
+follow a hierarchical structure, where each role has at least 
 all the permissions of the role below it.  
 To facilitate authorization verification, they have a hierarchy
 integer value associated.  
@@ -550,9 +551,10 @@ If the role is allowed to do the action, the box is checked.
 If not, it is left empty.
 
 <details>
-<summary><h3 id="Configuration-for-this-Project">Configuration for this project</h3></summary>
+<summary><h3 id="Rules-for-the-Slim-Example-Project">Rules for the slim-example-project</h3></summary>
 
-The rule configuration for this project is written in the most simple way possible, primarily
+The rule configuration for the [slim-example-project](https://github.com/samuelgfeller/slim-example-project)
+is written in the most simple way possible, primarily
 containing rules that vary between user roles and grouping those that change together.  
 
 A rule might relate to a single action and a specific field of a resource,

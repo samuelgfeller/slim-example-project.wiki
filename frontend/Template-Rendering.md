@@ -83,9 +83,11 @@ The most popular template renderers for PHP projects are [Twig](https://twig.sym
 by the [Symfony](https://symfony.com/) framework and [Blade](https://laravel.com/docs/10.x/blade)
 used by the [Laravel](https://laravel.com/) framework.
 
-When [choosing libraries](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework) 
-for this project, my main criteria is that they are lightweight and
-as "native" as possible. This means that the template renderer ideally uses PHP templates
+When I chose [libraries](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework) 
+for the [slim-example-project](https://github.com/samuelgfeller/slim-example-project), 
+the main criteria was that they are lightweight and
+as "native" as possible.   
+This means that the template renderer ideally uses PHP templates
 and doesn't require a custom syntax.
 
 [PHP-View](https://github.com/slimphp/PHP-View) is a lightning fast and simple template renderer
@@ -167,10 +169,8 @@ chapter describes how to set up and use translations with PHP templates.
 
 ## PHP-View
 
-Before looking at how the template renderer is used in this project, let's look at how
+Before looking at how the template renderer is used in the example project, let's look at how
 PHP-View works.
-
-[//]: # (The library supports layouts and template files.)
 
 ### Template files
 
@@ -451,7 +451,8 @@ find a simpler solution.
 Appending a version number to import paths can be done with a simple PHP script and the right
 regex pattern. This removes the need for an asset bundler for cache busting.    
 Although there are other reasons to use an asset bundler, such as the minification of JS files,
-this isn't a priority for this project which tries to keep things as simple as possible.
+this isn't a priority for the [slim-example-project](https://github.com/samuelgfeller/slim-example-project),
+which is designed to keep things as simple as possible.
 
 The PHP script `JsImportCacheBuster.php` traverses through all JavaScript files and updates
 the version GET parameter in the import statements.

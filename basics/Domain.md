@@ -21,7 +21,8 @@ and other adapters such as the
 [mailer](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing) before returning to the
 [Application](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture#application) layer.
 
-In this project, the Domain mainly contains services and DTOs.
+In [slim-example-project](https://github.com/samuelgfeller/slim-example-project), 
+the Domain mainly contains services and DTOs.
 
 ## Service classes
 
@@ -76,7 +77,9 @@ This is for convenience when receiving data from the database or other sources.
 It does put the responsibility of filling the object to DTO itself and is a design choice
 I've made for now.
 
-In this project, different types of DTOs are being used. Examples follow.
+In the [slim-example-project](https://github.com/samuelgfeller/slim-example-project),
+different types of DTOs are being used. 
+Examples follow.
 
 ### Serialization
 

@@ -15,7 +15,8 @@ Sessions provide a way to retain user information throughout a user's interactio
 Unlike stateless protocols such as HTTP, which doesn't inherently retain information between requests, 
 sessions offer a way to associate data with a specific user across multiple page views.
 
-For this project, I've chosen the lightweight session handler 
+For the [slim-example-project](https://github.com/samuelgfeller/slim-example-project), I've chosen 
+the lightweight session handler 
 [odan/session](https://github.com/odan/session) which works well with PSR-7 HTTP messages
 and PSR-15 middlewares.
 
@@ -50,7 +51,7 @@ return [
 ];
 ```
 
-These are the settings used in this project:  
+These are the settings used in the [slim-example-project](https://github.com/samuelgfeller/slim-example-project):  
 
 File: `config/defaults.php`
 ```php

@@ -93,7 +93,8 @@ I created the[slim-example-project](https://github.com/samuelgfeller/slim-exampl
 with the goal of making the most simple and lightweight
 template that is scalable for bigger applications and maintainable in the long run.
 
-Performance, simplicity, stability and maintainability are the guidelines of this project, 
+Performance, simplicity, stability and maintainability are the guidelines of the
+[slim-example-project](https://github.com/samuelgfeller/slim-example-project), 
 and a micro framework suits best these requirements.
 
 The most popular PHP micro framework which I am a big fan of for its modular approach,
@@ -115,8 +116,7 @@ Documentation: [Logging](https://github.com/samuelgfeller/slim-example-project/w
 #### Dependency Injection Container `php-di/php-di`
 This DI-Container is a comprehensive, 
 yet lightweight library that manages the instantiation and provision of 
-services in the application. It is a powerful and important tool 
-in this project.    
+services in the application. It is a powerful and important tool.    
 Documentation: [Dependency Injection](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection).
 
 #### CakePHP QueryBuilder `cakephp/database`

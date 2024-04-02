@@ -38,14 +38,14 @@ Laminas mail feels a bit more lightweight, which is great, but it is not as popu
 It seems to require a bit more configuration and knowledge about transport and mailing.  
 
 When choosing a mailer, I wanted one that is intuitive and just works without asking too much.   
-This is why `symfony/mailer` is the choice for this project.
+This is why `symfony/mailer` is the choice for the [slim-example-project](https://github.com/samuelgfeller/slim-example-project).
 
 ## Symfony Mailer
 
 ### Configuration
 
 Mailers can use different "transports" which are methods or protocols used to send emails.  
-This project uses the most common one: "SMTP".
+The most common one is [SMTP](https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol).
 
 File: `config/defaults.php`
 
