@@ -42,7 +42,7 @@
 
 **Other**
 
-[//]: # ( * [Xdebug]&#40;https://github.com/samuelgfeller/slim-example-project/wiki/Xdebug&#41;)
+ * [Xdebug](https://github.com/samuelgfeller/slim-example-project/wiki/XAMPP-Xdebug)
  * [Directory structure](https://github.com/samuelgfeller/slim-example-project/wiki/Directory-structure)
  * [Libraries and Framework](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework)
  * [Naming convention](https://github.com/samuelgfeller/slim-example-project/wiki/Naming-Convention)
