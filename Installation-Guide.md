@@ -30,7 +30,7 @@ feature to quickly create a repository with the code of this project.
 Checkout this repository in your preferred IDE before proceeding.
 
 ### 2. Set up the database
-After opening the project in your IDE, rename the file `config/env/env.example.php` to `env.php` 
+After opening the project in your IDE, rename the file `config/env/env.example.php` to `config/env/env.php` 
 and fill in your database credentials.  
 
 Then, create your database and update the `config/env/env.dev.php` file with the name of your 

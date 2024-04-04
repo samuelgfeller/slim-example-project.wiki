@@ -61,7 +61,8 @@ Set the `Xdebug port` to `9003` and make sure that the `Can accept external conn
 As every request will be debugged, `Break at first line in PHP scripts`,
 `Force break at first line when no path mapping specified` and 
 `Force break at the first line when a script is outside the project` should be unchecked to prevent
-PHPStorm from stopping from PHPStan or composer commands:
+PHPStorm from stopping from PHPStan or composer commands.  
+If the IDE stops on its own in an unwanted file, double-check that the settings look like this:
 
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/76fac472-c025-41d6-b5cf-dc87fdc1fad3" width="600px">
 
@@ -70,6 +71,11 @@ the on the `Listen for PHP Debug Connections` button in the top right corner of 
 
 ![image](https://github.com/samuelgfeller/slim-example-project/assets/31797204/50a0d035-aaff-4c42-987c-4af9c4914158)
 
+Since debug mode is started with every request, always make sure that the `Listen for PHP Debug Connections`
+button is enabled only in one open project.   
+Otherwise, PHPStorm 
+always asks which project to debug when a request is made.
+
 ### Error message while testing: *Xdebug: [Step Debug] Time-out*
 The following error might occur when running tests:
 
@@ -77,7 +83,9 @@ The following error might occur when running tests:
 Tried: localhost:9003 (through xdebug.client_host/xdebug.client_port)*
 
 The fix is fairly simple. Make sure that `Listen for PHP Debug Connections` is 
-always **enabled** when testing. 
+always **enabled** when testing.  
+
+The same applies for other CLI commands where the above error occurs.
 
 ### Check Xdebug installation
 Open PHPStorm settings and go to `PHP` then press the `...` button next to the `CLI Interpreter` field.

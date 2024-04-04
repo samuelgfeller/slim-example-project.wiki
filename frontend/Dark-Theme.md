@@ -4,6 +4,7 @@
   * [Switching the theme](#switching-the-theme)
   * [Setting the theme on page load](#setting-the-theme-on-page-load)
   * [Defining the colors](#defining-the-colors)
+    * [SVG icon color](#svg-icon-color)
   * [Using the colors](#using-the-colors)
 
 ## Introduction

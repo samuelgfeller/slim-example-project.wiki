@@ -897,3 +897,17 @@ export function contentEditableFieldValueIsValid(field) {
     }
 }
 ```
+
+
+[//]: # (# Auto Resizing Textarea)
+
+[//]: # ()
+[//]: # (The [slim-example-project]&#40;https://github.com/samuelgfeller/slim-example-project&#41; has the )
+
+[//]: # (functionality to enter notes for a client.  )
+
+[//]: # (I wanted the note bubble to adapt its size to the content, shrinking when text is deleted)
+
+[//]: # (and expanding when text is added without the need for a scroll bar.  )
+
+[//]: # (This turned out to be quite a challenge.)
