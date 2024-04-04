@@ -2,7 +2,7 @@
 * [Set up the Xdebug extension](#set-up-the-xdebug-extension)
 * [Configure PHPStorm](#configure-phpstorm)
   * [Settings](#settings)
-  * [Error message while testing: *Xdebug: [Step Debug] Time-out*](#error-message-while-testing-xdebug-step-debug-time-out)
+  * [Error message while testing or composer command: *Xdebug: [Step Debug] Time-out*](#error-message-while-testing-or-composer-command-xdebug-step-debug-time-out)
   * [Check Xdebug installation](#check-xdebug-installation)
 * [Configure VSCode](#configure-vscode)
 * [Code coverage](#code-coverage)
@@ -33,7 +33,7 @@ Allows you, with the help of visualization tools, to analyse the performance of 
 
 **Code Coverage Analysis**  
 To show which parts of your code base are executed when running unit tests with PHPUnit. 
-
+ 
 ## Set up the Xdebug extension
 1. Go to the [Xdebug download page](https://xdebug.org/download) and select the 
 version that matches your PHP version. Choose the `VS16 TS` version for XAMPP.
@@ -58,11 +58,14 @@ Open PHPStorm settings and go to `PHP` then `Debug`.
 
 Set the `Xdebug port` to `9003` and make sure that the `Can accept external connections` checkbox is checked.  
 
-As every request will be debugged, `Break at first line in PHP scripts`,
-`Force break at first line when no path mapping specified` and 
-`Force break at the first line when a script is outside the project` should be unchecked to prevent
-PHPStorm from stopping from PHPStan or composer commands.  
-If the IDE stops on its own in an unwanted file, double-check that the settings look like this:
+As every request will be debugged, **uncheck** the settings below:
+
+* Break at first line in PHP scripts
+* Force break at first line when no path mapping specified
+* Force break at the first line when a script is outside the project
+
+If the IDE stops on its own at the beginning of an unwanted file, 
+for example, from PHPStan or a composer command, double-check that the settings look like this:
 
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/76fac472-c025-41d6-b5cf-dc87fdc1fad3" width="600px">
 
@@ -76,7 +79,7 @@ button is enabled only in one open project.
 Otherwise, PHPStorm 
 always asks which project to debug when a request is made.
 
-### Error message while testing: *Xdebug: [Step Debug] Time-out*
+### Error message while testing or composer command: *Xdebug: [Step Debug] Time-out*
 The following error might occur when running tests:
 
 > *Xdebug: [Step Debug] Time-out connecting to debugging client, waited: 200 ms. 
@@ -114,8 +117,12 @@ php -d xdebug.mode=coverage bin/phpunit --coverage-clover='reports/coverage/cove
 
 This command can be added to the `scripts`
 section of the `composer.json` file 
-[like this](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts).
+[like this](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts) 
+to run it with a more concise command:
 
+```bash
+composer test:coverage
+```
 
 
 
