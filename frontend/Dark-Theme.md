@@ -1,5 +1,7 @@
 * [Introduction](#introduction)
 * [The switch](#the-switch)
+  * [Design 1](#design-1)
+  * [Design 2](#design-2)
 * [Implementation](#implementation)
   * [Switching the theme](#switching-the-theme)
   * [Setting the theme on page load](#setting-the-theme-on-page-load)
@@ -16,12 +18,14 @@ can improve eye comfort by reducing strain on the eyes.
 In this example, a switch is used to enable or disable the dark mode, 
 but it could be a dropdown menu or a button.
 
+### Design 1
+
+From the [Slim Example Project](https://github.com/samuelgfeller/slim-example-project).
+
 <img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/bc7b940e-c91a-4623-a235-8845dc641508" width="320">
 
-    
 <details>
-<summary>Click here to see the HTML and CSS code</summary>
-
+<summary>Click here to see the HTML and CSS code for the switch</summary>
 
 #### HTML
 ```html
@@ -40,6 +44,7 @@ but it could be a dropdown menu or a button.
 ```
 
 #### CSS
+File: `dark-mode-toggle-switch.css`
 ```css
 :root {
     --dark-mode-toggle-size: 0.3;
@@ -137,6 +142,99 @@ but it could be a dropdown menu or a button.
   transform: translate(calc(12em * var(--dark-mode-toggle-size)), calc(2em * var(--dark-mode-toggle-size))) rotate(-15deg);
 }
 ```
+</details>
+
+### Design 2
+
+From the [Slim Starter](https://github.com/samuelgfeller/slim-starter) project.
+
+<img src="https://github.com/samuelgfeller/slim-example-project/assets/31797204/4b6daf7b-9b53-4728-8c11-a0bd0fe4f995" width="120">
+
+<details>
+
+<summary>Click here to see the HTML, CSS and JS code for the button</summary>
+
+#### HTML
+```html
+<div id="dark-theme-toggle"></div>
+```
+
+#### CSS
+
+File: `dark-mode-toggle-button.css`
+```css
+#dark-theme-toggle {
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, black 50%, #d0d0d0 50%);
+    cursor: pointer;
+    transition: background 0.3s ease-in-out;
+}
+
+#dark-theme-toggle.dark-theme-enabled {
+    background: linear-gradient(180deg, #d0d0d0 50%, black 50%);
+}
+```
+
+#### JavaScript
+The JS script is slightly different for the button than for the switch.   
+Later, the code for the switch will be shown. 
+This is the code for the button:
+```js
+// Get the toggle element
+const toggleButton = document.querySelector('#dark-theme-toggle');
+
+if (toggleButton) {
+    // Add event listener to the toggle switch for theme switching
+    toggleButton.addEventListener('click', switchTheme, false);
+
+    // Retrieve the current theme from localStorage
+    const currentTheme = localStorage.getItem('theme') ? localStorage.getItem('theme') : null;
+
+    // Set the theme based on the stored value from localStorage
+    if (currentTheme) {
+        // Set the data-theme attribute on the html element
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        // Check the toggle switch if the current theme is 'dark'
+        if (currentTheme === 'dark') {
+            toggleButton.classList.add('dark-theme-enabled');
+        }
+    }
+}
+
+
+/**
+ * Handle theme switching with localstorage
+ *
+ * @param e
+ */
+function switchTheme(e) {
+    let theme;
+    // Check the current theme and switch to the opposite theme
+    if (document.documentElement.getAttribute('data-theme') === 'dark') {
+        theme = 'light';
+        toggleButton.classList.remove('dark-theme-enabled');
+    } else {
+        theme = 'dark';
+        toggleButton.classList.add('dark-theme-enabled');
+    }
+    // Set html data-attribute and local storage entry
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+
+    // Make ajax call to change value in database
+    // let userId = document.getElementById('user-id').value;
+    // submitUpdate({theme: theme}, `users/${userId}`)
+    //     .then(r => {
+    //     }).catch(errorMsg => {
+    //     displayFlashMessage('error', 'Failed to change the theme in the database.')
+    // });
+}
+```
+
 </details>
 
 ## Implementation
