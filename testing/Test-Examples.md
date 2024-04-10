@@ -87,11 +87,11 @@ class ClientReadPageActionTest extends TestCase
     {
         // Add required database values to correctly display the page
         // Insert authenticated user
-        $userId = $this->insertFixturesWithAttributes(new UserFixture())['id'];
+        $userId = $this->insertFixture(new UserFixture())['id'];
         // Insert linked client status
-        $clientStatusId = $this->insertFixturesWithAttributes(new ClientStatusFixture())['id'];
+        $clientStatusId = $this->insertFixture(new ClientStatusFixture())['id'];
         // Insert client linked to user to be sure that the user is permitted to see the client read page
-        $clientRow = $this->insertFixturesWithAttributes(
+        $clientRow = $this->insertFixture(
             new ClientFixture(),
             ['user_id' => $userId, 'client_status_id' => $clientStatusId],
         );
@@ -159,7 +159,7 @@ File: `tests/Integration/User/UserUpdateActionTest.php`
     public function testUserSubmitUpdateInvalid(array $requestBody, array $jsonResponse): void
     {
         // Insert user that is allowed to change content (advisor owner)
-        $userRow = $this->insertFixturesWithAttributes(
+        $userRow = $this->insertFixture(
             // Replace user_role_id enum case with database id with AuthorizationTestTrait function addUserRoleId()
             new UserFixture(),
             $this->addUserRoleId(['user_role_id' => UserRole::ADVISOR]),
@@ -369,7 +369,7 @@ class UserCreateProvider
 **Test function**  
 
 As only the authenticated user needs to be created in advance, the test function can insert
-the authenticated user with `insertFixturesWithAttributes()` and `addUserRoleId()`
+the authenticated user with `insertFixture()` and `addUserRoleId()`
 to replace the user role enum case with the correct id.
 
 File: `tests/Integration/User/UserCreateActionTest.php`
@@ -392,7 +392,7 @@ class UserCreateActionTest extends TestCase
         array $expectedResult
     ): void {
         // Insert authenticated user and user linked to resource with given attributes containing the user role
-        $authenticatedUserRow = $this->insertFixturesWithAttributes(
+        $authenticatedUserRow = $this->insertFixture(
             new UserFixture(),
             $this->addUserRoleId($authenticatedUserAttr),
         );

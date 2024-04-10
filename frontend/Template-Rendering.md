@@ -514,7 +514,7 @@ final class JsImportCacheBuster
      * are modified so that the imports have the version number at the
      * end of the file name as query parameters to break cache on
      * version change.
-     * This function is called in PhpRendererMiddleware only on dev env.
+     * This function is called in PhpViewMiddleware only on dev env.
      * Performance wise, this function takes between 10 and 20ms when content
      * is unchanged and between 30 and 50ms when content is replaced.
      *
@@ -590,13 +590,13 @@ HTML `src` or `href` tags but not for JS and CSS file paths added via the `PhpRe
 Some attributes, such as the route parser required to generate URLs
 and other values that the layout may need, should be available for every page.
 
-These are added to the `PhpRenderer` instance with the `PhpRendererMiddleware`.
+These are added to the `PhpRenderer` instance with the `PhpViewMiddleware`.
 
 This [middleware](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware)
 also calls the `JsImportCacheBuster` (if it's enabled) to update the version
 GET parameters in the import statements of the JS modules.
 
-File: `src/Application/Middleware/PhpRendererMiddleware.php`
+File: `src/Application/Middleware/PhpViewMiddleware.php`
 
 ```php
 <?php
@@ -615,7 +615,7 @@ use Slim\Interfaces\RouteParserInterface;
 use Slim\Routing\RouteContext;
 use Slim\Views\PhpRenderer;
 
-final readonly class PhpRendererMiddleware implements MiddlewareInterface
+final readonly class PhpViewMiddleware implements MiddlewareInterface
 {
     private array $publicSettings;
     private bool $devSetting;

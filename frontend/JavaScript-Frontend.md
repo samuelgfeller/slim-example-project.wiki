@@ -360,7 +360,7 @@ These are the parameters:
 submitModalForm('create-user-modal-form', 'users', 'POST')
     .then((responseJson) => {
         // Inform user about success
-        displayFlashMessage('success', translated['User created successfully']);
+        displayFlashMessage('success', 'User created successfully');
         // Reload user list
         loadUserList();
     }).catch(error => {
@@ -679,8 +679,16 @@ function saveUserValueAndDisableContentEditable(field) {
     ).then(responseJson => {
         // Field disabled before save request and re enabled on error
     }).catch(errorMsg => {
-        // If request not successful, make the field editable again and focus it
-        makeFieldEditable(field);
+        // If error message contains 422 in the string, make the field editable again
+        if (errorMessage.includes('422')) {
+            makeFieldEditable(field);
+            return;
+        }
+  
+        // If it's a server error, let the user read the error flash message and reloaded the page in 3 seconds
+        setTimeout(() => {
+            location.reload();
+        }, 3000);
     });
 }
 ```
@@ -774,7 +782,6 @@ export function disableEditableField(field) {
     // Only remove it if it exists to prevent error in case field was unchanged and save icon not displayed
     saveIcon?.remove();
 }
-
 
 /**
  * Frontend validation of contenteditable field
