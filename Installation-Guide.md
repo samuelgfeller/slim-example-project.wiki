@@ -33,13 +33,14 @@ Checkout this repository in your preferred IDE before proceeding.
 After opening the project in your IDE, rename the file `config/env/env.example.php` to `config/env/env.php` 
 and fill in your database credentials.  
 
-Then, create your database and update the `config/env/env.dev.php` file with the name of your 
-database, like this:
+Then, create the database for the project and add the name to the `config/env/env.dev.php` 
+file, like this:
 ```php
 $settings['db']['database'] = 'my_database_name';
 ```
-After that, create a separate test database and update the `config/env/env.test.php` file with its
-name. The name must contain the word "test" as a safety measure to prevent accidentally truncating 
+After that, create a separate database for testing and add the name to the `config/env/env.test.php` 
+file. 
+The name must contain the word "test" as a safety measure to prevent accidentally truncating 
 the development database while testing:
 ```php
 $settings['db']['database'] = 'my_database_name_test';
@@ -68,21 +69,25 @@ composer seed:minimal
 
 ### 5. Update GitHub workflows
 
+**Build testing**   
+To run the project's tests automatically when pushing, update the 
+`.github/workflows/build.yml` file.   
+**Replace the matrix value "test-database" with the name of 
+your test database** as specified in `config/env/env.test.php`.
+
+If you don't plan on using Scrutinizer, remove the `.scrutinizer` file at the root of the project,
+otherwise you can follow this
+[guide](https://github.com/samuelgfeller/slim-example-project/wiki/How-to-set-up-Scrutinizer)
+on how to set it up.
+
 **Deployment**   
 If you are not planning on 
-deploying your app at this time, delete or comment out the contents of the 
+deploying your app, delete or comment out the contents of the 
 `.github/workflows/deploy.yml` file.  
   
 To deploy your app, update the `.github/workflows/deploy.yml` file according to your needs and 
 add your server's credentials to GitHub's 
 [Actions secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets).
-
-**Build testing**   
-To run the project's tests automatically when pushing, update the 
-`.github/workflows/develop.yml` file.   
-**Replace the matrix value "test-database" `slim_example_project_test` with the name of 
-your test database** as specified in `config/env/env.test.php`.
-If you are not using SonarCloud, remove the "SonarCloud Scan" step from the workflow.
 
 ### Done!
 That's it! Your project should now be fully set up and ready to use.  

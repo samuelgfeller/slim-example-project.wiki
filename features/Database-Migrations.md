@@ -226,9 +226,9 @@ File: `composer.json`
       "phinx-migrations generate --overwrite -c config/env/env.phinx.php --ansi",
       "@schema:generate"
     ],
-    "migrate-prod": "phinx migrate -c config/env/env.phinx.php --ansi -vvv", 
+    "migrate:prod": "phinx migrate -c config/env/env.phinx.php --ansi -vvv", 
     "migrate": [
-      "@migrate-prod",
+      "@migrate:prod",
       "@schema:generate"
     ],
     "schema:generate": [
@@ -278,7 +278,7 @@ composer migrate
 When only the migration should be run without updating the `schema.sql` file, like it's the 
 case in a production environment, the command is:
 ```bash
-composer migrate-prod
+composer migrate:prod
 ```
 
 During the migration, the files in `resources/migrations` are executed in the order 
@@ -314,7 +314,7 @@ to the version control and deployed.
 
 When deploying, after uploading all files, the migration on the server has to be executed with:
 ```bash
-composer migrate-prod
+composer migrate:prod
 ```
 
 If code is pulled from remote and other devs made database changes, the local dev database and 

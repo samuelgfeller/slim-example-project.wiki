@@ -1,8 +1,8 @@
 * [Introduction](#introduction)
 * [Allow client to make requests](#allow-client-to-make-requests)
     * [Enable CORS in Slim](#enable-cors-in-slim)
-    * [Add CORS Middleware to a route group](#add-cors-middleware-to-a-route-group)
-    * [Add CORS Middleware to the Middleware stack](#add-cors-middleware-to-the-middleware-stack)
+    * [Add CORS middleware to a route group](#add-cors-middleware-to-a-route-group)
+    * [Add CORS middleware to the middleware stack](#add-cors-middleware-to-the-middleware-stack)
 
 ## Introduction
 
@@ -113,9 +113,10 @@ To use the Middleware, you can add it to a specific route / route group or
 to the Middleware stack in the `config/middleware.php` file if it should be applied 
 to all routes.
 
-### Add CORS Middleware to a route group
-File: `config/routes.php`
+### Add CORS middleware to a route group
+Add cors headers to a specific route group only.  
 
+File: `config/routes.php`
 ```php
 // ...
 
@@ -127,7 +128,8 @@ $app->group('/api', function (RouteCollectorProxy $group) {
 // ...
 ```
 
-### Add CORS Middleware to the Middleware stack
+### Add CORS middleware to the middleware stack
+Add cors headers to all routes.
 
 File: `config/middleware.php`
 

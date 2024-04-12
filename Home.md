@@ -30,7 +30,9 @@
 [**Database migrations**](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations)  
 [**Error handling**](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)  
 [**Security**](https://github.com/samuelgfeller/slim-example-project/wiki/Security)  
+[**API endpoint**](https://github.com/samuelgfeller/slim-example-project/wiki/API-Endpoint)  
 [**GitHub Actions**](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions)  
+[**Scrutinizer**](https://github.com/samuelgfeller/slim-example-project/wiki/How-to-set-up-Scrutinizer)  
 [**Coding standards fixer**](https://github.com/samuelgfeller/slim-example-project/wiki/Coding-Standards-Fixer)  
 [**PHPStan static code analysis**](https://github.com/samuelgfeller/slim-example-project/wiki/PHPStan-Static-Code-Analysis)  
 

@@ -1,25 +1,26 @@
 * [Test Concept](#test-concept)
 * [Initialization](#initialization)
-  * [Prerequisites](#prerequisites)
-    * [PHPUnit and test traits](#phpunit-and-test-traits)
-  * [Configuration](#configuration)
-    * [PHPUnit configuration](#phpunit-configuration)
-    * [Environment configuration](#environment-configuration)
-    * [Test database](#test-database)
-  * [Setup](#setup)
-    * [Test traits](#test-traits)
-    * [Test setup and teardown](#test-setup-and-teardown)
+    * [Prerequisites](#prerequisites)
+        * [PHPUnit and test traits](#phpunit-and-test-traits)
+    * [Configuration](#configuration)
+        * [PHPUnit configuration](#phpunit-configuration)
+        * [Environment configuration](#environment-configuration)
+        * [Test database](#test-database)
+    * [Setup](#setup)
+        * [Test traits](#test-traits)
+        * [Test setup and teardown](#test-setup-and-teardown)
 * [Unit Tests](#unit-tests)
-  * [Unit test example](#unit-test-example)
+    * [Unit test example](#unit-test-example)
 * [Integration Tests](#integration-tests)
-  * [Requests](#requests)
-    * [Asserting the response](#asserting-the-response)
-  * [Data Providers](#data-providers)
-  * [Fixtures](#fixtures)
-    * [Fixture classes](#fixture-classes)
-    * [Inserting fixtures](#inserting-fixtures)
-  * [Database assertion](#database-assertions)
-      * [Advanced functions](#advanced-functions)
+    * [Requests](#requests)
+        * [Asserting the response](#asserting-the-response)
+    * [Data Providers](#data-providers)
+    * [Fixtures](#fixtures)
+        * [Fixture classes](#fixture-classes)
+        * [Inserting fixtures](#inserting-fixtures)
+        * [Inserting fixtures with user roles](#inserting-fixtures-with-user-roles---AuthorizationTestTrait)
+    * [Database assertion](#database-assertions)
+        * [Advanced functions](#advanced-functions)
 
 # Test Concept
 
@@ -66,7 +67,7 @@ composer require --dev samuelgfeller/test-traits
 
 The `phpunit.xml` file in the root directory contains the configuration for PHPUnit.
 It defines the directories that contain tests, the ones that are excluded,
-and the test class suffix. 
+and the test class suffix.
 The test classes must extend the `PHPUnit\Framework\TestCase`.  
 The `APP_ENV` environment variable is set to `test`.
 This tells the application to use the test settings from the `config/env.test.php` file.
@@ -147,9 +148,10 @@ the [composer command](https://github.com/samuelgfeller/slim-example-project/wik
 ## Setup
 
 ### Test traits
-[Traits](https://www.php.net/manual/en/language.oop5.traits.php) are a way to reuse code 
-easily in multiple classes. 
-With the `use` keyword after the class definition, they can be included in a class and all 
+
+[Traits](https://www.php.net/manual/en/language.oop5.traits.php) are a way to reuse code
+easily in multiple classes.
+With the `use` keyword after the class definition, they can be included in a class and all
 their methods are available in that class as if they'd be part of the class itself.
 They are ideal for functions that are used in multiple test cases.
 
@@ -164,8 +166,8 @@ trait. The same goes for the `tearDown()` function which is called after each te
 
 The `AppTestTrait` located in `tests/Traits` contains the `setUp()` and `tearDown()` functions.
 
-The `setUp()` function below also sets the 
-[session](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-Flash-messages) 
+The `setUp()` function below also sets the
+[session](https://github.com/samuelgfeller/slim-example-project/wiki/Session-and-Flash-messages)
 to a memory session and inserts
 the user roles into the database by default.
 
@@ -293,6 +295,7 @@ Here is a list of some functions that can be used to configure the mock object:
     * `exactly($count)` - The mocked method is expected to be called exactly (int) `$count` times
 
 These functions can be chained together to configure the mock object.
+
 ```php
 $mock->method('query')->willReturn('hello world')->expects(self::once());
 ```
@@ -303,7 +306,7 @@ Let's assume `exampleFunction()` in the `ExampleClass` is the function under tes
 It retrieves a string from the database with the PDO `query` function and returns it after
 transforming it to uppercase.  
 The test could look like this:
- 
+
 File: `tests/Unit/ExampleClassTest.php`
 
 ```php
@@ -352,7 +355,7 @@ a specific request method and request body that traverses all the layers of the 
 
 ## Requests
 
-Requests can be created with `TestTraits\Trait\HttpTestTrait` and 
+Requests can be created with `TestTraits\Trait\HttpTestTrait` and
 `TestTraits\Trait\HttpJsonTestTrait`.   
 They provide the following functions:
 
@@ -364,7 +367,7 @@ They provide the following functions:
   Note: the `HttpTestTrait` must be included as well to use this function as it uses the `createRequest()` function.
 
 The functions above expect the `$uri` which is the full url to the route.
-To reference routes by their name, the `urlFor()` function from the 
+To reference routes by their name, the `urlFor()` function from the
 `TestTraits\Trait\RouteTestTrait` can be used.
 
 To make the request and get the response, `$this->app->handle()` can be called with the request as argument.
@@ -413,7 +416,6 @@ self::assertSame(200, $response->getStatusCode());
 The response header can be accessed with `$response->getHeaderLine($headerName)` and then
 compared with an expected value.
 
-
 ```php
 // Assert that the response Location header is the login page (redirect)
 self::assertSame($this->urlFor('login-page'), $response->getHeaderLine('Location'));
@@ -447,17 +449,17 @@ the response content type header.
 
 To test a use-case under different conditions, the same test logic can be run with different data.
 
-A test method can accept arbitrary arguments. 
+A test method can accept arbitrary arguments.
 These arguments are to be provided by one or more data provider methods.
 
 [Data providers](https://docs.phpunit.de/en/11.0/writing-tests-for-phpunit.html#data-providers)
 are public static methods in a "Provider" class or the test class itself
-that return an array of arrays. 
-For each of these arrays, the test method will be called with the contents 
+that return an array of arrays.
+For each of these arrays, the test method will be called with the contents
 of the array as its arguments.
 
 The data provider method to be used is specified using the [attributes](https://stitcher.io/blog/attributes-in-php-8)
-`PHPUnit\Framework\Attributes\DataProvider` (for the same class as the test method) or 
+`PHPUnit\Framework\Attributes\DataProvider` (for the same class as the test method) or
 the `PHPUnit\Framework\Attributes\DataProviderExternal` (when the provider is in a different class).
 
 ### Example data provider
@@ -491,7 +493,7 @@ class ExampleProvider
 
 The following test function will be run four times.  
 In the first iteration, the `$input` parameter will be `0` and `$expected` `1`,
-in the second `1` and `2`, in the third `2` and `3` and in the 
+in the second `1` and `2`, in the third `2` and `3` and in the
 fourth run, input will be `3` and expected `4`.
 
 File: `tests/Integration/Example/ExampleTest.php`
@@ -524,13 +526,12 @@ A user entry that can be authenticated is also required to get past the authenti
 ### Fixture classes
 
 Fixtures are classes that hold example data that can be inserted into the database.
-Each table has its own fixture class that implements the `TestTraits\Interface\FixtureInterface`. 
-An interface is required for strict typing in the `insertFixture` function.
+Each table has its own fixture class.
 
 The fixtures are located in the `tests/Fixture` directory.
 
 Each fixture has a property `$table` with the table name and an array `$records` with the
-default data to insert as well as getters for both properties.
+default data to insert.
 
 File: `tests/Fixture/ExampleFixture.php`
 
@@ -541,7 +542,7 @@ namespace App\Test\Fixture;
 
 use TestTraits\Interface\FixtureInterface;
 
-class ExampleFixture implements FixtureInterface
+class ExampleFixture
 {
     // Table name
     public string $table = 'example';
@@ -549,6 +550,7 @@ class ExampleFixture implements FixtureInterface
     // Database records
     public array $records = [
         [
+            // id set in the fixture is not used as it's auto increment        
             'id' => 1,
             'field_1' => 'value_1',
             'field_2' => 'value_2',
@@ -559,16 +561,6 @@ class ExampleFixture implements FixtureInterface
             'field_2' => 'value_2',
         ],
     ];
-    
-    public function getTable(): string
-    {
-        return $this->table;
-    }
-
-    public function getRecords(): array
-    {
-        return $this->records;
-    }
 }
 ```
 
@@ -576,19 +568,21 @@ class ExampleFixture implements FixtureInterface
 
 Different use cases require different data.
 To define custom data to be inserted along with the default data of the fixture, the
-`FixtureTestTrait` provides the `insertFixture()` function.
-Parameters are the instance of the fixture class and optionally an array of attributes.
+`FixtureTestTrait` provides the `insertFixture()` method.  
+The first parameter is the fixture fully qualified class name
+e.g. `UserFixture::class` and the second (optional) is an array of attributes.
 
-The attribute array can either contain fields and values to insert for one row
-(e.g. `['field_name' => 'value', 'other_field_name' => 'other_value', ]`) or an array of such arrays
-(e.g. `[['field_name' => 'value', 'field_name_2' => 'value2', ], ['field_name' => 'value', ], ]`)
-which will insert multiple rows.
+An array of attributes contains the data for one database row e.g.:  
+`['field_name' => 'value', 'other_field_name' => 'other_value']`.
 
-Not all fields of the table need to be specified.
-The values of the first fixture `$records` entry will be used for the unspecified fields.
+Multiple attribute arrays can be passed to the function to insert multiple rows
+with different data as shown below.
 
-The function returns an array with the inserted data including the auto-incremented id
-or an array of arrays with the row values from all the rows that were inserted.
+Not all fields of the table need to be specified in the attribute array.
+For unspecified fields, the values of the first `$records` entry from the fixture will be used.
+
+The function returns an array with the inserted data from the fixture
+including the auto-incremented id or an array for each row that was inserted when multiple rows were passed.
 
 ```php
 <?php
@@ -606,14 +600,19 @@ final class ExampleTestAction extends TestCase
     public function testAction(): void
     {
         // Insert the fixture with the default values
-        $rowData = $this->insertFixture(new ExampleFixture());
+        $rowData = $this->insertFixture(ExampleFixture::class);
         
         // Insert the fixture with the given attributes
-        $rowData = $this->insertFixture(new ExampleFixture(), ['field_1' => 'value_1', ]);
+        $rowData = $this->insertFixture(ExampleFixture::class, ['field_1' => 'value_1', ]);
         
         // Insert 2 rows with the given attributes 
         $rowsData = $this->insertFixture(
-            new ExampleFixture(), [['field_1' => 'value_1'], ['field_1' => 'value_2']]
+            ExampleFixture::class, ['field_1' => 'value_1'], ['field_1' => 'value_2']
+        );
+        
+        // Multiple rows can also be inserted within the same attribute array
+        $rowsData = $this->insertFixture(
+            ExampleFixture::class, [['field_1' => 'value_1'], ['field_1' => 'value_2']]
         );
         
         // ...
@@ -621,11 +620,20 @@ final class ExampleTestAction extends TestCase
 }
 ```
 
-Example at [samuelgfeller/test-traits#FixtureTestTrait](https://github.com/samuelgfeller/test-traits?tab=readme-ov-file#FixtureTestTrait).
+An example can be found in the 
+[`README`](https://github.com/samuelgfeller/test-traits?tab=readme-ov-file#FixtureTestTrait) of the
+`samuelgfeller/test-traits` package or in the 
+[`slim-example-project`](https://github.com/samuelgfeller/slim-example-project), 
+[`slim-api-starter`](https://github.com/samuelgfeller/slim-api-starter) or 
+[`slim-starter`](https://github.com/samuelgfeller/slim-starter) projects.
 
 The `FixtureTestTrait` uses the `DatabaseTestTrait` for the interaction with the database.
 
 ### Inserting fixtures with user roles - `AuthorizationTestTrait`
+
+This trait does not come with the
+[`samuelgfeller/test-traits`](https://github.com/samuelgfeller/test-traits) package but is part of the
+[`slim-example-project`](https://github.com/samuelgfeller/slim-example-project).
 
 User roles are inserted by default in `AppTestTrait`
 if the `DatabaseTestTrait` is used in a test class.
@@ -658,10 +666,10 @@ The function accepts the user attribute parameters as
 [`&`references](https://www.php.net/manual/en/language.references.pass.php) which means that the
 original variable from the calling function is modified without it having to be returned.
 
-If the `$userLinkedToResourceRow` and `$authenticatedUserRow` variables only contained 
-the `user_role_id` attribute with a `UserRole` Enum case as a value when 
-`insertUserFixturesWithAttributes()` was called, these same variables would contain 
-all the inserted user row values, including the insert id and the correct user role 
+If the `$userLinkedToResourceRow` and `$authenticatedUserRow` variables only contained
+the `user_role_id` attribute with a `UserRole` Enum case as a value when
+`insertUserFixturesWithAttributes()` was called, these same variables would contain
+all the inserted user row values, including the insert id and the correct user role
 id, after the function was called.
 
 #### Example usage
@@ -720,35 +728,35 @@ class TestActionTest extends TestCase
 ## Database assertions
 
 To verify that the data in the database was changed or inserted as expected after a request,
-the `TestTraits\Trait\DatabaseTestTrait` 
+the `TestTraits\Trait\DatabaseTestTrait`
 provides practical functions to assert the database content.
 
-* `assertTableRow(array $expectedRow, string $table, int $id, array $fields = null)` - 
-Asserts that a row in the database contains the expected values.  
-The `$fields` array parameter defines the fields that should be compared against the `$expectedRow`.
-When `null`, all fields are compared.
-* `assertTableRowEquals(array $expectedRow, string $table, int $id, array $fields = null)` - 
-Asserts that a row in the database contains the expected values without type checking
-* `assertTableRowValue($expected, string $table, int $id, string $field,)` - 
-Asserts that a specific field of a row has the expected value
-* `getTableRowById(string $table, int $id, array $fields = null)` - Returns the row 
-with the given id from the given table or throws an exception if it does not exist
+* `assertTableRow(array $expectedRow, string $table, int $id, array $fields = null)` -
+  Asserts that a row in the database contains the expected values.  
+  The `$fields` array parameter defines the fields that should be compared against the `$expectedRow`.
+  When `null`, all fields are compared.
+* `assertTableRowEquals(array $expectedRow, string $table, int $id, array $fields = null)` -
+  Asserts that a row in the database contains the expected values without type checking
+* `assertTableRowValue($expected, string $table, int $id, string $field,)` -
+  Asserts that a specific field of a row has the expected value
+* `getTableRowById(string $table, int $id, array $fields = null)` - Returns the row
+  with the given id from the given table or throws an exception if it does not exist
 * `findTableRowById(string $table, int $id)` - Returns the row with the given id from the given table or
   an empty array if it does not exist
 * `assertTableRowCount(int $expected, string $table)` - Asserts that a table has a specific number of rows
 * `getTableRowCount(string $table)` - Returns the number of rows in a table
 * `assertTableRowExists(string $table, int $id)` - Asserts that the given table contains a row with the given id
 * `assertTableRowNotExists(string $table, int $id)` - Asserts that the given table DOESN'T
-contain a row with the given id
-* `findTableRowsByColumn(string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` - 
-Returns an array of rows from a table where the specified column has the given value
-* `findTableRowsWhere(string $table, string $whereString, ?array $fields = null, string $joinString = '',)` - 
-Returns an array of rows from the given table with a custom where clause and optional join
+  contain a row with the given id
+* `findTableRowsByColumn(string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` -
+  Returns an array of rows from a table where the specified column has the given value
+* `findTableRowsWhere(string $table, string $whereString, ?array $fields = null, string $joinString = '',)` -
+  Returns an array of rows from the given table with a custom where clause and optional join
 * `findLastInsertedTableRow(string $table)` - Returns the last inserted row from the given table
-* `assertTableRowsByColumn(array $expectedRow, string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` - 
-Asserts that the rows have the expected values where the given column has a certain value 
+* `assertTableRowsByColumn(array $expectedRow, string $table, string $whereColumn, mixed $whereValue, ?array $fields = null)` -
+  Asserts that the rows have the expected values where the given column has a certain value
 
-All the functions above accept an additional argument: `string $message`. 
+All the functions above accept an additional argument: `string $message`.
 This allows the PHPUnit fail message to be customized with the given `$message`.
 
 #### Assert table row example

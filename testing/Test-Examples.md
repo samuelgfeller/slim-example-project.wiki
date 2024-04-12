@@ -87,12 +87,12 @@ class ClientReadPageActionTest extends TestCase
     {
         // Add required database values to correctly display the page
         // Insert authenticated user
-        $userId = $this->insertFixture(new UserFixture())['id'];
+        $userId = $this->insertFixture(UserFixture::class)['id'];
         // Insert linked client status
-        $clientStatusId = $this->insertFixture(new ClientStatusFixture())['id'];
+        $clientStatusId = $this->insertFixture(ClientStatusFixture::class)['id'];
         // Insert client linked to user to be sure that the user is permitted to see the client read page
         $clientRow = $this->insertFixture(
-            new ClientFixture(),
+            ClientFixture::class,
             ['user_id' => $userId, 'client_status_id' => $clientStatusId],
         );
         // Create request to client read page
@@ -137,6 +137,11 @@ class ClientReadPageActionTest extends TestCase
 allow the same validation test function to be run with every
 possible validation error for each field.
 
+Note: this test function uses the `AuthorizationTestTrait` to insert a user with the correct role
+from the given Enum case. The 
+[`AuthorizationTestTrait`](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#inserting-fixtures-with-user-roles---authorizationtesttrait)
+is part of the [`slim-example-project`](https://github.com/samuelgfeller/slim-example-project).
+
 **Test function**  
 
 File: `tests/Integration/User/UserUpdateActionTest.php`
@@ -161,7 +166,7 @@ File: `tests/Integration/User/UserUpdateActionTest.php`
         // Insert user that is allowed to change content (advisor owner)
         $userRow = $this->insertFixture(
             // Replace user_role_id enum case with database id with AuthorizationTestTrait function addUserRoleId()
-            new UserFixture(),
+            UserFixture::class,
             $this->addUserRoleId(['user_role_id' => UserRole::ADVISOR]),
         );
 
@@ -196,7 +201,7 @@ class UserUpdateProvider
     public static function invalidUserUpdateCases(): array
     {
         return [
-            'minlength' => [
+            'min-length' => [
                 'request_body' => [
                     'first_name' => 'n',
                     'surname' => 'n',
@@ -220,7 +225,7 @@ class UserUpdateProvider
                     ],
                 ],
             ],
-            'maxlength' => [
+            'max-length' => [
                 'request_body' => [
                     'first_name' => str_repeat('i', 101),
                     'surname' => str_repeat('i', 101),
@@ -284,7 +289,7 @@ These variations can be tested with data providers.
 
 <summary><h3>Test resource creation with authenticated user example</h3></summary>
 
-The requirements for each action are different, but in the following example, where 
+The requirements for each action are different. However, in the following example, where 
 a new user is created,
 only the authenticated user needs to be created in advance (and the available
 user roles, but they are inserted by default in the [`setUp` function](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#test-setup-and-teardown)).  
@@ -393,7 +398,7 @@ class UserCreateActionTest extends TestCase
     ): void {
         // Insert authenticated user and user linked to resource with given attributes containing the user role
         $authenticatedUserRow = $this->insertFixture(
-            new UserFixture(),
+            UserFixture::class,
             $this->addUserRoleId($authenticatedUserAttr),
         );
         
@@ -631,7 +636,7 @@ class ClientUpdateActionTest extends TestCase
         $this->insertUserFixturesWithAttributes($authenticatedUserRow, $userLinkedToClientRow);
 
         // Insert client status
-        $clientStatusId = $this->insertFixture(new ClientStatusFixture())['id'];
+        $clientStatusId = $this->insertFixture(ClientStatusFixture::class)['id'];
         // Insert client that will be used for this test
         $clientAttributes = ['client_status_id' => $clientStatusId, 'user_id' => $userLinkedToClientRow['id']];
         // If deleted at is provided in the request data, it means that client should be undeleted
@@ -639,19 +644,19 @@ class ClientUpdateActionTest extends TestCase
             // Add deleted at to client attributes
             $clientAttributes = array_merge($clientAttributes, ['deleted_at' => date('Y-m-d H:i:s')]);
         }
-        $clientRow = $this->insertFixture(new ClientFixture(), $clientAttributes,);
+        $clientRow = $this->insertFixture(ClientFixture::class, $clientAttributes,);
 
         // Insert other user and client status used for the modification request if needed.
         if (isset($requestData['user_id'])) {
             // Replace the value "new" from the data to be changed array with a new,
             // different user id (user linked previously + 1)
             $requestData['user_id'] = $clientRow['user_id'] + 1;
-            $this->insertFixture(new UserFixture(), ['id' => $requestData['user_id']]);
+            $this->insertFixture(UserFixture::class, ['id' => $requestData['user_id']]);
         }
         if (isset($requestData['client_status_id'])) {
             // Add previously not existing client status to request data (previous client status + 1)
             $requestData['client_status_id'] = $clientRow['client_status_id'] + 1;
-            $this->insertFixture(new ClientStatusFixture(), ['id' => $requestData['client_status_id']]);
+            $this->insertFixture(ClientStatusFixture::class, ['id' => $requestData['client_status_id']]);
         }
 
         // Simulate logged-in user by setting the user_id session variable

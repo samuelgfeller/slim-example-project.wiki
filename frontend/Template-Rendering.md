@@ -1,6 +1,6 @@
 * [Introduction](#introduction)
   * [Single Page Application (SPA) vs Server Side Rendering (SSR)](#single-page-application-spa-vs-server-side-rendering-ssr)
-  * [Choosing the Template Renderer](#choosing-the-template-renderer)
+  * [Choosing the template renderer](#choosing-the-template-renderer)
 * [Setup](#setup)
   * [Configuration](#configuration)
   * [Container instantiation](#container-instantiation)
@@ -77,7 +77,7 @@ DOM manipulation and Ajax calls.
 A hybrid approach is the best solution for most web apps where the backend renders the pages
 while also enabling actions via Ajax calls without the need for constant page reloads.
 
-### Choosing the Template Renderer
+### Choosing the template renderer
 
 The most popular template renderers for PHP projects are [Twig](https://twig.symfony.com/) used
 by the [Symfony](https://symfony.com/) framework and [Blade](https://laravel.com/docs/10.x/blade)
@@ -95,6 +95,9 @@ that uses native PHP templates.
 It comes with fewer features than other template renderers, but they can be added via small [helper
 functions](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#helper-functions) 
 and [middlewares](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering#template-renderer-middleware).
+
+The template renderer is easily replaceable with another renderer like [Twig](https://twig.symfony.com/)
+and [Twig-View](https://github.com/slimphp/Twig-View).
 
 ## Setup
 

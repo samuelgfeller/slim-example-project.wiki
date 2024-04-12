@@ -166,7 +166,7 @@ jobs:
         run: composer update --no-ansi --no-interaction --no-progress
 
       - name: Execute database migrations
-        run: composer migrate-prod
+        run: composer migrate:prod
 
       - name: Show test db tables
         run: mysql -uroot -proot -D ${{ matrix.test-database }} -e "SHOW TABLES;"
@@ -183,95 +183,8 @@ review tool that detects bugs, vulnerabilities, code smells and makes coverage r
 There are many great services, and most are free for open source projects
 (e.g. [Code Climate](https://codeclimate.com/), [Codacy](https://www.codacy.com/), [SonarCloud](https://www.sonarsource.com/products/sonarcloud/) etc.). 
 
-Below is a guide on how to set up [Scrutinizer](https://scrutinizer-ci.com/) for open source projects.
-
-### Scrutinizer local config
-The database name and credentials used by Scrutinizer (defined in the settings below) must be 
-set in the `config/env/env.scrutinizer.php` file.  
-
-File: `config/env/env.scrutinizer.php`
-```php
-<?php
-
-// Include testing configuration. Must be "require" and not require_once
-require __DIR__ . '/env.test.php';
-
-// Database
-$settings['db']['host'] = '127.0.0.1';
-$settings['db']['database'] = 'slim_example_project_test'; // replace with your test database name
-$settings['db']['username'] = 'root';
-$settings['db']['password'] = '';
-```
-
-The `.scrutinizer.yml` file (below) sets the `APP_ENV` to 'scrutinizer' which means that 
-the `env.scrutinizer.php` file will be loaded when building the settings array in 
-`config/settings.php` 
-([How configuration values are loaded](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration#how-configuration-values-are-loaded)).  
-
-### Scrutinizer settings
-The Scrutinizer settings file `.scrutinizer.yml` stored in the project root folder 
-defines the build configuration.   
-Replace the database name with the name of your test database as specified in `config/env/env.scrutinizer.php`.
-
-The `composer test:coverage` shortcut command has to be defined in the
-[`scripts` section]((https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)) 
-of the `composer.json` file with the coverage report path matching the one
-defined in the Scrutinizer settings.
-
-File: `.scrutinizer.yml`
-```yaml
-filter:
-  paths: [ "src/*" ]
-  excluded_paths: [ "vendor/*", "tests/*", "resources/", "public/", ]
-
-checks:
-  php:
-    code_rating: true
-    duplication: true
-
-tools:
-  external_code_coverage: false
-
-build:
-  services:
-    mysql: 8.0.29
-  environment:
-    php:
-      version: 8.2
-      ini:
-        xdebug.mode: coverage
-    mysql: 5.7
-    node: false
-    postgresql: false
-    mongodb: false
-    elasticsearch: false
-    redis: false
-    memcached: false
-    neo4j: false
-    rabbitmq: false
-    variables:
-      APP_ENV: 'scrutinizer'
-  nodes:
-    analysis:
-      tests:
-        override:
-          - php-scrutinizer-run
-  dependencies:
-    before:
-      - composer self-update
-      - mysql -uroot -e "CREATE DATABASE IF NOT EXISTS slim_example_project_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-  tests:
-    before:
-      - command: composer test:coverage
-        coverage:
-          file: 'build/logs/clover.xml'
-          format: 'clover'
-```
-
-Now this file can be pushed to the repository and the project registered on the Scrutinizer website.
-
-1. Create an [account](https://scrutinizer-ci.com/sign-up).
-2. Add your repository.
+[This guide](https://github.com/samuelgfeller/slim-example-project/wiki/How-to-set-up-Scrutinizer)
+shows how to set up [Scrutinizer](https://scrutinizer-ci.com/) for open source projects.
 
 ## Deploying to server
 
@@ -356,5 +269,5 @@ jobs:
           script: |
             cd ${{ secrets.DEMO_PROJECT_ROOT }}
             chmod +x vendor/bin/phinx 
-            composer migrate-prod
+            composer migrate:prod
 ```
