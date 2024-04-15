@@ -31,7 +31,10 @@ the data and provide a simplified interface to the rest of the application.
 
 ## Naming repositories
 
-Just like every component of the [slim-example-project](https://github.com/samuelgfeller/slim-example-project),
+Just like every component of the 
+[`slim-example-project`](https://github.com/samuelgfeller/slim-example-project), 
+[`slim-api-starter`](https://github.com/samuelgfeller/slim-api-starter) or the
+[`slim-starter`](https://github.com/samuelgfeller/slim-starter),
 repositories should follow the
 [Single Responsibility Principle](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)).  
 For every service class that needs access to an external data source, a repository
@@ -40,8 +43,8 @@ has to exist.
 The repository should be named after the service class that uses it with the suffix "Repository"
 to differentiate it.
 
-For example, if the `ClientCreator` service wants to insert a client into the database, a
-`ClientCreatorRepository` has to exist.
+For example, if the `ClientCreator` service wants to insert a client into the database, the
+`ClientCreatorRepository` would be responsible for this.
 
 ## Repository content
 
@@ -89,6 +92,29 @@ For security reasons, it's highly recommended to use a query builder for databas
 CakePHP's `cakephp/database` library offers an efficient query builder with user-friendly interfaces.
 
 Full documentation: [Query Builder](https://book.cakephp.org/5/en/orm/query-builder.html).  
+
+### Database connection
+The database connection is established in the `config/container.php` file and injected into the
+`QueryFactory` or Repository class directly.
+
+File: `config/container.php`
+```php
+use Psr\Container\ContainerInterface;
+use Cake\Database\Connection;
+
+return [
+    // ...
+    
+    // Establish database connection
+    Connection::class => function (ContainerInterface $container) {
+        $settings = $container->get('settings')['db'];
+        return new Connection($settings);
+    },
+    
+    // ...
+];
+```
+
 
 ### QueryFactory
 The [slim-example-project](https://github.com/samuelgfeller/slim-example-project) uses a

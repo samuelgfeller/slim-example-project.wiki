@@ -71,3 +71,26 @@ $container = $containerBuilder->addDefinitions(__DIR__ . '/container.php')->buil
 // Create app instance
 return $container->get(App::class);
 ```
+
+The app instance is created in the container.
+
+File: `config/container.php`
+
+```php
+use Slim\App;
+use Psr\Container\ContainerInterface;
+use Slim\Factory\AppFactory;
+
+return [
+    App::class => function (ContainerInterface $container) {
+        $app = AppFactory::createFromContainer($container);
+        // Register routes
+        (require __DIR__ . '/routes.php')($app);
+        // Register middlewares
+        (require __DIR__ . '/middleware.php')($app);
+        return $app;
+    },
+    
+    // ...
+];
+```
