@@ -1,50 +1,52 @@
 * [Introduction](#introduction)
 * [Configuration](#configuration)
-  * [Phinx configuration](#phinx-configuration)
-  * [Environment configuration](#environment-configuration)
-  * [SQL schema generation](#sql-schema-generation)
-  * [Migration command setup](#migration-command-setup)
+    * [Phinx configuration](#phinx-configuration)
+    * [Environment configuration](#environment-configuration)
+    * [Migration command setup](#migration-command-setup)
 * [Usage](#usage)
-  * [Creating a migration](#creating-a-migration)
-  * [Executing a migration](#executing-a-migration)
-  * [How to handle breaking changes in phinx upgrade](#how-to-handle-breaking-changes-in-phinx-upgrade)
+    * [Creating a migration](#creating-a-migration)
+    * [Executing a migration](#executing-a-migration)
+    * [How to handle breaking changes in phinx upgrade](#how-to-handle-breaking-changes-in-phinx-upgrade)
 * [When to execute which command recap](#when-to-execute-which-command-recap)
 * [Seeding](#seeding)
-  * [Seeder class](#seeder-class)
-  * [Running all seeders](#running-all-seeders)
-  * [Running a specific seeder](#running-a-specific-seeder)
+    * [Seeder class](#seeder-class)
+    * [Running all seeders](#running-all-seeders)
+    * [Running a specific seeder](#running-a-specific-seeder)
 * [Phinx documentation](https://book.cakephp.org/phinx/0/en/index.html)
 
 ## Introduction
-As the application evolves, database tables are created, dropped and changed. 
- 
-On the machines of other developers, in the testing environment and in the production environment, 
+
+As the application evolves, database tables are created, dropped and changed.
+
+On the machines of other developers, in the testing environment and in the production environment,
 it wouldn't be practical to constantly apply all these changes to the database manually.
 
-Database migrations are essentially a version control for databases, a way to keep track of the 
-changes and apply them to the database of other environments. 
+Database migrations are essentially a version control for databases, a way to keep track of the
+changes and apply them to the database of other environments.
 
 Every set of changes is stored in a "migration" PHP file.
 
-The [phinx](https://phinx.org/) migration library is framework-independent, 
-straightforward, uses pure PHP and SQL and has a great 
+The [phinx](https://phinx.org/) migration library is framework-independent,
+straightforward, uses pure PHP and SQL and has a great
 [documentation](https://book.cakephp.org/phinx/0/en/index.html).
 
 With phinx, the migrations have to be created manually, and there is no command that automatically creates
 them from a previous database schema or migration file.
 
-For this reason, the library 
+For this reason, the library
 [`odan/phinx-migrations-generator`](https://github.com/odan/phinx-migrations-generator)
-comes in handy. 
-It can help generate migration files by comparing the current database with 
+comes in handy.
+It can help generate migration files by comparing the current database with
 the schema information from the previous version.
 
-This is the only required dependency, it automatically installs phinx too. 
+This is the only required dependency, it automatically installs phinx too.
+
 ```bash
 composer require odan/phinx-migrations-generator --dev
 ```
 
 ## Configuration
+
 The following directories have to be created for phinx:
 
 * `resources/migrations` for the migration files
@@ -52,7 +54,9 @@ The following directories have to be created for phinx:
 * `resources/seeds` for the database fillers with default data
 
 ### Phinx configuration
+
 The configuration for phinx is in the file `config/defaults.php`:
+
 ```php
 $settings['phinx'] = [
     'paths' => [
@@ -75,10 +79,11 @@ $settings['phinx'] = [
 
 ### Environment configuration
 
-The configuration file that is responsible for setting up the environment for phinx 
-to run migrations is `env.phinx.php`.  
+The configuration file that is responsible for setting up the environment for phinx
+to run migrations is `env.phinx.php`.
 
-First, it [instantiates the app](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping#bootstrapping),
+First,
+it [instantiates the app](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping#bootstrapping),
 which makes the [DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection)
 available with all the necessary configurations.
 
@@ -88,6 +93,7 @@ the database name and the PDO connection to the `'local'` key before returning t
 This file is invoked by the migration commands.
 
 File: `config/env/env.phinx.php`
+
 ```php
 use Cake\Core\Configure;
 use Slim\App;
@@ -113,112 +119,16 @@ $phinxConfig['environments']['local'] = [
 return $phinxConfig;
 ```
 
-### SQL schema generation
-To perform integration tests that involve database tables, we need to be able to 
-quickly set up the database in the `setUp` method. The fastest and most efficient
-way is to have a `sql` schema file that can be imported into the test database.  
-
-This `schema.sql` is generated by the `SqlSchemaGenerator`.  
-
-The class requires two parameters: the PDO instance, which holds the database connection 
-and the project root path.
-
-File: `src/Infrastructure/Console/SqlSchemaGenerator.php`
-```php
-<?php
-
-namespace App\Infrastructure\Console;
-
-use PDO;
-use PDOStatement;
-use UnexpectedValueException;
-
-/**
- * Generates schema.sql with current database.
- */
-final readonly class SqlSchemaGenerator
-{
-    // Provided in DI container
-    public function __construct(
-        private PDO $pdo,
-        private string $rootPath
-    ) {
-    }
-
-    public function generateSqlSchema(): int
-    {
-        echo sprintf('Use database: %s', (string)$this->query('select database()')->fetchColumn());
-
-        // Execute SQL query to get all table names from the current database
-        $statement = $this->query('SELECT table_name FROM information_schema.tables WHERE table_schema = database()');
-
-        $sql = [];
-        // Loop through each table in the database
-        while ($row = $statement->fetch(PDO::FETCH_ASSOC)) {
-            // Changes the case of the keys in the fetched row to lower case
-            $row = array_change_key_case($row);
-            // Execute SQL query to get the 'CREATE TABLE' statement for the current table
-            // SHOW CREATE TABLE is specific to MySQL
-            $statement2 = $this->query(sprintf('SHOW CREATE TABLE `%s`;', (string)$row['table_name']));
-            // Fetch the 'CREATE TABLE' statement and remove the 'AUTO_INCREMENT' part
-            $createTableSql = $statement2->fetch()['Create Table'];
-            $sql[] = preg_replace('/AUTO_INCREMENT=\d+/', '', $createTableSql) . ';';
-        }
-        
-        // Join all the 'CREATE TABLE' statements into a single string, separated by two newlines
-        $sql = implode("\n\n", $sql);
-    
-        // Write the generated SQL statements to a file
-        $filename = $this->rootPath . '/resources/schema/schema.sql';
-        file_put_contents($filename, $sql);
-
-        echo sprintf("\nGenerated file: %s", realpath($filename));
-        
-        // Return 0 to indicate that the method has completed successfully
-        return 0;
-    }
-
-    private function query(string $sql): PDOStatement
-    {
-        $statement = $this->pdo->query($sql);
-
-        if (!$statement) {
-            throw new UnexpectedValueException(
-                'Query failed: ' . $sql . ' Error: ' . $this->pdo->errorInfo()[2] ?? ''
-            );
-        }
-
-        return $statement;
-    }
-}
-```
-
-To be able to call the `generateSqlSchema` function from the command line, 
-[console commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands) have
-to be set up and the `SqlSchemaGenerator` manually configured with a string key in the 
-[DI container](https://github.com/samuelgfeller/slim-example-project/wiki/Dependency-Injection#dependency-injection-container).
-
-File: `config/container.php`
-```php
-return [
-    // ...
-    'SqlSchemaGenerator' => function (ContainerInterface $container) {
-        return new \App\Infrastructure\Console\SqlSchemaGenerator(
-            $container->get(PDO::class),
-            $container->get('settings')['root_dir']
-        );
-    },
-];
-```
-
 ### Migration command setup
-To execute the migration commands with easier aliases, they are added to the 
+
+To execute the migration commands with easier aliases, they are added to the
 ["scripts" section](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)
-of the `composer.json` file.  
+of the `composer.json` file.
 
 The following scripts are used in combination with database migrations.
 
 File: `composer.json`
+
 ```json
 {
   "scripts": {
@@ -226,13 +136,13 @@ File: `composer.json`
       "phinx-migrations generate --overwrite -c config/env/env.phinx.php --ansi",
       "@schema:generate"
     ],
-    "migrate:prod": "phinx migrate -c config/env/env.phinx.php --ansi -vvv", 
+    "migrate:prod": "phinx migrate -c config/env/env.phinx.php --ansi -vvv",
     "migrate": [
       "@migrate:prod",
       "@schema:generate"
     ],
     "schema:generate": [
-      "php bin/console.php DatabaseSqlSchemaGenerator generateSqlSchema",
+      "php bin/console.php DatabaseSqlSchemaGenerator generateMySqlSchema",
       "@add-migrations-to-git"
     ],
     "add-migrations-to-git": "git add resources/migrations/* && git add resources/schema/*",
@@ -243,95 +153,109 @@ File: `composer.json`
 ```
 
 ## Usage
+
 Changes to the database can be made directly in the local development database. When satisfied with
-the changes, a migration file can be created. 
+the changes, a migration file can be created.
 
 ### Creating a migration
+
 The command to create a new migration based on the changes between the current database and
 the previous version of the database which is stored in the `schema.php` file is:
+
 ```bash
 composer migration:generate
 ```
-A new migration file will be created in the `resources/migrations` directory and 
+
+A new migration file will be created in the `resources/migrations` directory and
 the `schema.php` file will be updated with the new database schema or creates a new one if
 it doesn't exist yet.
 
-A new entry is made in the `phinx_migration_log` table with the name of the migration 
-indicating that the current database is already up-to-date and this migration won't 
+A new entry is made in the `phinx_migration_log` table with the name of the migration
+indicating that the current database is already up-to-date and this migration won't
 have to be executed on that database when running the migrations in the future.
 
-It will also automatically generate a new `schema.sql` file with the current database 
+It will also automatically generate a new `schema.sql` file with the current database
 schema and add it to git.
 
 ### Executing a migration
+
 To update the current database to the latest version, there are two possible commands.
 
 For a local development environment, where tests are run and git is used, the command will
 automatically update the `schema.sql` file after the migration is done.   
-This is for the tests to have the latest database schema without having to generate the 
+This is for the tests to have the latest database schema without having to generate the
 `schema.sql` file manually.
 
 ```bash
 composer migrate
 ```
 
-When only the migration should be run without updating the `schema.sql` file, like it's the 
+When only the migration should be run without updating the `schema.sql` file, like it's the
 case in a production environment, the command is:
+
 ```bash
 composer migrate:prod
 ```
 
-During the migration, the files in `resources/migrations` are executed in the order 
-they were created.  
+During the migration, the files in `resources/migrations` are executed in the order
+they were created.
 
 When a migration is executed, the `phinx_migration_log` table is updated so that
-this migration file is skipped in the future. 
+this migration file is skipped in the future.
 
 ### How to handle breaking changes in phinx upgrade
-When upgrading phinx, there could be breaking changes that require manual intervention in the
-migration files. 
 
-For example, previously the key `'identity'` accepted the value `'enable'` but the most recent 
-version requires either `null` or `true`.  
+When upgrading phinx, there could be breaking changes that require manual intervention in the
+migration files.
+
+For example, previously the key `'identity'` accepted the value `'enable'` but the most recent
+version requires either `null` or `true`.
 
 If a migration fails after upgrading phinx, a close look at the error message has to be taken
-and the migration files updated accordingly with search and replace. But this should only 
+and the migration files updated accordingly with search and replace. But this should only
 rarely be required.
 
 ## When to execute which command recap
-After every database change, to be able to run tests with the current database, the `schema.sql` 
+
+After every database change, to be able to run tests with the current database, the `schema.sql`
 can be updated with:
+
 ```bash
 composer schema:generate
 ```
 
 When satisfied with the changes and before committing, a new migration file has to be created with:
+
 ```bash
 composer migration:generate 
 ```
-This will create the new migration, update `schema.php` and `schema.sql` which can be committed 
+
+This will create the new migration, update `schema.php` and `schema.sql` which can be committed
 to the version control and deployed.
 
 When deploying, after uploading all files, the migration on the server has to be executed with:
+
 ```bash
 composer migrate:prod
 ```
 
-If code is pulled from remote and other devs made database changes, the local dev database and 
+If code is pulled from remote and other devs made database changes, the local dev database and
 `schema.sql` have to be updated with:
+
 ```bash
 composer migrate
 ```
 
-
 ## Seeding
-Database [seeding](https://book.cakephp.org/phinx/0/en/seeding.html) is the process 
+
+Database [seeding](https://book.cakephp.org/phinx/0/en/seeding.html) is the process
 of inserting initial or default data into a database.
 
-The seeders are classes that extend the `AbstractSeed` class and are stored in the 
+The seeders are classes that extend the `AbstractSeed` class and are stored in the
 `resources/seeds` directory.
 
 ### Seeder class
+
 The following is a template of a seeder file to put in the `resources/seeds` directory.
 
 The name of the seeder class should end with the word `Seeder` to make it clear what it is.
@@ -340,11 +264,12 @@ The `getDependencies()` function is optional and can be used to run and insert d
 before the function `run()` is executed. This is needed if the data of the current
 seeder depends on the data of another seeder such as a foreign key.
 
-By extending the `AbstractSeed` class, `$this->table()` is available and used to 
+By extending the `AbstractSeed` class, `$this->table()` is available and used to
 define the table in which the data should be inserted.  
 The `insert()` method prepares the data to insert and `saveData()` executes the query.
 
 File: `resources/seeds/TemplateSeeder.php`
+
 ```php
 <?php
 
@@ -391,24 +316,30 @@ class TemplateSeeder extends AbstractSeed
 ```
 
 A new empty seeder file can also be created via this command:
+
 ```bash
 php vendor/bin/phinx seed:create -c config/env/env.phinx.php NameOfTheSeeder
 ```
-This will create a new seeder class in the `resources/seeds` directory containing only the 
-`run` method.  
 
+This will create a new seeder class in the `resources/seeds` directory containing only the
+`run` method.
 
 ### Running all seeders
+
 To run all seeders, the following command is used:
+
 ```bash
 php vendor/bin/phinx seed:run -c config/env/env.phinx.php
 ```
+
 Or the composer [script](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts):
+
 ```bash
 composer seed
 ```
 
 ### Running a specific seeder
+
 To run a specific seeder, the command is the same as above but with `-s` and the name of the
 seeder class. To insert more than one seeder, the `-s` option can be repeated separated by a space.
 This will run the seeders in the order they are specified.

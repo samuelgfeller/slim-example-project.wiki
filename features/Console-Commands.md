@@ -8,7 +8,7 @@
 ## Introduction
 To execute a function of a PHP class that is instantiated by the container
 via console commands, a library such as [`symfony/console`](https://symfony.com/doc/current/components/console.html)
-can be useful.  
+can be help.  
 
 But simple use-cases can be covered by a little PHP script that 
 [bootstraps](https://github.com/samuelgfeller/slim-example-project/wiki/Web-Server-Config-and-Bootstrapping#bootstrapping)
@@ -64,7 +64,7 @@ return [
     // ...
    
     'SqlSchemaGenerator' => function (ContainerInterface $container) {
-        return new \App\Infrastructure\Console\SqlSchemaGenerator(
+        return new \TestTraits\Console\SqlSchemaGenerator(
             $container->get(PDO::class),
             $container->get('settings')['root_dir']
         );
@@ -73,21 +73,24 @@ return [
 ```
 
 ### Command line call
-The `bin/console.php` script can be used to call the `generateSqlSchema()` function
-from the `SqlSchemaGenerator` class like this:
+The `bin/console.php` script can be used to call the `generateMySqlSchema()` function
+from the `SqlSchemaGenerator` class.  
+The first parameter is the container key which returns the class instance containing
+the function of the second parameter:
+
 ```bash
-php bin/console.php SqlSchemaGenerator generateSqlSchema
+php bin/console.php SqlSchemaGenerator generateMySqlSchema
 ```
 
 ## Composer script integration
 For added convenience, this command can be integrated into the 
-[`composer` scripts](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)
+[composer scripts](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts)
 and be executed under an alias.
 
 File: `composer.json`
 ```json
 "scripts": {
-    "schema:generate": "php bin/console.php SqlSchemaGenerator generateSqlSchema"
+    "schema:generate": "php bin/console.php SqlSchemaGenerator generateMySqlSchema"
 }
 ```
 The command can then be executed like this:

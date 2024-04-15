@@ -2,13 +2,10 @@
   * [Unit tests](#unit-tests)
   * [Integration tests](#integration-tests)
   * [Unit vs. Integration tests](#unit-vs-integration-tests)
-* [Test Environment](#test-environment)
-  * [Configuration](#configuration)
-  * [Test setup with Traits](#test-setup-with-traits)
-    * [Setup and Teardown](#setup-and-teardown)
-    * [Helper Traits](#helper-traits)
+* [Test environment](#test-environment)
 * [Running tests](#running-tests)
 
+## Introduction
 Automated testing is essential when developing and maintaining software because
 it allows catching bugs early and greatly increase the confidence that the application
 works as intended after doing changes in the code.
@@ -18,7 +15,7 @@ actual result with the expected result.
 
 Two main types of functional white-box software testing are unit and integration tests.
 
-## Unit and Integration Testing
+## Unit and Integration testing
 
 ### Unit tests
 
@@ -66,7 +63,7 @@ This is when writing tests actually makes sense and is worth the extra effort.
 The tests make sure that the application works as intended, they're relatively easy to write
 and robust to changes in the code, meaning they don't have to be re-written all the time.
 
-## Test Environment
+## Test environment
 
 The tests are located in the `tests` directory with the following structure:
 
@@ -98,5 +95,5 @@ can be used in combination with tools like
 [Scrutinizer](https://scrutinizer-ci.com/) or [Codecov](https://codecov.io/) to get 
 insights into the code quality.
 
-For more information, consult the
-[GitHub Actions guide](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions).
+For more information, see 
+[GitHub Actions](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions).

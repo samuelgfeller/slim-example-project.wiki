@@ -145,7 +145,7 @@ This is an example of a set of scripts:
 "scripts": {
   "stan": "phpstan analyse -c phpstan.neon --no-progress --ansi",
   "schema:generate": [
-    "php bin/console.php DatabaseSqlSchemaGenerator generateSqlSchema",
+    "php bin/console.php DatabaseSqlSchemaGenerator generateMySqlSchema",
     "@add-migrations-to-git"
   ],
   "test": "php ./vendor/bin/phpunit --configuration phpunit.xml --do-not-cache-result --colors=always",
