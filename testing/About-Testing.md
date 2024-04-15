@@ -77,7 +77,7 @@ The tests are located in the `tests` directory with the following structure:
 ```
 
 Documentation about configuration and test setup can be found
-in [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#initialization).
+in [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Setup).
 
 ## Running tests
 Most IDEs have built-in support for running tests, but they can also be run from the command line.

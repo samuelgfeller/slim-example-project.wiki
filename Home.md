@@ -39,7 +39,8 @@
 
 ### Testing
 
-[**Testing**](https://github.com/samuelgfeller/slim-example-project/wiki/Testing)  
+[**About Testing**](https://github.com/samuelgfeller/slim-example-project/wiki/About-Testing)  
+[**Test setup**](https://github.com/samuelgfeller/slim-example-project/wiki/test-setup)  
 [**Writing Tests**](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)  
 [**Test Examples**](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples)
 

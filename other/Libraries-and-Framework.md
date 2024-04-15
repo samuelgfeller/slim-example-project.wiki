@@ -197,13 +197,13 @@ PHPUnit is the de-facto standard for unit testing in PHP.
 The collection of traits
 [samuelgfeller/test-traits](https://github.com/samuelgfeller/test-traits)
 (a clone from [selective/test-traits](https://github.com/selective-php/test-traits) with some
-additional traits)
+additional traits and features)
 contains a lot of useful traits to interact with the database, make HTTP requests,
 assert emails, mock classes, and more.
 
-Documentation: [Testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing),
-[Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests) and
-[Test Examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples).
+Documentation: 
+[Test setup](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Setup) and
+[Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests).
 
 #### Migration generator `odan/phinx-migrations-generator`
 This library generates migration files with the [Phinx](https://phinx.org/) migrator

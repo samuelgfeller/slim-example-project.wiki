@@ -126,6 +126,8 @@ To execute the migration commands with easier aliases, they are added to the
 of the `composer.json` file.
 
 The following scripts are used in combination with database migrations.
+Documentation on the generation of the SQL schema: 
+[Test Setup](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Setup#generating-the-schema-file).
 
 File: `composer.json`
 

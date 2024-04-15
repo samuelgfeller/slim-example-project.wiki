@@ -14,6 +14,9 @@
 
 # Test Concept
 
+After [setting up](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Setup)
+the test environment, the next step is to define what should be tested.
+
 A test concept is strongly recommended, to have a clear idea of what should be tested and how.
 
 Depending on the requirements and the complexity of the project, the test concept should be

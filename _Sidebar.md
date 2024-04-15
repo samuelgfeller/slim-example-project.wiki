@@ -33,7 +33,8 @@
  * [PHPStan static code analysis](https://github.com/samuelgfeller/slim-example-project/wiki/PHPStan-Static-Code-Analysis)
 
 **Testing**
- * [Testing](https://github.com/samuelgfeller/slim-example-project/wiki/Testing)
+ * [About testing](https://github.com/samuelgfeller/slim-example-project/wiki/About-Testing)
+ * [Test setup](https://github.com/samuelgfeller/slim-example-project/wiki/Test-setup)
  * [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)
  * [Test examples](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Examples)
 

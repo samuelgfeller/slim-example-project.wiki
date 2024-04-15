@@ -47,9 +47,10 @@ It is not meant to be exhaustive but to give a general idea of how the
 
 # Test Cases
 
-Real test cases from the slim example project are taken to showcase a wide variety of practical examples.
+Real test cases from the slim example project are taken to showcase a variety of practical examples.
 
-The test setup and how the test traits are used is detailed in [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests).
+The test setup is documented in [Test Setup](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Setup) 
+and how the test traits are used is detailed in [Writing Tests](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests).
 
 ## Testing page actions
 
@@ -292,7 +293,8 @@ These variations can be tested with data providers.
 The requirements for each action are different. However, in the following example, where 
 a new user is created,
 only the authenticated user needs to be created in advance (and the available
-user roles, but they are inserted by default in the [`setUp` function](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#test-setup-and-teardown)).  
+user roles, but they are inserted by default in the 
+[`setUp` function](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Setup#test-setup-and-teardown)).  
 The role of the user being created with the test request is a relevant variation for the
 data provider cases as a different privilege is required from the authenticated user
 to create an Admin user or a Newcomer user.

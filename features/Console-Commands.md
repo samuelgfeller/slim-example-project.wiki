@@ -53,10 +53,13 @@ call_user_func_array([$objectInstance, $functionName], []);
 The class to be used for the command line should be defined with a string key and not
 the fully qualified class name to shorten the command line call.
 
-For example, 
-the [`SqlSchemaGenerator`](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#sql-schema-generation) 
-class can be defined with the container key
-`'SqlSchemaGenerator'` and instantiated like below.
+For example, the `SqlSchemaGenerator` class from the 
+[`samuelgfeller/test-traits`](https://github.com/samuelgfeller/test-traits) library 
+can be defined with the container key
+`'SqlSchemaGenerator'` and instantiated as shown below.  
+More information on this use-case: 
+[Generating the schema file](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Setup#generating-the-schema-file).
+
 
 File: `config/container.php`
 ```php
@@ -66,7 +69,8 @@ return [
     'SqlSchemaGenerator' => function (ContainerInterface $container) {
         return new \TestTraits\Console\SqlSchemaGenerator(
             $container->get(PDO::class),
-            $container->get('settings')['root_dir']
+            // Schema output folder
+            $container->get('settings')['root_dir'] . '/resources/schema'
         );
     },
 ];

@@ -4,7 +4,7 @@
   * [PHPUnit configuration](#phpunit-configuration)
   * [Environment configuration](#environment-configuration)
   * [Test database](#test-database)
-    * [Generate schema file](#generate-schema-file)
+    * [Generating the schema file](#generating-the-schema-file)
 * [Setup](#setup)
   * [Test traits](#test-traits)
   * [Test setup and teardown](#test-setup-and-teardown)
@@ -104,7 +104,7 @@ Once they're created, they are truncated for each further test.
 Tables are created using the `schema.sql` file which contains the code to create the tables
 of the current development database.   
 
-#### Generate schema file
+#### Generating the schema file
 To generate `schema.sql`, the [`samuelgfeller/test-traits`](https://github.com/samuelgfeller/test-traits) library contains 
 the `SqlSchemaGenerator` class. 
 
@@ -144,21 +144,22 @@ return [
     'SqlSchemaGenerator' => function (ContainerInterface $container) {
         return new \TestTraits\Console\SqlSchemaGenerator(
             $container->get(PDO::class),
-            $container->get('settings')['root_dir']
+            // Schema output folder
+            $container->get('settings')['root_dir'] . '/resources/schema'
         );
     },
 ];
 ```
 
 Now as explained in [Console Commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands#command-line-call)
-the `generateMySqlSchema()` function can be called in the command line with the help of `bin/console.php`:
+the `generateMySqlSchema()` function can be called with the command line with the help of `bin/console.php`:
 
 ```bash
 php bin/console.php SqlSchemaGenerator generateMySqlSchema
 ```
 
 To make this command available as a [composer script](https://github.com/samuelgfeller/slim-example-project/wiki/Composer#scripts), the following can be added 
-to the `composer.json` file:
+to the `composer.json` file script section:
 
 ```json
 "scripts": {
@@ -170,6 +171,10 @@ A new `schema.sql` can now be generated with the following command:
 ```bash
 `composer schema:generate`
 ```
+
+Schemas for other database types can be created,
+by making a copy of the `SqlSchemaGenerator` class 
+and adjusting the SQL queries.
 
 ## Setup
 

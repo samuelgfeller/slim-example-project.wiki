@@ -280,7 +280,7 @@ The [`samuelgfeller/test-traits`](https://github.com/samuelgfeller/test-traits)
 `MailerTestTrait` provides the same assertions for the Symfony Mailer.
 
 After adding the library as 
-[dev dependency](https://github.com/samuelgfeller/slim-example-project/wiki/Testing#helper-traits),
+[dev dependency](https://github.com/samuelgfeller/slim-example-project/wiki/Test-Setup#phpunit-and-test-traits-library),
 the `MailerTestTrait` can be used in the test class.
 
 The full list of available assertions can be found in the 
