@@ -109,8 +109,8 @@ To generate `schema.sql`, the [`samuelgfeller/test-traits`](https://github.com/s
 the `SqlSchemaGenerator` class. 
 
 The file `bin/console.php` must be
-[created](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands) and 
-`SqlSchemaGenerator` must be added to the 
+[created](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands) and the key
+`'SqlSchemaGenerator'` must be added to the 
 container definitions in the `config/container.php` file. 
 It requires the PDO instance which can be retrieved from the CakePHP 
 [Connection](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder#database-connection) 
@@ -152,7 +152,8 @@ return [
 ```
 
 Now as explained in [Console Commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands#command-line-call)
-the `generateMySqlSchema()` function can be called with the command line with the help of `bin/console.php`:
+the `generateMySqlSchema()` function of the `SqlSchemaGenerator` class can be called by the 
+command line with the help of `bin/console.php`:
 
 ```bash
 php bin/console.php SqlSchemaGenerator generateMySqlSchema
@@ -169,12 +170,12 @@ to the `composer.json` file script section:
 A new `schema.sql` can now be generated with the following command:
 
 ```bash
-`composer schema:generate`
+composer schema:generate
 ```
 
 Schemas for other database types can be created,
 by making a copy of the `SqlSchemaGenerator` class 
-and adjusting the SQL queries.
+and adjusting the SQL queries in the function accordingly.
 
 ## Setup
 

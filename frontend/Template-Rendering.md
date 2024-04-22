@@ -470,12 +470,21 @@ $settings['deployment'] = [
     // ...
     // Application version number
     'version' => 'x.x.x',
-    // Enable JS import cache busting
-    'update_js_imports_version' => true,
 ];
 ```
 
-JS import cache busting should be disabled in production.
+Enable the JS import cache buster in the development environment.
+
+File: `config/env/env.dev.php`
+
+```php
+// ...
+
+// Enable JS import cache busting
+$settings['deployment']['update_js_imports_version'] = true;
+```
+
+The cache buster should be disabled in production.
 
 File: `config/env/env.prod.php`
 
@@ -620,8 +629,9 @@ use Slim\Views\PhpRenderer;
 
 final readonly class PhpViewMiddleware implements MiddlewareInterface
 {
+    /** @var array<string, mixed> */
     private array $publicSettings;
-    private bool $devSetting;
+    /** @var array<string, mixed> */
     private array $deploymentSettings;
 
     public function __construct(
@@ -633,7 +643,6 @@ final readonly class PhpViewMiddleware implements MiddlewareInterface
         private RouteParserInterface $routeParser
     ) {
         $this->publicSettings = $settings->get('public');
-        $this->devSetting = $settings->get('dev');
         $this->deploymentSettings = $settings->get('deployment');
     }
 
@@ -642,7 +651,6 @@ final readonly class PhpViewMiddleware implements MiddlewareInterface
         $loggedInUserId = $this->session->get('user_id');
         // The following has to work even with no connection to mysql to display the error page (layout needs those attr)
         $this->phpRenderer->setAttributes([
-            'dev' => $this->devSetting,
             'version' => $this->deploymentSettings['version'],
             'uri' => $request->getUri(),
             'basePath' => $this->app->getBasePath(),

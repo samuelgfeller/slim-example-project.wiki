@@ -142,3 +142,10 @@ return function (Slim\App $app) {
     $app->add(\App\Application\Middleware\CorsMiddleware::class);
 };
 ```
+
+---- 
+
+
+## Read more
+
+* [Rob Allen - A quick guide to JWTs in PHP](https://akrabat.com/a-quick-guide-to-jwts-in-php/)
