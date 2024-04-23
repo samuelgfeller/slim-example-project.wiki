@@ -1,20 +1,21 @@
 * [Introduction](#introduction)
   * [Fatal errors](#fatal-errors)
   * [Warnings and notices](#warnings-and-notices)
-* [Error Reporting](#error-reporting)
-  * [Development settings](#development-settings)
-  * [Production settings](#production-settings)
+* [Configuration](#configuration)
+  * [Server configuration](#server-configuration)
+    * [Development settings](#development-settings)
+    * [Production settings](#production-settings)
+  * [Application configuration](#application-configuration)
+    * [Development](#development)
+    * [Production](#production)
+    * [Testing](#testing)
+* [Default Error Handling in Slim](#default-error-handling-in-slim) 
+  * [Container instantiation](#container-instantiation)
+  * [Add to middleware stack](#add-to-middleware-stack)
+  * [Conclusion](#conclusion)
 * [Custom Error Handler](#custom-error-handler)
-  * [Configuration](#configuration)
-    * [Options](#options)
-    * [Environment configuration](#environment-configuration)
-  * [Error middlewares](#error-middlewares)
-    * [Non fatal error handler middleware](#non-fatal-error-handler-middleware)
-    * [Fatal error middleware](#fatal-error-middleware)
-  * [Error handler](#error-handler)
-    * [Custom `DefaultErrorHandler`](#custom-defaulterrorhandler)
-    * [Error details page](#error-details-page)
-    * [Generic error page](#generic-error-page)
+  * [Error handling middleware](#error-handling-middleware)
+  * [Exception heavy middleware](#exception-heavy-middleware)
 
 ## Introduction
 PHP is an "exception-light" programming language, meaning that it doesn't throw exceptions
@@ -118,7 +119,7 @@ log_errors = On
 This will take into account the errors, log them and display a generic error page but not show the details.
 
 ### Application configuration
-The error configurations that are used by the Slim app are initialized in the 
+The error configurations that are used by the Slim error handler are initialized in the 
 `defaults.php` file and then modified in the 
 [environment configuration files](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration).
 
@@ -253,9 +254,9 @@ I've extracted the error handling into a small library
 that provides a custom error handling middleware and renderer as well as a 
 middleware to promote notices and warnings to exceptions.  
 The documentation on how to add the middlewares to your project can be found in the 
-[README](https://github.com/samuelgfeller/slim-error-renderer?tab=readme-ov-file#install-the-package-with-composer) 
+[installation guide](https://github.com/samuelgfeller/slim-error-renderer?tab=readme-ov-file#install-the-package-with-composer) 
 of the package.   
-The setup is similar to the default error middleware in Slm.
+The setup is similar to the default error middleware in Slim.
 
 Below is a guide on the key elements of the `slim-error-renderer` library which can be used to
 create an own custom error handler or to understand how the error handling works in Slim. 
@@ -267,7 +268,7 @@ is a `try` `catch` block that catches all exceptions and invokes the custom erro
 
 It's essential that `ExceptionHandlingMiddlware` processed first, because it should catch as 
 many errors as possible.  
-It is essential that it's added last in the stack because that means it will be the first one called
+This can be archived by adding it last in the stack because that means it will be the first one called
 on a request due to the LIFO 
 [order of execution](https://github.com/samuelgfeller/slim-example-project/wiki/Middleware#order-of-execution).  
 
@@ -294,11 +295,12 @@ The `handleException` function is the custom error handler that logs the error a
 renders the error page.  
 
 If the `$request` contains the header `Accept: application/json`, the error details are returned as JSON.
-Else, the error details are rendered in an HTML page.
+Else, the error is 
+[rendered in an HTML page](https://github.com/samuelgfeller/slim-error-renderer?tab=readme-ov-file#preview).
 
 When the configuration value `display_error_details` is `true`, the error details
 (exact error message and stack trace) are rendered in an 
-[HTML page](https://github.com/samuelgfeller/slim-error-renderer?tab=readme-ov-file#preview)
+HTML page
 or included in the JSON response.
 
 If `$displayErrorDetails` is `false`, a 
@@ -318,7 +320,7 @@ by the error handling middleware.
 
 The library `slim-error-renderer` provides the 
 [`NonFatalErrorHandlingMiddlware`](https://github.com/samuelgfeller/slim-error-renderer/blob/master/src/Middleware/NonFatalErrorHandlingMiddleware.php)
-that throws an `ErrorException` if `display_error_details` is `true`.
+which throws an `ErrorException` if `display_error_details` is `true`.
 
 This middleware is also in charge of logging the non-fatal errors, as in production (when 
 `display_error_details` is `false`),
