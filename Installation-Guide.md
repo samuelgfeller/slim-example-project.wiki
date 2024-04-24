@@ -18,9 +18,9 @@ development environment with all the necessary parts.
 ### 1. Create project
 
 Navigate to the directory you want to create the project in and run 
-the following command, replacing `[project-name]` with the desired name for your project:
+the following command, replacing `project-name` with the desired name for your project:
 ```bash
-composer create-project samuelgfeller/slim-example-project [project-name]
+composer create-project samuelgfeller/slim-example-project project-name
 ```
 This will create a new directory with the specified name and install all necessary dependencies.
 

@@ -236,7 +236,7 @@ This is how to add the default error handling middleware to the Slim application
 This setup might be sufficient for some applications, but in my opinion, lacks some crucial
 features to make the error handling more user-friendly and informative.  
 
-Thankfully, with Slim and PHP, it's straightforward to use a custom error handler.
+Thankfully, with Slim and PHP, it's straightforward to implement a custom error handler.
 
 # Custom Error Handler
 

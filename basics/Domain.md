@@ -77,10 +77,6 @@ This is for convenience when receiving data from the database or other sources.
 It does put the responsibility of filling the object to DTO itself and is a design choice
 I've made for now.
 
-In the [slim-example-project](https://github.com/samuelgfeller/slim-example-project),
-different types of DTOs are being used. 
-Examples follow.
-
 ### Serialization
 
 Data may need to be serialized when used by other layers.

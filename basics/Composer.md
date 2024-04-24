@@ -30,7 +30,7 @@ On Mac, [Brew](https://brew.sh/) on the command line can be used: `brew install 
 Composer is configured in the `composer.json` file in the root directory of the project.
 
 This file contains all the configuration below as well as metadata about the project 
-such as the project name, description, and licence information.
+such as the project name, description, and license information.
 
 ### Adding dependencies
 Dependencies can be added in the `composer.json` file in the `"require"` section.
