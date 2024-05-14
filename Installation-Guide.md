@@ -7,7 +7,7 @@
 * [Done!](#done)
 
 ### Requirements
-To install and run the [slim-example-project](https://github.com/samuelgfeller/slim-example-project), you need to have PHP 8, 
+To install and run the [slim-example-project](https://github.com/samuelgfeller/slim-example-project), you need to have PHP 8.2 or higher, 
 [Composer](https://github.com/samuelgfeller/slim-example-project/wiki/Composer), 
 and a MariaDB or MySQL server 
 installed and running on your machine.
