@@ -7,42 +7,47 @@
 
 # Slim Example Project
 
-[![Latest Version on Packagist](https://img.shields.io/github/release/samuelgfeller/slim-example-project.svg)](https://packagist.org/packages/odan/slim4-skeleton)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=coverage)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
-[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=samuelgfeller_slim-example-project&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=samuelgfeller_slim-example-project)
+[![Latest Version on Packagist](https://img.shields.io/github/release/samuelgfeller/slim-example-project.svg)](https://packagist.org/packages/samuelgfeller/slim-example-project)
+[![Code Coverage](https://scrutinizer-ci.com/g/samuelgfeller/slim-example-project/badges/coverage.png?b=master)](https://scrutinizer-ci.com/g/samuelgfeller/slim-example-project/?branch=master)
+[![Build Status](https://scrutinizer-ci.com/g/samuelgfeller/slim-example-project/badges/build.png?b=master)](https://scrutinizer-ci.com/g/samuelgfeller/slim-example-project/build-status/master)
+[![Quality Score](https://img.shields.io/scrutinizer/quality/g/samuelgfeller/slim-example-project.svg)](https://scrutinizer-ci.com/g/samuelgfeller/slim-example-project/?branch=master)
+[![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg)](LICENSE)
 
-This project aims to be a real-world example of a modern [Slim 4](https://www.slimframework.com/) 
-web application with a scalable structure and
-a range of practical components and features.
+Real-world example of a modern [Slim 4](https://www.slimframework.com/) web application with a scalable 
+structure and a variety of components and features. 
 
-It showcases the implementation of a simple yet robust 
-[architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture) 
-with a variety of backend and
-frontend features built using the Slim 4 micro-framework.
+Current best practices and programming principles are applied throughout the project. 
+Adhering to the Single Responsibility Principle 
+([SRP](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP)))
+is a key focus.   
+External library dependencies are [kept to a minimum](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework) 
+to facilitate maintenance and ensure long-term viability. 
 
-It can serve as learning example or be adapted for developing new
-applications.
+The [architecture](https://github.com/samuelgfeller/slim-example-project/wiki/Architecture) 
+is inspired by the Domain Driven Design ([DDD](https://en.wikipedia.org/wiki/Domain-driven_design)) 
+and the [Vertical Slice Architecture](https://www.youtube.com/watch?v=L2Wnq0ChAIA).
 
-External library dependencies are kept to a minimum to facilitate maintenance and ensure long-term viability. 
+The base for this project was the official 
+[Slim-Skeleton](https://github.com/slimphp/Slim-Skeleton) and the [slim4-skeleton](https://github.com/odan/slim4-skeleton).
 
-Current best practices and modern principles are applied throughout the project. 
-Extra care was taken to follow the 
-Single Responsibility Principle ([SRP](https://github.com/samuelgfeller/slim-example-project/wiki/Single-Responsibility-Principle-(SRP))).
+A detailed [**documentation**](https://github.com/samuelgfeller/slim-example-project/wiki) explains how the project is built, 
+components, design choices and features.
 
-A detailed [**documentation**](https://github.com/samuelgfeller/slim-example-project/wiki) explains the project structure, components, design choices and features.
+Stripped down versions of this repository are available as skeleton 
+templates.
+With frontend [**slim-starter**](https://github.com/samuelgfeller/slim-starter) or just for an API:
+[**slim-api-starter**](https://github.com/samuelgfeller/slim-api-starter).
 
 Please read the [**installation guide**](https://github.com/samuelgfeller/slim-example-project/wiki/Installation-Guide)
 to get started.
 
 ## Features
 All the features were developed with an effort to ensure maximum user-friendliness. 
-The frontend should be intuitive, aesthetically pleasing, minimalistic, and functional.
-The backend should be efficient and secure.
+The frontend, intuitive, aesthetically pleasing, minimalistic, and functional.
+The backend, efficient and secure.
 
 This project is currently designed for non-profit organizations or foundations that require a platform
-to manage and maintain a record of communication through notes of people they assist.
+to manage and maintain a record of communication through notes of people they help.
 
 **Project components:**
 
@@ -53,20 +58,19 @@ to manage and maintain a record of communication through notes of people they as
 * Account verification and [password reset](https://github.com/samuelgfeller/slim-example-project/wiki/Authentication#password-forgotten) 
   via email link and token
 * [Request throttling](https://github.com/samuelgfeller/slim-example-project/wiki/Security#request-throttling) - 
-  protection against rapid fire and distributed brute force attacks (time throttling and captcha)
+  protection against brute force and password spraying attacks (time throttling and captcha)
 * [Localization](https://github.com/samuelgfeller/slim-example-project/wiki/Translations) - English, German and French
-* [Validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
-* [Template rendering](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) with native PHP syntax
-* [Editing values using `contenteditable`](https://github.com/samuelgfeller/slim-example-project/wiki/JavaScript-Frontend#contenteditable-fields)
+* [Input validation](https://github.com/samuelgfeller/slim-example-project/wiki/Validation)
+* [Template rendering](https://github.com/samuelgfeller/slim-example-project/wiki/Template-rendering) with native PHP syntax (easily interchangeable with twig)
 * [Dark theme](https://github.com/samuelgfeller/slim-example-project/wiki/Dark-Theme)
-* [Advanced error handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
+* [Error handling](https://github.com/samuelgfeller/slim-example-project/wiki/Error-Handling)
 * [Integration & unit testing](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests)
-  with fixtures and data providers
 * [Database migrations](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations) and [seeding](https://github.com/samuelgfeller/slim-example-project/wiki/Database-Migrations#seeding)
 * [Query Builder](https://github.com/samuelgfeller/slim-example-project/wiki/Repository-and-Query-Builder)
 * [Logging](https://github.com/samuelgfeller/slim-example-project/wiki/Logging)
 * [Mailing](https://github.com/samuelgfeller/slim-example-project/wiki/Mailing)
-* Simple [console commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
+* [Simple console commands](https://github.com/samuelgfeller/slim-example-project/wiki/Console-Commands)
+* [Scrutinizer](https://github.com/samuelgfeller/slim-example-project/wiki/How-to-set-up-Scrutinizer)
 * [GitHub Actions](https://github.com/samuelgfeller/slim-example-project/wiki/GitHub-Actions)
 
 **Functionalities demonstrating real-world features:**
@@ -82,12 +86,13 @@ to manage and maintain a record of communication through notes of people they as
 
 
 <details>
+
 <summary><b>Click to see demo</b></summary>
 
 Link: [Login](https://demo.slim-example-project.samuel-gfeller.ch)  
-Usernames: `admin@user.com` | `managing-advisor@user.com` | `advisor@user.com` | `newcomer@user.com`  
+Username: `admin@user.com`  
 Password: `12345678`  
-The database is reset every hour.
+The database is regularly reset.
 
 </details>
 
@@ -120,17 +125,16 @@ Of course, there are big frameworks that have their own well-established set of 
 implementations of features.
  
 However, I find them often
-too complex, where the code makes too much "behind the scenes" and lots of dependencies,
+too complex, where the code makes too much "behind the scenes" and with lots of dependencies,
 which can lead to time-consuming refactoring on version changes.   
-I also dislike having to follow the propitiatory rules of a framework and
-much prefer the freedom of a micro-framework and carefully
-[choosing the libraries](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework#choosing-the-right-libraries) 
-I want to use.  
+I also dislike having to follow the propitiatory rules of a framework [which often don't
+follow best practices](https://www.reddit.com/r/PHP/comments/131t2k1/laravel_considered_harmful) 
+and much prefer the freedom of a micro-framework and carefully
+[choosing the libraries](https://github.com/samuelgfeller/slim-example-project/wiki/Libraries-and-Framework#choosing-the-right-libraries) and structure
+that make sense for the project.  
 This lets me stay in control of the codebase, keep it lightweight, 
 performant and tailored to the needs of the project, and it's easier to maintain 
 and adapt to new requirements.  
-
-You can very well adapt it to your own needs as well, remove or add features, and change the libraries.
 
 ## Disclaimer
 This project and its documentation are the result of my personal learning process in the last 6 years
@@ -141,13 +145,14 @@ I made what wish I had when I started getting seriously into web development.
 The codebase is big and thus lots of subjective decisions had to be made that may not be the best
 long-term solution for everybody.   
 
-The main focus throughout the development was to make the code as dependency free as possible 
-so that it's long living and can be adapted to different needs and preferences.
+The main focus throughout the development was to make the code as long living as possible 
+with best practices and few dependencies so that it can be adapted to different needs and 
+preferences.
 
-Basically, this is my take on what a modern and efficient web app could look like with today's
+Basically, this is my take on what an efficient, extensible, and maintainable web app could look like with today's
 tech.
 
-I worked closely with the software architect 
+I worked closely with the software engineer and architect 
 [Daniel Opitz](https://odan.github.io/about.html), who also reviewed this project.
 I learned a lot during 
 [our exchanges](https://github.com/samuelgfeller/slim-example-project/wiki/Sources-of-knowledge#discussions)
@@ -156,8 +161,8 @@ and was inspired by his books, articles, tutorials and his slim
 
 ## Support
 Please read the [Support❤️](https://github.com/samuelgfeller/slim-example-project/wiki/Support❤️) page 
-if you value this project and want to support it.
+if you value this project and its documentation and want to support it.
 
 ## License
 This project is licensed under the MIT License — see the 
-[LICENSE](https://github.com/samuelgfeller/slim-example-project/blob/master/LICENSE) file for details.
+[LICENSE](LICENSE) file for details.

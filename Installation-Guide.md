@@ -54,17 +54,17 @@ composer migrate
 ```
 
 ### 4. Insert data
-You can choose to insert only the minimal amount of data required for the app to function, or also 
-include some dummy example data.
+You can choose to insert only the minimal required data for the app to function such as an admin 
+user and user roles, or also include some dummy example data.
 
-To insert both minimal and dummy data, run:
+To insert the minimal data, run:
 ```bash
 composer seed
 ```
 
-To insert only the minimal data, run:
+To insert both minimal and dummy data, run:
 ```bash
-composer seed:minimal
+composer seed:extended
 ```
 
 ### 5. Update GitHub workflows

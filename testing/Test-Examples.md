@@ -269,13 +269,13 @@ the test function can replace this id attribute with
 the actual id using the function `addUserRoleId($userAttr)` (first test example below).    
 
 Or when two users are needed, the function 
-`insertUserFixturesWithAttributes($authenticatedUserAttr, $otherUserAttr)`
+`insertUserFixtures($authenticatedUserAttr, $otherUserAttr)`
 can be used to insert the authenticated user and another user where the given user role id
 is a `UserRole` Enum case (second test example below).  
 This function also replaces the two user attribute arrays with the inserted user row data 
 as the arguments are passed by reference. 
 More info and an example can be found in the 
-[`insertUserFixturesWithAttributes` documentation`](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#function-insertuserfixtureswithattributes).
+[`insertUserFixtures` documentation`](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#function-insertUserFixtures).
 
 **Data provider**   
 
@@ -595,7 +595,7 @@ class ClientUpdateProvider
 **Test function**  
 
 The authenticated user and the user linked to the client are inserted with the function
-[`insertUserFixturesWithAttributes()`](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#function-insertuserfixtureswithattributes) 
+[`insertUserFixtures()`](https://github.com/samuelgfeller/slim-example-project/wiki/Writing-Tests#function-insertUserFixtures) 
 which also replaces the user attributes with the inserted user data.  
 
 The `client_status_id` and `user_id` foreign key values have to be replaced with the correct id.
@@ -635,7 +635,7 @@ class ClientUpdateActionTest extends TestCase
         array $expectedResult
     ): void {
         // Insert authenticated user and user linked to resource with given attributes containing the user role
-        $this->insertUserFixturesWithAttributes($authenticatedUserRow, $userLinkedToClientRow);
+        $this->insertUserFixtures($authenticatedUserRow, $userLinkedToClientRow);
 
         // Insert client status
         $clientStatusId = $this->insertFixture(ClientStatusFixture::class)['id'];

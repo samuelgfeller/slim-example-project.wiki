@@ -3,7 +3,7 @@
 * [Scrutinizer settings](#scrutinizer-settings)
 
 ## Introduction
-Scruitinizer is a continuous inspection platform to continuously measure and track code quality.
+[Scruitinizer](https://scrutinizer-ci.com) is a continuous inspection platform to continuously measure and track code quality.
 
 Below is a guide on how to set up Scrutinizer for PHP projects with this
 [Configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration) structure of

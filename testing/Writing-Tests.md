@@ -425,11 +425,11 @@ This trait contains the following functions:
 * `addUserRoleId(array $userAttr)` - Accepts an array of
   attributes and replaces the value from the key `user_role_id` to
   the corresponding role id from the database if it is an enum case.
-* `insertUserFixturesWithAttributes(array &$authenticatedUserAttr, ?array &$userAttr)` -
+* `insertUserFixtures(array &$authenticatedUserAttr, ?array &$userAttr)` -
   Inserts up to two user fixtures with the given attributes
   replacing the `user_role_id` value with the right id.
 
-#### Function `insertUserFixturesWithAttributes()`
+#### Function `insertUserFixtures()`
 
 This function is most useful when testing authorization cases that require an authenticated user
 and another user, which may be linked to the ressource (owner) for example.  
@@ -445,7 +445,7 @@ original variable from the calling function is modified without it having to be 
 
 If the `$userLinkedToResourceRow` and `$authenticatedUserRow` variables only contained
 the `user_role_id` attribute with a `UserRole` Enum case as a value when
-`insertUserFixturesWithAttributes()` was called, these same variables would contain
+`insertUserFixtures()` was called, these same variables would contain
 all the inserted user row values, including the insert id and the correct user role
 id, after the function was called.
 
@@ -491,7 +491,7 @@ class TestActionTest extends TestCase
     public function testAction(array $userLinkedToResourceRow, array $authenticatedUserRow): void
     {
         // Insert authenticated user and user linked to resource with given attributes (mainly containing the user role)
-        $this->insertUserFixturesWithAttributes($userLinkedToResourceRow, $authenticatedUserRow);
+        $this->insertUserFixtures($userLinkedToResourceRow, $authenticatedUserRow);
        
        // $userLinkedToResourceRow and $authenticatedUserRow now contain the inserted user data
        // including the auto-incremented id

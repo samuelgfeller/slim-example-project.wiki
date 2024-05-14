@@ -94,9 +94,52 @@ CakePHP's `cakephp/database` library offers an efficient query builder with user
 
 Full documentation: [Query Builder](https://book.cakephp.org/5/en/orm/query-builder.html).  
 
+## Configuration
+
+### Settings
+The default database settings are stored in the `config/defaults.php` file.  
+The database name is set in the file `config/env/env.dev.php` for the dev environment, 
+`config/env/env.prod.php` for production and `config/env/env.test.php` for the 
+testing env.
+
+The host and password are stored in the secret `config/env/env.php` file.  
+
+Read more about the [configuration](https://github.com/samuelgfeller/slim-example-project/wiki/Configuration).
+
+File: `config/defaults.php`
+```php
+$settings['db'] = [
+    'host' => '127.0.0.1',
+    'database' => 'slim_example_project',
+    'username' => 'root',
+    'password' => '',
+    'driver' => Cake\Database\Driver\Mysql::class,
+    'encoding' => 'utf8mb4',
+    'collation' => 'utf8mb4_unicode_ci',
+    // Enable identifier quoting
+    'quoteIdentifiers' => true,
+    // Disable query logging
+    'log' => false,
+    // Turn off persistent connections
+    'persistent' => false,
+    // PDO options
+    'flags' => [
+        // Turn off persistent connections
+        PDO::ATTR_PERSISTENT => false,
+        // Enable exceptions
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        // Emulate prepared statements
+        PDO::ATTR_EMULATE_PREPARES => true,
+        // Set default fetch mode to array
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ],
+];
+````
+
+
+
 ### Database connection
-The database connection is established in the `config/container.php` file and injected into the
-`QueryFactory` or Repository class directly.
+The database connection is established in the `config/container.php` file.
 
 File: `config/container.php`
 ```php
@@ -117,10 +160,10 @@ return [
 ```
 
 
-### QueryFactory
-The [slim-example-project](https://github.com/samuelgfeller/slim-example-project) uses a
+## QueryFactory
+The [slim-example-project](https://github.com/samuelgfeller/slim-example-project) and [slim-starter](https://github.com/samuelgfeller/slim-starter) use a
 custom `QueryFactory` class which offers an additional abstraction layer to the query builder library
-and facilitates some common operations.
+and provides practical methods to create queries.
 
 <details>
 
