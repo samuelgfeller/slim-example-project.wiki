@@ -77,7 +77,7 @@ To run the project's tests automatically when pushing, update the
 your test database** as specified in `config/env/env.test.php`.  
 
 **Update timezone**  
-If you are not in the `Europe/Zurich` timezone, update the `sql-time-zone` matrix
+If you are not in the `Europe/Zurich` or `+01:00` timezone, update the `database-time-zone` matrix
 value in `.github/workflows/build.yml` and `config/defaults.php` to your timezone.
 
 **Scrutinizer**  
