@@ -33,8 +33,9 @@ Checkout this repository in your preferred IDE before proceeding.
 After opening the project in your IDE, rename the file `config/env/env.example.php` to `config/env/env.php` 
 and fill in your database credentials.  
 
-Then, create the database for the project and add the name to the `config/env/env.dev.php` 
-file, like this:
+Then, create the database for the project on the MySql server 
+(e.g. via [phpMyAdmin](http://localhost/phpmyadmin/)) and add the 
+name to the `config/env/env.dev.php` file, like this:
 ```php
 $settings['db']['database'] = 'my_database_name';
 ```
@@ -73,8 +74,13 @@ composer seed:extended
 To run the project's tests automatically when pushing, update the 
 `.github/workflows/build.yml` file.   
 **Replace the matrix value "test-database" with the name of 
-your test database** as specified in `config/env/env.test.php`.
+your test database** as specified in `config/env/env.test.php`.  
 
+**Update timezone**  
+If you are not in the `Europe/Zurich` timezone, update the `sql-time-zone` matrix
+value in `.github/workflows/build.yml` and `config/defaults.php` to your timezone.
+
+**Scrutinizer**  
 If you don't plan on using Scrutinizer, remove the `.scrutinizer` file at the root of the project,
 otherwise you can follow this
 [guide](https://github.com/samuelgfeller/slim-example-project/wiki/How-to-set-up-Scrutinizer)
