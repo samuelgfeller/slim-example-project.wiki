@@ -39,7 +39,7 @@ which actions be stored and how that should be verified.
 
 The options that I considered were the following.
 
-### 1. Define and verify permissions in service classes
+### Method 1: Define and verify permissions in service classes
 
 With this method, each module would have authorization service classes.
 They contain functions for each action with the logic that defines
