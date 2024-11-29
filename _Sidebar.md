@@ -1,5 +1,5 @@
 [Home](https://samuel-gfeller.ch/docs)  
-[Installation guide](https://samuel-gfeller.ch/docs/Installation-Guide)
+[Installation guide](https://samuel-gfeller.ch/docs/Slim-Example-Project-Installation-Guide)
 
 **Slim app basics**
  * [Composer](https://samuel-gfeller.ch/docs/Composer)
